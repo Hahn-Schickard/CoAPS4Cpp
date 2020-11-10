@@ -18,7 +18,7 @@ class PackageConan(ConanFile):
         "Event_Model/0.1.0@hahn-schickard/stable",
         "nlohmann_json/3.7.3"
     ]
-    settings = "cppstd", "os", "compiler", "build_type", "arch"
+    settings = "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],
                "fPIC": [True, False]}
     default_options = {"shared": True,
@@ -26,14 +26,12 @@ class PackageConan(ConanFile):
     default_user = "Hahn-Schickard"
     exports_sources = [
         "../cmake*",
-        "../model*",
         "../includes*",
         "../sources*",
         "../unit_tests*",
         "../CMakeLists.txt",
         "../conanfile.txt",
         "../loggerConfig.json",
-        "../serverConfig.json",
         "../README.md",
         "../LICENSE",
         "../NOTICE",

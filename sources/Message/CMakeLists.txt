@@ -4,9 +4,13 @@ set(THIS CoAP_Message)
 
 list(APPEND THIS_INCLUDES_DIRS
             ${INCLUDES_DIR}/Message
+            ${INCLUDES_DIR}/Message/Options
+            ${INCLUDES_DIR}/Message/Payload_Formats
 )
 
-file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.cpp")
+file(GLOB message_sources "${CMAKE_CURRENT_LIST_DIR}/*.cpp")
+file(GLOB option_sources "${CMAKE_CURRENT_LIST_DIR}/Options/*.cpp")
+file(GLOB payload_format_sources "${CMAKE_CURRENT_LIST_DIR}/Payload_Formats/*.cpp")
 
 INCLUDE_DIRS_AND_FILES("${THIS_INCLUDES_DIRS}" THIS_INCLUDES)
 
@@ -14,17 +18,19 @@ add_library(${THIS})
 
 target_sources(${THIS} PRIVATE 
                        ${THIS_INCLUDES}
-                       ${sources_list}
+                       ${message_sources}
+                       ${option_sources}
+                       ${payload_format_sources}
 )
 
 target_link_libraries(${THIS} PUBLIC
-                              CoAP_Option_Builder
-                              CoAP_Payload_Decoder
                               Utility
 )
 
 target_include_directories(${THIS} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message>
+                           $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Options>
+                           $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Payload_Formats>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
                            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )

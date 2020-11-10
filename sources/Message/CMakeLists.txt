@@ -8,9 +8,10 @@ list(APPEND THIS_INCLUDES_DIRS
             ${INCLUDES_DIR}/Message/Payload_Formats
 )
 
-file(GLOB message_sources "${CMAKE_CURRENT_LIST_DIR}/*.?pp")
-file(GLOB option_sources "${CMAKE_CURRENT_LIST_DIR}/Options/*.?pp")
-file(GLOB payload_format_sources "${CMAKE_CURRENT_LIST_DIR}/Payload_Formats/*.?pp")
+file(GLOB message_sources "${CMAKE_CURRENT_LIST_DIR}/*.cpp")
+file(GLOB utilities "${CMAKE_CURRENT_LIST_DIR}/Utilities/*.hpp")
+file(GLOB option_sources "${CMAKE_CURRENT_LIST_DIR}/Options/*.cpp")
+file(GLOB payload_format_sources "${CMAKE_CURRENT_LIST_DIR}/Payload_Formats/*.cpp")
 
 INCLUDE_DIRS_AND_FILES("${THIS_INCLUDES_DIRS}" THIS_INCLUDES)
 
@@ -18,6 +19,7 @@ add_library(${THIS})
 
 target_sources(${THIS} PRIVATE 
                        ${THIS_INCLUDES}
+                       ${utilities}
                        ${message_sources}
                        ${option_sources}
                        ${payload_format_sources}
@@ -25,6 +27,7 @@ target_sources(${THIS} PRIVATE
 
 target_include_directories(${THIS} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message>
+                           $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Utilities>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Options>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Payload_Formats>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>

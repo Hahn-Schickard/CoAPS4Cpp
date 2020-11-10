@@ -1,5 +1,6 @@
 
 #include "Option_Builder.hpp"
+#include "../Utilities/PrimitiveConverter.hpp"
 #include "Accept.hpp"
 #include "ContentFormat.hpp"
 #include "ETag.hpp"
@@ -8,7 +9,6 @@
 #include "LocationPath.hpp"
 #include "LocationQuery.hpp"
 #include "MaxAge.hpp"
-#include "PrimitiveConverter.hpp"
 #include "ProxyScheme.hpp"
 #include "ProxyUri.hpp"
 #include "Size1.hpp"

@@ -1,5 +1,5 @@
 #include "CoRE_Link.hpp"
-#include "StringSpliter.hpp"
+#include "../Utilities/StringSpliter.hpp"
 
 #include <stdexcept>
 

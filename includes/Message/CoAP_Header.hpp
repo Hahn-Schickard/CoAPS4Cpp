@@ -82,15 +82,7 @@ public:
 
 namespace std {
 template <> struct hash<CoAP::Header> {
-  size_t operator()(const CoAP::Header &value) const {
-    auto bytes = value.toPacket();
-    size_t result = 0;
-    for (size_t i = 0; i < bytes.size(); i++) {
-      auto hashed_byte = hash<uint8_t>{}(bytes[i]);
-      result |= hashed_byte << (i * 8);
-    }
-    return result;
-  }
+  size_t operator()(const CoAP::Header &value) const;
 };
 } // namespace std
 

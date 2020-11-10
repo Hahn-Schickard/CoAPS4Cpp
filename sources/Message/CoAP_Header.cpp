@@ -217,3 +217,15 @@ CodeType Header::getCodeType() const { return code_; }
 uint16_t Header::getMessageID() const { return message_id_; }
 
 } // namespace CoAP
+
+namespace std {
+size_t hash<CoAP::Header>::operator()(const CoAP::Header &value) const {
+  auto bytes = value.toPacket();
+  size_t result = 0;
+  for (size_t i = 0; i < bytes.size(); i++) {
+    auto hashed_byte = hash<uint8_t>{}(bytes[i]);
+    result |= hashed_byte << (i * 8);
+  }
+  return result;
+}
+} // namespace std

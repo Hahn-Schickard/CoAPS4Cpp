@@ -8,149 +8,108 @@ using namespace std;
 namespace CoAP {
 
 string toString(MessageType type) {
-  string result;
   switch (type) {
   case MessageType::CONFIRMABLE: {
-    result = "Confirmable";
-    break;
+    return "Confirmable";
   }
   case MessageType::NON_CONFIRMABLE: {
-    result = "Non Confirmable";
-    break;
+    return "Non Confirmable";
   }
   case MessageType::ACKNOWLEDGMENT: {
-    result = "Acknowledgment";
-    break;
+    return "Acknowledgment";
   }
   case MessageType::RESET: {
-    result = "Reset";
-    break;
+    return "Reset";
   }
-  default: {
-    result = "Malformated";
-    break;
+  default: { return "Malformated Type"; }
   }
-  }
-  return result;
 }
 
 string toString(CodeType type) {
-  string result;
   switch (type) {
   case CodeType::GET: {
-    result = "001 Request: Get";
-    break;
+    return "001 Request: Get";
   }
   case CodeType::POST: {
-    result = "002 Request: Post";
-    break;
+    return "002 Request: Post";
   }
   case CodeType::PUT: {
-    result = "003 Request: Put";
-    break;
+    return "003 Request: Put";
   }
   case CodeType::DELETE: {
-    result = "004 Request: Delete";
-    break;
+    return "004 Request: Delete";
   }
   case CodeType::FETCH: {
-    result = "005 Request: Fetch";
-    break;
+    return "005 Request: Fetch";
   }
   case CodeType::iPATCH: {
-    result = "007 Request: iPatch";
-    break;
+    return "007 Request: iPatch";
   }
   case CodeType::OK: {
-    result = "200 Response: OK";
-    break;
+    return "200 Response: OK";
   }
   case CodeType::CREATED: {
-    result = "201 Response: Created";
-    break;
+    return "201 Response: Created";
   }
   case CodeType::DELETED: {
-    result = "202 Response: Deleted";
-    break;
+    return "202 Response: Deleted";
   }
   case CodeType::CHANGED: {
-    result = "204 Response: Changed";
-    break;
+    return "204 Response: Changed";
   }
   case CodeType::CONTENT: {
-    result = "205 Response: Content";
-    break;
+    return "205 Response: Content";
   }
   case CodeType::CONTINUE: {
-    result = "231 Response: Continue";
-    break;
+    return "231 Response: Continue";
   }
   case CodeType::BAD_REQUEST: {
-    result = "400 Response: Bad Request";
-    break;
+    return "400 Response: Bad Request";
   }
   case CodeType::UNAUTHORIZED: {
-    result = "401 Response: Unauthorized";
-    break;
+    return "401 Response: Unauthorized";
   }
   case CodeType::FORBIDDEN: {
-    result = "403 Response: Forbidden";
-    break;
+    return "403 Response: Forbidden";
   }
   case CodeType::NOT_FOUND: {
-    result = "404 Response: Not Found";
-    break;
+    return "404 Response: Not Found";
   }
   case CodeType::METHOD_NOT_ALLOWED: {
-    result = "405 Response: Method Not Allowed";
-    break;
+    return "405 Response: Method Not Allowed";
   }
   case CodeType::NOT_ACCEPTABLE: {
-    result = "406 Response: Not Acceptable";
-    break;
+    return "406 Response: Not Acceptable";
   }
   case CodeType::REQUEST_ENTITY_INCOMPLETE: {
-    result = "408 Response: Request Entity Incomplete";
-    break;
+    return "408 Response: Request Entity Incomplete";
   }
   case CodeType::PRECOGNITION_FAILED: {
-    result = "412 Response: Precognition Failed";
-    break;
+    return "412 Response: Precognition Failed";
   }
   case CodeType::REQUEST_ENTITY_TOO_LARGE: {
-    result = "413 Response: Request Entity Too Large";
-    break;
+    return "413 Response: Request Entity Too Large";
   }
   case CodeType::UNSUPPORTED_CONTENT_FORMAT: {
-    result = "415 Response: Unssuported Content";
-    break;
+    return "415 Response: Unssuported Content";
   }
   case CodeType::CSM: {
-    result = "701 Signaling Code: CSM";
-    break;
+    return "701 Signaling Code: CSM";
   }
   case CodeType::PING: {
-    result = "702 Signaling Code: Ping";
-    break;
+    return "702 Signaling Code: Ping";
   }
   case CodeType::PONG: {
-    result = "703 Signaling Code: Pong";
-    break;
+    return "703 Signaling Code: Pong";
   }
   case CodeType::RELEASE: {
-    result = "704 Signaling Code: Reakeas";
-    break;
+    return "704 Signaling Code: Reakeas";
   }
   case CodeType::ABORT: {
-    result = "705 Signaling Code: Abort";
-    break;
+    return "705 Signaling Code: Abort";
   }
-  default: {
-    result = "Unhandeled Response";
-    break;
+  default: { return "Unhandeled Response"; }
   }
-  }
-  return result;
 }
 
 uint16_t generateMessageID() {

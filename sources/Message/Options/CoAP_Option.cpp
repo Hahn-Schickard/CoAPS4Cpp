@@ -5,102 +5,75 @@
 using namespace std;
 namespace CoAP {
 string toString(OptionNumber option) {
-  string result;
   switch (option) {
   case OptionNumber::RESERVED: {
-    result = "Reserved";
-    break;
+    return "Reserved";
   }
   case OptionNumber::IF_MATCH: {
-    result = "If Match";
-    break;
+    return "If Match";
   }
   case OptionNumber::URI_HOST: {
-    result = "URI Host";
-    break;
+    return "URI Host";
   }
   case OptionNumber::ETAG: {
-    result = "ETag";
-    break;
+    return "ETag";
   }
   case OptionNumber::IF_NONE_MATCH: {
-    result = "If None Match";
-    break;
+    return "If None Match";
   }
   case OptionNumber::OBSERVE: {
-    result = "Observe";
-    break;
+    return "Observe";
   }
   case OptionNumber::URI_PORT: {
-    result = "URI Port";
-    break;
+    return "URI Port";
   }
   case OptionNumber::LOCATION_PATH: {
-    result = "Location Path";
-    break;
+    return "Location Path";
   }
   case OptionNumber::OSCORE: {
-    result = "Oscore";
-    break;
+    return "Oscore";
   }
   case OptionNumber::URI_PATH: {
-    result = "URI Path";
-    break;
+    return "URI Path";
   }
   case OptionNumber::CONTENT_FORMAT: {
-    result = "Content Format";
-    break;
+    return "Content Format";
   }
   case OptionNumber::MAX_AGE: {
-    result = "Max Age";
-    break;
+    return "Max Age";
   }
   case OptionNumber::URI_QUERY: {
-    result = "URI Query";
-    break;
+    return "URI Query";
   }
   case OptionNumber::ACCEPT: {
-    result = "Accept";
-    break;
+    return "Accept";
   }
   case OptionNumber::LOCATION_QUERY: {
-    result = "Location Query";
-    break;
+    return "Location Query";
   }
   case OptionNumber::BLOCK_2: {
-    result = "Block 2";
-    break;
+    return "Block 2";
   }
   case OptionNumber::BLOCK_1: {
-    result = "Block 1";
-    break;
+    return "Block 1";
   }
   case OptionNumber::SIZE_2: {
-    result = "Size 2";
-    break;
+    return "Size 2";
   }
   case OptionNumber::PROXY_URI: {
-    result = "Proxy URI";
-    break;
+    return "Proxy URI";
   }
   case OptionNumber::PROXY_SCHEME: {
-    result = "Proxy Scheme";
-    break;
+    return "Proxy Scheme";
   }
   case OptionNumber::SIZE_1: {
-    result = "Size 1";
-    break;
+    return "Size 1";
   }
   case OptionNumber::NO_RESPONSE: {
-    result = "No Response";
-    break;
+    return "No Response";
   }
-  default: {
-    result = "Malformated";
-    break;
+  default: { return "Malformated"; }
   }
-  }
-  return result;
 }
 
 Option::Option() : Option(OptionNumber::RESERVED, 0, false, false, false, 0) {}

@@ -15,7 +15,7 @@ file(GLOB payload_format_sources "${CMAKE_CURRENT_LIST_DIR}/Payload_Formats/*.cp
 
 INCLUDE_DIRS_AND_FILES("${THIS_INCLUDES_DIRS}" THIS_INCLUDES)
 
-add_library(${THIS})                
+add_library(${THIS} OBJECT)                
 
 target_sources(${THIS} PRIVATE 
                        ${THIS_INCLUDES}

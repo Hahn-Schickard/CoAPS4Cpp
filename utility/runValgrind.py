@@ -34,7 +34,7 @@ def log_output(lines: list, filename: str):
 
 def count_errors(lines: list, error_beggining_marker: str, error_end_marker: str):
     error_marker_occurances = [i for i in lines if error_beggining_marker in i]
-    error_counter_string = error_marker_occurances[0]
+    error_counter_string = error_marker_occurances.pop()
     error_marker_index = error_counter_string.find(
         error_beggining_marker) + len(error_beggining_marker)
     error_marker_size = error_counter_string.find(error_end_marker)

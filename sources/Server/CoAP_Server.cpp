@@ -45,6 +45,7 @@ void handleReturnCode(string failure_message, asio::error_code return_code) {
 }
 
 class Socket : public SocketInterface {
+  unique_ptr<std::thread> task_runner_thread_;
   io_context io_context_;
   udp::socket socket_;
   unsigned int task_execution_period_;
@@ -134,7 +135,7 @@ public:
     LoggerRepository::getInstance().deregisterLoger(logger_->getName());
   }
 
-  void listen() override {
+  void listen() {
     auto message = outgoing_messages_->front();
     if (message) {
       send(message);
@@ -142,6 +143,16 @@ public:
     } else {
       receive();
     }
+  }
+
+  void start() override {
+    task_runner_thread_ =
+        make_unique<std::thread>([this]() { io_context_.run(); });
+  }
+
+  void stop() override {
+    io_context_.stop();
+    task_runner_thread_->join();
   }
 };
 
@@ -168,15 +179,9 @@ Server::~Server() {
   LoggerRepository::getInstance().deregisterLoger(logger_->getName());
 }
 
-void Server::run() {
-  do {
-    try {
-      socket_->listen();
-    } catch (Network_IO_Exception &ex) {
-      logger_->log(SeverityLevel::ERROR, ex.what());
-    }
-  } while (!stopRequested());
-}
+void Server::start() { socket_->start(); }
+
+void Server::stop() { socket_->stop(); }
 
 shared_ptr<ThreadsafeHashSet<CoAP::Message>> Server::getIncomingMessages() {
   return incominng_messages_;

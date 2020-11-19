@@ -15,10 +15,11 @@ class SocketInterface {
 public:
   virtual ~SocketInterface() = default;
 
-  virtual void listen() = 0;
+  virtual void start() = 0;
+  virtual void stop() = 0;
 };
 
-class Server : public Stoppable {
+class Server {
   std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> incominng_messages_;
   std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> outgoing_messages_;
   std::unique_ptr<SocketInterface> socket_;
@@ -32,7 +33,8 @@ public:
          unsigned int task_execution_period);
   ~Server();
 
-  void run();
+  void start();
+  void stop();
 
   std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> getIncomingMessages();
   std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> getOutgoingMessages();

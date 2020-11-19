@@ -1,9 +1,8 @@
 #include "CoAP_Server.hpp"
 #include "LoggerRepository.hpp"
 
+#include <array>
 #include <asio.hpp>
-#include <deque>
-#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -37,113 +36,150 @@ udp selectProtocol(bool ip_v6) {
   }
 }
 
-void handleReturnCode(string failure_message, asio::error_code return_code) {
-  if (return_code) {
-    string error_msg = failure_message + " " + return_code.message();
-    throw Network_IO_Exception(error_msg);
-  }
-}
-
-class Socket : public SocketInterface {
-  unique_ptr<std::thread> task_runner_thread_;
-  io_context io_context_;
-  udp::socket socket_;
-  unsigned int task_execution_period_;
-  shared_ptr<ThreadsafeHashSet<CoAP::Message>> incominng_messages_;
-  shared_ptr<ThreadsafeHashSet<CoAP::Message>> outgoing_messages_;
-  shared_ptr<Logger> logger_;
-
-  void receive() {
-    vector<uint8_t> udp_datagram(PACKET_SIZE_UPPER_BOUND);
-    udp::endpoint remote_endpoint;
-    asio::error_code return_code;
-
-    io_context_.restart();
-    future<size_t> bytes_read = socket_.async_receive_from(
-        asio::buffer(udp_datagram), remote_endpoint, asio::use_future);
-    if (!io_context_.stopped()) {
-      io_context_.run_for(asio::chrono::seconds(task_execution_period_));
-
-      if (bytes_read.wait_for(asio::chrono::seconds(task_execution_period_)) ==
-              future_status::ready &&
-          !udp_datagram.empty()) {
-        try {
-          udp_datagram.resize(bytes_read.get());
-          auto message = Message(remote_endpoint.address().to_string(),
-                                 remote_endpoint.port(), move(udp_datagram));
-          incominng_messages_->push(message);
-        } catch (const domain_error &ex) {
-          logger_->log(SeverityLevel::ERROR, ex.what());
-        }
-      }
-    }
-  }
-
-  void send(shared_ptr<Message> message) {
-    asio::error_code return_code;
-    try {
-      vector<uint8_t> buffer = message->toPacket();
-      socket_.send_to(asio::buffer(move(buffer)),
-                      udp::endpoint(asio::ip::address::from_string(
-                                        message->getReceiverIP()),
-                                    message->getReceiverPort()),
-                      0, return_code);
-      handleReturnCode("Could not send " +
-                           toString(message->getHeader().getMesageType()) +
-                           " " + toString(message->getHeader().getCodeType()) +
-                           " to " + message->getReceiverIP() + ":" +
-                           to_string(message->getReceiverPort()),
-                       return_code);
-    } catch (bad_alloc &ex) {
-      logger_->log(
-          SeverityLevel::ERROR,
-          "Could not serialise message with ID {} and Token {} for {}:{}",
-          message->getHeader().getMessageID(), toHexString(message->getToken()),
-          message->getReceiverIP(), message->getReceiverPort());
-    }
-  }
-
-public:
-  Socket(udp::endpoint socket_endpoint, unsigned int task_execution_period,
-         shared_ptr<ThreadsafeHashSet<CoAP::Message>> incominng_messages,
-         shared_ptr<ThreadsafeHashSet<CoAP::Message>> outgoing_messages)
-      : io_context_(), socket_(io_context_, socket_endpoint),
-        task_execution_period_(task_execution_period),
-        incominng_messages_(incominng_messages),
-        outgoing_messages_(outgoing_messages),
+// change to Reactor?
+struct Service {
+  Service(unique_ptr<udp::socket> socket, SharedMessageBuffer incoming_messages,
+          SharedMessageBuffer outgoing_messages)
+      : socket_(move(socket)), incoming_messages_(incoming_messages),
+        outgoing_messages_(outgoing_messages), incoming_datagram_{},
         logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
-                 socket_.local_endpoint().port(),
-                 socket_.local_endpoint().address().to_string());
+                 socket_->local_endpoint().port(),
+                 socket_->local_endpoint().address().to_string());
+    tryReceive(); // Queue up initial async operation so io_context has
+                  // something to run
   }
 
-  Socket(const string &address, unsigned int port_id,
-         unsigned int task_execution_period,
-         shared_ptr<ThreadsafeHashSet<CoAP::Message>> incominng_messages,
-         shared_ptr<ThreadsafeHashSet<CoAP::Message>> outgoing_messages)
-      : Socket(udp::endpoint(ip::make_address(address), port_id),
-               task_execution_period, incominng_messages, outgoing_messages) {}
-
-  Socket(bool ip_v6_handler, unsigned int port_id,
-         unsigned int task_execution_period,
-         shared_ptr<ThreadsafeHashSet<CoAP::Message>> incominng_messages,
-         shared_ptr<ThreadsafeHashSet<CoAP::Message>> outgoing_messages)
-      : Socket(udp::endpoint(selectProtocol(ip_v6_handler), port_id),
-               task_execution_period, incominng_messages, outgoing_messages) {}
-
-  ~Socket() {
+  ~Service() {
     LoggerRepository::getInstance().deregisterLoger(logger_->getName());
   }
 
-  void listen() {
-    auto message = outgoing_messages_->front();
-    if (message) {
-      send(message);
-      outgoing_messages_->pop(message);
+private:
+  void tryReceive() {
+    socket_->async_receive_from(
+        asio::buffer(incoming_datagram_), sender_endpoint_,
+        [this](error_code error, size_t bytes_received) {
+          if (error) {
+            logger_->log(SeverityLevel::ERROR,
+                         "Received an error while trying to receive a message. "
+                         "Error Code {}:{}",
+                         error.value(), error.message());
+            bytes_received =
+                0; // make sure it is 0, so nothing is read on an error
+          }
+          if (bytes_received == 0) {
+            trySend();
+          } else {
+            handleIncommingMessage(bytes_received);
+          }
+        });
+  }
+
+  void trySend() {
+    if (auto message = outgoing_messages_->front()) {
+      // create a weak_ptr to track if message was already cleand up
+      weak_ptr<Message> message_tracker(message);
+      try {
+        auto serialized_message = message->toPacket();
+        socket_->async_send_to(
+            asio::buffer(serialized_message),
+            udp::endpoint(
+                asio::ip::address::from_string(message->getReceiverIP()),
+                message->getReceiverPort()),
+            [message_tracker, this](error_code error, size_t /*bytes_sent*/) {
+              if (error) {
+                logger_->log(SeverityLevel::ERROR,
+                             "Received an error while sending a message. Error "
+                             "Code {}:{}",
+                             error.value(), error.message());
+              }
+              // check if message was not cleaned up
+              if (auto message = message_tracker.lock()) {
+                // remove the message from the queue
+                outgoing_messages_->pop(message);
+              }
+              tryReceive();
+            });
+      } catch (bad_alloc &ex) {
+        logger_->log(
+            SeverityLevel::ERROR,
+            "Could not serialise message with ID {} and Token {} for {}:{}, {}",
+            message->getHeader().getMessageID(),
+            toHexString(message->getToken()), message->getReceiverIP(),
+            message->getReceiverPort(), ex.what());
+        tryReceive();
+      } catch (exception &ex) {
+        logger_->log(SeverityLevel::CRITICAL,
+                     "Received an unhandled exception while sending a message. "
+                     "Exception: {}",
+                     ex.what());
+        tryReceive();
+      }
     } else {
-      receive();
+      tryReceive();
     }
   }
+
+  void handleIncommingMessage(size_t bytes_received) {
+    try {
+      // copy incomming bytes into local buffer
+      vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
+                                   incoming_datagram_.begin() + bytes_received);
+      // delete received bytes
+      fill_n(incoming_datagram_.begin(),
+             incoming_datagram_.begin() + bytes_received, 0);
+      auto message = Message(sender_endpoint_.address().to_string(),
+                             sender_endpoint_.port(), move(udp_datagram));
+      incoming_messages_->push(message);
+    } catch (bad_alloc &ex) {
+      logger_->log(SeverityLevel::ERROR,
+                   "Failled to copy incomming datagram into local buffer: {}",
+                   ex.what());
+    } catch (domain_error &ex) {
+      logger_->log(
+          SeverityLevel::ERROR,
+          "Received a domain error when processing datagram from {}:{}. {}",
+          sender_endpoint_.address().to_string(), sender_endpoint_.port(),
+          ex.what());
+    } catch (exception &ex) {
+      logger_->log(SeverityLevel::CRITICAL,
+                   "Received an unhandled exception while sending a message. "
+                   "Exception: {}",
+                   ex.what());
+    }
+    tryReceive();
+  }
+
+  unique_ptr<udp::socket> socket_;
+  SharedMessageBuffer incoming_messages_, outgoing_messages_;
+  array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
+  udp::endpoint sender_endpoint_;
+  shared_ptr<Logger> logger_;
+};
+
+class Socket : public SocketInterface {
+  io_context io_context_;
+  Service service_;
+  unique_ptr<std::thread> task_runner_thread_;
+
+public:
+  Socket(udp::endpoint socket_endpoint, SharedMessageBuffer incominng_messages,
+         SharedMessageBuffer outgoing_messages)
+      : io_context_(),
+        service_(Service(make_unique<udp::socket>(io_context_, socket_endpoint),
+                         incominng_messages, outgoing_messages)) {}
+
+  Socket(const string &address, unsigned int port_id,
+         SharedMessageBuffer incominng_messages,
+         SharedMessageBuffer outgoing_messages)
+      : Socket(udp::endpoint(ip::make_address(address), port_id),
+               incominng_messages, outgoing_messages) {}
+
+  Socket(bool ip_v6_handler, unsigned int port_id,
+         SharedMessageBuffer incominng_messages,
+         SharedMessageBuffer outgoing_messages)
+      : Socket(udp::endpoint(selectProtocol(ip_v6_handler), port_id),
+               incominng_messages, outgoing_messages) {}
 
   void start() override {
     task_runner_thread_ =
@@ -157,37 +193,24 @@ public:
 };
 
 Server::Server()
-    : incominng_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
+    : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
+      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()) {}
 
-Server::Server(const string &ip_address, unsigned int port_id,
-               unsigned int task_execution_period)
-    : Server() {
-  socket_ = make_unique<Socket>(ip_address, port_id, task_execution_period,
-                                incominng_messages_, outgoing_messages_);
+Server::Server(const string &ip_address, unsigned int port_id) : Server() {
+  socket_ = make_unique<Socket>(ip_address, port_id, incoming_messages_,
+                                outgoing_messages_);
 }
 
-Server::Server(bool ip_v6_handler, unsigned int port_id,
-               unsigned int task_execution_period)
-    : Server() {
-  socket_ = make_unique<Socket>(ip_v6_handler, port_id, task_execution_period,
-                                incominng_messages_, outgoing_messages_);
+Server::Server(bool ip_v6_handler, unsigned int port_id) : Server() {
+  socket_ = make_unique<Socket>(ip_v6_handler, port_id, incoming_messages_,
+                                outgoing_messages_);
 };
-
-Server::~Server() {
-  LoggerRepository::getInstance().deregisterLoger(logger_->getName());
-}
 
 void Server::start() { socket_->start(); }
 
 void Server::stop() { socket_->stop(); }
 
-shared_ptr<ThreadsafeHashSet<CoAP::Message>> Server::getIncomingMessages() {
-  return incominng_messages_;
-}
+SharedMessageBuffer Server::getIncomingMessages() { return incoming_messages_; }
 
-shared_ptr<ThreadsafeHashSet<CoAP::Message>> Server::getOutgoingMessages() {
-  return outgoing_messages_;
-}
+SharedMessageBuffer Server::getOutgoingMessages() { return outgoing_messages_; }
 } // namespace CoAP

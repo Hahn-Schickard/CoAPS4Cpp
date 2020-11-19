@@ -2,14 +2,14 @@
 #define __COAP_SERVER_HPP
 
 #include "CoAP_Message.hpp"
-#include "Logger.hpp"
-#include "Stoppable.hpp"
 #include "Threadsafe_HashSet.hpp"
 
 #include <memory>
 #include <string>
 
 namespace CoAP {
+
+using SharedMessageBuffer = std::shared_ptr<ThreadsafeHashSet<CoAP::Message>>;
 
 class SocketInterface {
 public:
@@ -20,24 +20,19 @@ public:
 };
 
 class Server {
-  std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> incominng_messages_;
-  std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> outgoing_messages_;
+  SharedMessageBuffer incoming_messages_, outgoing_messages_;
   std::unique_ptr<SocketInterface> socket_;
-  std::shared_ptr<HaSLL::Logger> logger_;
 
 public:
   Server();
-  Server(const std::string &ip_address, unsigned int port_id,
-         unsigned int task_execution_period);
-  Server(bool ip_v6_handler, unsigned int port_id,
-         unsigned int task_execution_period);
-  ~Server();
+  Server(const std::string &ip_address, unsigned int port_id);
+  Server(bool ip_v6_handler, unsigned int port_id);
 
   void start();
   void stop();
 
-  std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> getIncomingMessages();
-  std::shared_ptr<ThreadsafeHashSet<CoAP::Message>> getOutgoingMessages();
+  SharedMessageBuffer getIncomingMessages();
+  SharedMessageBuffer getOutgoingMessages();
 };
 } // namespace CoAP
 

@@ -8,15 +8,12 @@
 #include <vector>
 
 #define PACKET_SIZE_UPPER_BOUND 65536
-#define BYTE_MSB_MASK 0xF0
-#define BYTE_LSB_MASK 0xF
 
 using namespace std;
 using namespace HaSLL;
 using namespace asio;
 using asio::ip::udp;
 namespace CoAP {
-
 udp selectProtocol(bool ip_v6) {
   if (ip_v6) {
     return asio::ip::udp::v6();
@@ -132,9 +129,6 @@ private:
       // copy incomming bytes into local buffer
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
                                    incoming_datagram_.begin() + bytes_received);
-      // delete received bytes
-      fill_n(incoming_datagram_.begin(),
-             incoming_datagram_.begin() + bytes_received, 0);
       auto message = Message(sender_endpoint_.address().to_string(),
                              sender_endpoint_.port(), move(udp_datagram));
       logger_->log(SeverityLevel::TRACE,

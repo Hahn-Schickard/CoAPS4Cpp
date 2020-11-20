@@ -17,17 +17,6 @@ using namespace asio;
 using asio::ip::udp;
 namespace CoAP {
 
-string toHexString(vector<uint8_t> bytes) {
-  char const hex_chars[16] = {'0', '1', '2', '3', '4', '5', '6', '7',
-                              '8', '9', 'A', 'B', 'C', 'D', 'F'};
-  string hex;
-  for (size_t i = 0; i < bytes.size(); i++) {
-    hex += hex_chars[(bytes[i] & BYTE_MSB_MASK) >> 4];
-    hex += hex_chars[(bytes[i] & BYTE_LSB_MASK)];
-  }
-  return hex;
-}
-
 udp selectProtocol(bool ip_v6) {
   if (ip_v6) {
     return asio::ip::udp::v6();
@@ -80,12 +69,22 @@ private:
       // create a weak_ptr to track if message was already cleand up
       weak_ptr<Message> message_tracker(message);
       try {
+        logger_->log(SeverityLevel::TRACE,
+                     "Prepearing to send a {} Message with ID {} to {}:{}",
+                     toString(message->getHeader().getCodeType()),
+                     message->getHeader().getMessageID(),
+                     sender_endpoint_.address().to_string(),
+                     sender_endpoint_.port());
         auto serialized_message = message->toPacket();
         socket_->async_send_to(
             asio::buffer(serialized_message),
             udp::endpoint(
                 asio::ip::address::from_string(message->getReceiverIP()),
                 message->getReceiverPort()),
+            // pass the message tracker to lambda, so it can use the shared_ptr
+            // without a memory leak. WriteHanler's bytes_sent argument is not
+            // used, since async_send_to() only calls the handler when the whole
+            // buffer is sent
             [message_tracker, this](error_code error, size_t /*bytes_sent*/) {
               if (error) {
                 logger_->log(SeverityLevel::ERROR,
@@ -95,18 +94,23 @@ private:
               }
               // check if message was not cleaned up
               if (auto message = message_tracker.lock()) {
+                logger_->log(SeverityLevel::TRACE,
+                             "{} Message with ID {} was sent to {}:{}",
+                             toString(message->getHeader().getCodeType()),
+                             message->getHeader().getMessageID(),
+                             sender_endpoint_.address().to_string(),
+                             sender_endpoint_.port());
                 // remove the message from the queue
                 outgoing_messages_->pop(message);
               }
               tryReceive();
             });
       } catch (bad_alloc &ex) {
-        logger_->log(
-            SeverityLevel::ERROR,
-            "Could not serialise message with ID {} and Token {} for {}:{}, {}",
-            message->getHeader().getMessageID(),
-            toHexString(message->getToken()), message->getReceiverIP(),
-            message->getReceiverPort(), ex.what());
+        logger_->log(SeverityLevel::ERROR,
+                     "Could not serialise message with ID {} for {}:{}, {}",
+                     message->getHeader().getMessageID(),
+                     message->getReceiverIP(), message->getReceiverPort(),
+                     ex.what());
         tryReceive();
       } catch (exception &ex) {
         logger_->log(SeverityLevel::CRITICAL,
@@ -122,6 +126,9 @@ private:
 
   void handleIncommingMessage(size_t bytes_received) {
     try {
+      logger_->log(SeverityLevel::TRACE, "Processing a message from {}:{}",
+                   sender_endpoint_.address().to_string(),
+                   sender_endpoint_.port());
       // copy incomming bytes into local buffer
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
                                    incoming_datagram_.begin() + bytes_received);
@@ -130,6 +137,12 @@ private:
              incoming_datagram_.begin() + bytes_received, 0);
       auto message = Message(sender_endpoint_.address().to_string(),
                              sender_endpoint_.port(), move(udp_datagram));
+      logger_->log(SeverityLevel::TRACE,
+                   "Adding {} Message with ID {} from {}:{} to the inbox.",
+                   toString(message.getHeader().getCodeType()),
+                   message.getHeader().getMessageID(),
+                   sender_endpoint_.address().to_string(),
+                   sender_endpoint_.port());
       incoming_messages_->push(message);
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,

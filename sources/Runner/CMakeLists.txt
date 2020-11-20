@@ -13,6 +13,7 @@ target_sources(${THIS} PRIVATE
 target_link_libraries(${THIS} PRIVATE
                               HaSLL::HaSLL
                               Threads::Threads
+                              CoAP_Server
 )
 
 target_compile_features(${THIS} PUBLIC cxx_std_17)

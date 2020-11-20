@@ -9,8 +9,17 @@
 
 namespace CoAP {
 
+/**
+ * @brief An alias for a thread safe buffer of unique CoAP::Message instances
+ *
+ */
 using SharedMessageBuffer = std::shared_ptr<ThreadsafeHashSet<CoAP::Message>>;
 
+/**
+ * @brief SocketInterface declares the public functionallity that CoAP::Server
+ * will use, abtracts away network managment services
+ *
+ */
 class SocketInterface {
 public:
   virtual ~SocketInterface() = default;
@@ -19,16 +28,49 @@ public:
   virtual void stop() = 0;
 };
 
+/**
+ * @brief Manages the underlying network service, exposes processed incomming
+ * messages and provides an outgoing message buffer for users to use in the
+ * application layer.
+ *
+ */
 class Server {
   SharedMessageBuffer incoming_messages_, outgoing_messages_;
   std::unique_ptr<SocketInterface> socket_;
 
 public:
+  /**
+   * @brief Opens a local IPv4 socket at 5683 port
+   *
+   */
   Server();
+  /**
+   * @brief Opens a socket at a given addres and port
+   *
+   * @param ip_address - IPv4 or IPv6 conformant string
+   * @param port_id
+   */
   Server(const std::string &ip_address, unsigned int port_id);
-  Server(bool ip_v6_handler, unsigned int port_id);
+  /**
+   * @brief Opens a local socket at a given port
+   *
+   * @param is_IPv6_socket - specifies to open a socket with a local IPv6
+   * @param port_id
+   */
+  Server(bool is_IPv6_socket, unsigned int port_id);
 
+  /**
+   * @brief Starts listenig on a given socket
+   *
+   * @throw May throw an unhandled exception from the socket service
+   */
   void start();
+
+  /**
+   * @brief Stops all assigned tasks on a given socket and closes it
+   *
+   * Blocks until assigned tasks complete.
+   */
   void stop();
 
   SharedMessageBuffer getIncomingMessages();

@@ -26,10 +26,10 @@ udp selectProtocol(bool ip_v6) {
 }
 
 struct SocketService {
-  SocketService(unique_ptr<udp::socket> socket,
+  SocketService(shared_ptr<udp::socket> socket,
                 SharedMessageBuffer incoming_messages,
                 SharedMessageBuffer outgoing_messages)
-      : socket_(move(socket)), incoming_messages_(incoming_messages),
+      : socket_(socket), incoming_messages_(incoming_messages),
         outgoing_messages_(outgoing_messages), incoming_datagram_{},
         logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
@@ -163,7 +163,7 @@ private:
     tryReceive();
   }
 
-  unique_ptr<udp::socket> socket_;
+  shared_ptr<udp::socket> socket_;
   SharedMessageBuffer incoming_messages_, outgoing_messages_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
   udp::endpoint sender_endpoint_;
@@ -172,17 +172,23 @@ private:
 
 class SocketRunner : public SocketInterface {
   io_context io_context_;
-  SocketService service_;
+  shared_ptr<udp::socket> socket_;
+  unique_ptr<SocketService> service_;
   unique_ptr<std::thread> task_runner_thread_;
 
 public:
+  SocketRunner(SharedMessageBuffer incominng_messages,
+               SharedMessageBuffer outgoing_messages)
+      : SocketRunner(udp::endpoint(udp::v4(), 5683), incominng_messages,
+                     outgoing_messages) {}
+
   SocketRunner(udp::endpoint socket_endpoint,
                SharedMessageBuffer incominng_messages,
                SharedMessageBuffer outgoing_messages)
       : io_context_(),
-        service_(SocketService(
-            make_unique<udp::socket>(io_context_, socket_endpoint),
-            incominng_messages, outgoing_messages)) {}
+        socket_(make_shared<udp::socket>(io_context_, socket_endpoint)),
+        service_(make_unique<SocketService>(socket_, incominng_messages,
+                                            outgoing_messages)) {}
 
   SocketRunner(const string &address, unsigned int port_id,
                SharedMessageBuffer incominng_messages,
@@ -197,29 +203,38 @@ public:
                      incominng_messages, outgoing_messages) {}
 
   void start() override {
-    task_runner_thread_ =
-        make_unique<std::thread>([this]() { io_context_.run(); });
+    task_runner_thread_ = make_unique<std::thread>([this]() {
+      // run() method can throw an exception, let it propogate to application
+      // layer
+      io_context_.run();
+    });
   }
 
   void stop() override {
     io_context_.stop();
+    socket_->cancel();
     task_runner_thread_->join();
+    socket_->close();
   }
 };
 
 Server::Server()
     : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()) {}
+      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
+      socket_(
+          make_unique<SocketRunner>(incoming_messages_, outgoing_messages_)) {}
 
-Server::Server(const string &ip_address, unsigned int port_id) : Server() {
-  socket_ = make_unique<SocketRunner>(ip_address, port_id, incoming_messages_,
-                                      outgoing_messages_);
-}
+Server::Server(const string &ip_address, unsigned int port_id)
+    : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
+      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
+      socket_(make_unique<SocketRunner>(ip_address, port_id, incoming_messages_,
+                                        outgoing_messages_)) {}
 
-Server::Server(bool ip_v6_handler, unsigned int port_id) : Server() {
-  socket_ = make_unique<SocketRunner>(ip_v6_handler, port_id,
-                                      incoming_messages_, outgoing_messages_);
-};
+Server::Server(bool is_IPv6_socket, unsigned int port_id)
+    : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
+      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
+      socket_(make_unique<SocketRunner>(
+          is_IPv6_socket, port_id, incoming_messages_, outgoing_messages_)){};
 
 void Server::start() { socket_->start(); }
 

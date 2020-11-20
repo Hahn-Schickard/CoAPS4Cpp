@@ -25,10 +25,10 @@ udp selectProtocol(bool ip_v6) {
   }
 }
 
-// change to Reactor?
-struct Service {
-  Service(unique_ptr<udp::socket> socket, SharedMessageBuffer incoming_messages,
-          SharedMessageBuffer outgoing_messages)
+struct SocketService {
+  SocketService(unique_ptr<udp::socket> socket,
+                SharedMessageBuffer incoming_messages,
+                SharedMessageBuffer outgoing_messages)
       : socket_(move(socket)), incoming_messages_(incoming_messages),
         outgoing_messages_(outgoing_messages), incoming_datagram_{},
         logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
@@ -39,7 +39,7 @@ struct Service {
                   // something to run
   }
 
-  ~Service() {
+  ~SocketService() {
     LoggerRepository::getInstance().deregisterLoger(logger_->getName());
   }
 
@@ -170,29 +170,31 @@ private:
   shared_ptr<Logger> logger_;
 };
 
-class Socket : public SocketInterface {
+class SocketRunner : public SocketInterface {
   io_context io_context_;
-  Service service_;
+  SocketService service_;
   unique_ptr<std::thread> task_runner_thread_;
 
 public:
-  Socket(udp::endpoint socket_endpoint, SharedMessageBuffer incominng_messages,
-         SharedMessageBuffer outgoing_messages)
+  SocketRunner(udp::endpoint socket_endpoint,
+               SharedMessageBuffer incominng_messages,
+               SharedMessageBuffer outgoing_messages)
       : io_context_(),
-        service_(Service(make_unique<udp::socket>(io_context_, socket_endpoint),
-                         incominng_messages, outgoing_messages)) {}
+        service_(SocketService(
+            make_unique<udp::socket>(io_context_, socket_endpoint),
+            incominng_messages, outgoing_messages)) {}
 
-  Socket(const string &address, unsigned int port_id,
-         SharedMessageBuffer incominng_messages,
-         SharedMessageBuffer outgoing_messages)
-      : Socket(udp::endpoint(ip::make_address(address), port_id),
-               incominng_messages, outgoing_messages) {}
+  SocketRunner(const string &address, unsigned int port_id,
+               SharedMessageBuffer incominng_messages,
+               SharedMessageBuffer outgoing_messages)
+      : SocketRunner(udp::endpoint(ip::make_address(address), port_id),
+                     incominng_messages, outgoing_messages) {}
 
-  Socket(bool ip_v6_handler, unsigned int port_id,
-         SharedMessageBuffer incominng_messages,
-         SharedMessageBuffer outgoing_messages)
-      : Socket(udp::endpoint(selectProtocol(ip_v6_handler), port_id),
-               incominng_messages, outgoing_messages) {}
+  SocketRunner(bool ip_v6_handler, unsigned int port_id,
+               SharedMessageBuffer incominng_messages,
+               SharedMessageBuffer outgoing_messages)
+      : SocketRunner(udp::endpoint(selectProtocol(ip_v6_handler), port_id),
+                     incominng_messages, outgoing_messages) {}
 
   void start() override {
     task_runner_thread_ =
@@ -210,13 +212,13 @@ Server::Server()
       outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()) {}
 
 Server::Server(const string &ip_address, unsigned int port_id) : Server() {
-  socket_ = make_unique<Socket>(ip_address, port_id, incoming_messages_,
-                                outgoing_messages_);
+  socket_ = make_unique<SocketRunner>(ip_address, port_id, incoming_messages_,
+                                      outgoing_messages_);
 }
 
 Server::Server(bool ip_v6_handler, unsigned int port_id) : Server() {
-  socket_ = make_unique<Socket>(ip_v6_handler, port_id, incoming_messages_,
-                                outgoing_messages_);
+  socket_ = make_unique<SocketRunner>(ip_v6_handler, port_id,
+                                      incoming_messages_, outgoing_messages_);
 };
 
 void Server::start() { socket_->start(); }

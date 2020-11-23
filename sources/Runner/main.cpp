@@ -56,6 +56,16 @@ void printMessage(shared_ptr<Message> message) {
   printBody(message->getBody());
 }
 
+shared_ptr<Message> writeResponse(shared_ptr<Message> message) {
+  Header header =
+      Header(MessageType::ACKNOWLEDGMENT, message->getToken().size(),
+             CodeType::FORBIDDEN, message->getHeader().getMessageID());
+  return make_shared<Message>(message->getReceiverIP(),
+                              message->getReceiverPort(), header,
+                              message->getToken(), vector<shared_ptr<Option>>(),
+                              shared_ptr<PayloadFormat>());
+}
+
 int main(int argc, const char *argv[]) {
   try {
     LoggerRepository::initialise("loggerConfig.json");
@@ -69,6 +79,7 @@ int main(int argc, const char *argv[]) {
       server->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server!");
       auto inbox = server->getIncomingMessages();
+      auto outbox = server->getOutgoingMessages();
       if (argc > 1) {
         int sleep_period = atoi(argv[1]);
         this_thread::sleep_for(chrono::seconds(sleep_period));
@@ -76,6 +87,9 @@ int main(int argc, const char *argv[]) {
         for (;;) {
           if (auto message = inbox->front()) {
             printMessage(message);
+            if (auto response = writeResponse(message)) {
+              outbox->push(response);
+            }
             inbox->pop(message);
           }
         }

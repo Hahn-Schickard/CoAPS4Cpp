@@ -91,14 +91,27 @@ private:
               }
               // check if message was not cleaned up
               if (auto message = message_tracker.lock()) {
-                logger_->log(SeverityLevel::TRACE,
-                             "{} Message with ID {} was sent to {}:{}",
-                             toString(message->getHeader().getCodeType()),
-                             message->getHeader().getMessageID(),
-                             sender_endpoint_.address().to_string(),
-                             sender_endpoint_.port());
                 // remove the message from the queue
-                outgoing_messages_->pop(message);
+                if (outgoing_messages_->pop(message)) {
+                  logger_->log(SeverityLevel::TRACE,
+                               "{} Message with ID {} was sent to {}:{}",
+                               toString(message->getHeader().getCodeType()),
+                               message->getHeader().getMessageID(),
+                               sender_endpoint_.address().to_string(),
+                               sender_endpoint_.port());
+                } else {
+                  logger_->log(SeverityLevel::TRACE,
+                               "{} Message with ID {} for {}:{} was already "
+                               "removed from the outbox.",
+                               toString(message->getHeader().getCodeType()),
+                               message->getHeader().getMessageID(),
+                               sender_endpoint_.address().to_string(),
+                               sender_endpoint_.port());
+                }
+              } else {
+                logger_->log(
+                    SeverityLevel::ERROR,
+                    "Tried to clean up a Message that is no longer valid.");
               }
             });
       } catch (bad_alloc &ex) {
@@ -127,13 +140,21 @@ private:
                                    incoming_datagram_.begin() + bytes_received);
       auto message = Message(sender_endpoint_.address().to_string(),
                              sender_endpoint_.port(), move(udp_datagram));
-      logger_->log(SeverityLevel::TRACE,
-                   "Adding {} Message with ID {} from {}:{} to the inbox.",
-                   toString(message.getHeader().getCodeType()),
-                   message.getHeader().getMessageID(),
-                   sender_endpoint_.address().to_string(),
-                   sender_endpoint_.port());
-      incoming_messages_->push(message);
+      if (incoming_messages_->push(message)) {
+        logger_->log(SeverityLevel::TRACE,
+                     "Adding {} Message with ID {} from {}:{} to the inbox.",
+                     toString(message.getHeader().getCodeType()),
+                     message.getHeader().getMessageID(),
+                     sender_endpoint_.address().to_string(),
+                     sender_endpoint_.port());
+      } else {
+        logger_->log(SeverityLevel::TRACE,
+                     "Received a duplicate {} Message with ID {} from {}:{}",
+                     toString(message.getHeader().getCodeType()),
+                     message.getHeader().getMessageID(),
+                     sender_endpoint_.address().to_string(),
+                     sender_endpoint_.port());
+      }
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,
                    "Failled to copy incomming datagram into local buffer: {}",

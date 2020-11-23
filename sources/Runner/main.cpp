@@ -46,7 +46,12 @@ void printBody(shared_ptr<PayloadFormat> body) {
   cout << " Payload: " << body->toString() << endl;
 }
 
-void printMessage(shared_ptr<Message> message) {
+void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
+  logger->log(SeverityLevel::INFO,
+              "Processing inbox {} Message with id {} from {}:{}",
+              toString(message->getHeader().getCodeType()),
+              message->getHeader().getMessageID(), message->getReceiverIP(),
+              message->getReceiverPort());
   cout << string(100, '=') << endl;
   cout << "Received a message from " << message->getReceiverIP() << ":"
        << message->getReceiverPort() << endl;
@@ -56,7 +61,11 @@ void printMessage(shared_ptr<Message> message) {
   printBody(message->getBody());
 }
 
-shared_ptr<Message> writeResponse(shared_ptr<Message> message) {
+shared_ptr<Message> writeResponse(shared_ptr<Message> message,
+                                  shared_ptr<Logger> logger) {
+  logger->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
+              message->getReceiverIP(), message->getReceiverPort(),
+              message->getHeader().getMessageID());
   Header header =
       Header(MessageType::ACKNOWLEDGMENT, message->getToken().size(),
              CodeType::FORBIDDEN, message->getHeader().getMessageID());
@@ -86,8 +95,8 @@ int main(int argc, const char *argv[]) {
       } else {
         for (;;) {
           if (auto message = inbox->front()) {
-            printMessage(message);
-            if (auto response = writeResponse(message)) {
+            printMessage(message, logger);
+            if (auto response = writeResponse(message, logger)) {
               outbox->push(response);
             }
             inbox->pop(message);

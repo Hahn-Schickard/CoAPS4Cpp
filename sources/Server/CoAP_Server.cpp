@@ -32,8 +32,8 @@ struct SocketService {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
                  socket_->local_endpoint().port(),
                  socket_->local_endpoint().address().to_string());
-    tryReceive(); // Queue up initial async operation so io_context has
-                  // something to run
+    trySend(); // Queue up initial async operation so io_context has
+               // something to run
   }
 
   ~SocketService() {
@@ -100,7 +100,6 @@ private:
                 // remove the message from the queue
                 outgoing_messages_->pop(message);
               }
-              tryReceive();
             });
       } catch (bad_alloc &ex) {
         logger_->log(SeverityLevel::ERROR,
@@ -108,17 +107,14 @@ private:
                      message->getHeader().getMessageID(),
                      message->getReceiverIP(), message->getReceiverPort(),
                      ex.what());
-        tryReceive();
       } catch (exception &ex) {
         logger_->log(SeverityLevel::CRITICAL,
                      "Received an unhandled exception while sending a message. "
                      "Exception: {}",
                      ex.what());
-        tryReceive();
       }
-    } else {
-      tryReceive();
     }
+    tryReceive();
   }
 
   void handleIncommingMessage(size_t bytes_received) {
@@ -154,7 +150,7 @@ private:
                    "Exception: {}",
                    ex.what());
     }
-    tryReceive();
+    trySend();
   }
 
   shared_ptr<udp::socket> socket_;

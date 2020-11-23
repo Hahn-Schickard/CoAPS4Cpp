@@ -99,6 +99,8 @@ int main(int argc, const char *argv[]) {
             if (auto response = writeResponse(message, logger)) {
               outbox->push(response);
             }
+            logger->log(SeverityLevel::INFO, "Removing message {} from inbox",
+                        message->getHeader().getMessageID());
             inbox->pop(message);
           }
         }

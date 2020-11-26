@@ -5,23 +5,24 @@
 #include "ContentFormat.hpp"
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace CoAP {
+using ContentFormatPtr = std::shared_ptr<ContentFormat>;
 class Accept : public Option {
-  uint16_t value_;
+  ContentFormatPtr value_;
 
 public:
   Accept();
-  Accept(ContentFormatType format_type);
-  Accept(std::vector<uint8_t> value);
-  Accept(uint16_t value);
+  Accept(ContentFormatPtr format_type);
+  Accept(uint16_t content_format_index);
+  Accept(std::vector<uint8_t> bytes);
 
   std::vector<uint8_t> getValue() override;
   std::string getAsString() override;
-  uint16_t getAsShort();
-  ContentFormatType getAcceptableContentFormatType();
+  ContentFormatPtr getAcceptableContentFormatType();
 };
 } // namespace CoAP
 

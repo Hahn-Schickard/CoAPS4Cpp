@@ -42,8 +42,9 @@ void printOptions(vector<shared_ptr<Option>> options) {
   }
 }
 
-void printBody(shared_ptr<PayloadFormat> body) {
-  cout << " Payload: " << body->toString() << endl;
+void printBody(PayloadPtr body) {
+  cout << " Payload content format type: "
+       << body->getContentFormatType()->getAsString() << endl;
 }
 
 void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
@@ -58,7 +59,7 @@ void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
   printHeader(message->getHeader());
   printToken(message->getToken());
   printOptions(message->getOptions());
-  printBody(message->getBody());
+  printBody(message->getPayload());
 }
 
 shared_ptr<Message> writeResponse(shared_ptr<Message> message,
@@ -71,8 +72,7 @@ shared_ptr<Message> writeResponse(shared_ptr<Message> message,
              CodeType::FORBIDDEN, message->getHeader().getMessageID());
   return make_shared<Message>(message->getReceiverIP(),
                               message->getReceiverPort(), header,
-                              message->getToken(), vector<shared_ptr<Option>>(),
-                              shared_ptr<PayloadFormat>());
+                              message->getToken());
 }
 
 int main(int argc, const char *argv[]) {

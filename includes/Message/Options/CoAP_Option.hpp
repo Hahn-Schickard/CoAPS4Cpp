@@ -2,6 +2,7 @@
 #define __COAP_OPTION_DEFINITIONS_HPP
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -61,6 +62,8 @@ public:
   bool isRepeatable();
   bool isUnsafe();
 };
+
+using OptionPtr = std::shared_ptr<Option>;
 } // namespace CoAP
 
 namespace std {

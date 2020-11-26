@@ -1,6 +1,5 @@
 #include "CoAP_Message.hpp"
 #include "Option_Builder.hpp"
-#include "PayloadDecoder.hpp"
 #include "Utilities/Hashers.hpp"
 
 #include <deque>
@@ -38,25 +37,26 @@ vector<uint8_t> removeSubvector(vector<uint8_t> &parent, size_t end_index,
   return result;
 }
 
-void Message::processToken(vector<uint8_t> &udp_datagram) {
+vector<uint8_t> processToken(vector<uint8_t> &udp_datagram,
+                             uint8_t token_lenght) {
   if (!udp_datagram.empty()) {
-    uint8_t token_lenght = header_.getTokenLenght();
     if (token_lenght > 0) {
-      token_ = removeSubvector(udp_datagram, token_lenght);
+      return removeSubvector(udp_datagram, token_lenght);
     }
   }
 }
 
-void Message::processOptions(vector<uint8_t> &udp_datagram) {
+Options processOptions(vector<uint8_t> &udp_datagram) {
+  Options options;
   if (!udp_datagram.empty()) {
     deque<uint8_t> payload(udp_datagram.begin(), udp_datagram.end());
 
-    auto previous = shared_ptr<Option>();
-    shared_ptr<Option> current;
+    auto previous = OptionPtr();
+    OptionPtr current;
     do {
       try {
         current = build(previous, payload);
-        options_.push_back(current);
+        options.push_back(current);
         previous = current;
       } catch (PayloadMarkerDetected &exp) {
         payload.erase(payload.begin(), payload.begin() + PAYLOAD_MARKER_SIZE);
@@ -65,18 +65,18 @@ void Message::processOptions(vector<uint8_t> &udp_datagram) {
     } while (!payload.empty());
     udp_datagram = vector<uint8_t>(payload.begin(), payload.end());
   }
+  return options;
 }
 
-void Message::processPayload(vector<uint8_t> &udp_datagram) {
+PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
   if (!udp_datagram.empty()) {
     shared_ptr<ContentFormat> content_format;
-    for (auto &option : options_) {
+    for (auto &option : options) {
       if (option->getOptionNumber() == OptionNumber::CONTENT_FORMAT) {
         content_format = static_pointer_cast<ContentFormat>(option);
+        return make_shared<Payload>(content_format->getContentFormatTypeIndex(),
+                                    udp_datagram);
       }
-    }
-    if (!udp_datagram.empty() && content_format) {
-      body_ = decode(content_format, udp_datagram);
     }
   }
 }
@@ -88,24 +88,32 @@ Message::Message(string receiver_ip, unsigned int receiver_port,
     : receiver_ip_(receiver_ip), receiver_port_(receiver_port) {
   vector<uint8_t> bytestream = move(udp_datagram);
   header_ = Header(removeSubvector(bytestream, HEADER_SIZE));
-  processToken(bytestream);
-  processOptions(bytestream);
-  processPayload(bytestream);
+  token_ = processToken(bytestream, header_.getTokenLenght());
+  options_ = processOptions(bytestream);
+  payload_ = processPayload(bytestream, options_);
 }
 
 Message::Message(string receiver_ip, unsigned int receiver_port,
-                 Header header_data, vector<shared_ptr<Option>> options,
-                 shared_ptr<PayloadFormat> body)
-    : Message(receiver_ip, receiver_port, header_data, generateToken(), options,
-              body) {}
+                 Header header_data)
+    : Message(receiver_ip, receiver_port, header_data, generateToken(),
+              Options(), PayloadPtr()) {}
 
 Message::Message(string receiver_ip, unsigned int receiver_port,
-                 Header header_data, vector<uint8_t> token,
-                 vector<shared_ptr<Option>> options,
-                 shared_ptr<PayloadFormat> body)
+                 Header header_data, vector<uint8_t> token)
+    : Message(receiver_ip, receiver_port, header_data, token, Options(),
+              PayloadPtr()) {}
+
+Message::Message(string receiver_ip, unsigned int receiver_port,
+                 Header header_data, Options options, PayloadPtr payload)
+    : Message(receiver_ip, receiver_port, header_data, generateToken(), options,
+              payload) {}
+
+Message::Message(string receiver_ip, unsigned int receiver_port,
+                 Header header_data, vector<uint8_t> token, Options options,
+                 PayloadPtr payload)
     : receiver_ip_(receiver_ip), receiver_port_(receiver_port),
       header_(move(header_data)), token_(move(token)), options_(move(options)),
-      body_(move(body)) {}
+      payload_(move(payload)) {}
 
 bool operator==(const Message &lhs, const Message &rhs) {
   return (lhs.receiver_ip_ == rhs.receiver_ip_) &&
@@ -125,8 +133,8 @@ vector<uint8_t> Message::toPacket() const {
   vector<uint8_t> option_pack = encode(options_);
   result.insert(result.end(), option_pack.begin(), option_pack.end());
 
-  if (body_) {
-    vector<uint8_t> payload = body_->getBytes();
+  if (payload_) {
+    vector<uint8_t> payload = payload_->getBytes();
     if (!options_.empty())
       result.push_back(PAYLOAD_MARKER);
     result.insert(result.end(), payload.begin(), payload.end());
@@ -146,9 +154,9 @@ const Header Message::getHeader() const {
 
 vector<uint8_t> Message::getToken() const { return token_; }
 
-vector<shared_ptr<Option>> Message::getOptions() const { return options_; }
+Options Message::getOptions() const { return options_; }
 
-shared_ptr<PayloadFormat> Message::getBody() const { return body_; }
+PayloadPtr Message::getPayload() const { return payload_; }
 
 } // namespace CoAP
 
@@ -164,7 +172,7 @@ size_t hash<CoAP::Message>::operator()(const CoAP::Message &value) const {
     options_hash |= hash<CoAP::Option>{}(*options[i])
                     << (i * options[i]->size());
   }
-  auto payload = value.getBody();
+  auto payload = value.getPayload();
   size_t payload_hash = 0;
   size_t payload_size = 0;
   if (payload) {

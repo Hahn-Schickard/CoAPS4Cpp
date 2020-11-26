@@ -4,35 +4,40 @@
 using namespace std;
 using namespace utility;
 namespace CoAP {
-Accept::Accept() : Accept(ContentFormatType::UNRECOGNIZED) {}
 
-Accept::Accept(ContentFormatType format_type)
+Accept::Accept()
     : Option(OptionNumber::ACCEPT, 2, true, false, false, 2),
-      value_(static_cast<uint16_t>(format_type)) {}
+      value_(ContentFormatPtr()) {}
 
-Accept::Accept(vector<uint8_t> value)
-    : Option(OptionNumber::ACCEPT, value.size(), true, false, false, 2) {
-  if (!value.empty()) {
-    if (value.size() == 2) {
-      value_ = value[0] << 8 | value[1];
+Accept::Accept(ContentFormatPtr format_type)
+    : Option(OptionNumber::ACCEPT, 2, true, false, false, 2),
+      value_(format_type) {}
+
+Accept::Accept(vector<uint8_t> bytes)
+    : Option(OptionNumber::ACCEPT, bytes.size(), true, false, false, 2) {
+  if (!bytes.empty()) {
+    uint16_t content_format_index;
+    if (bytes.size() > 2) {
+      throw invalid_argument(
+          "Accept cosntructor argument can not be larger than 2 bytes!");
+    } else if (bytes.size() == 2) {
+      content_format_index = bytes[0] << 8 | bytes[1];
     } else {
-      value_ = value[0];
+      content_format_index = bytes[0];
     }
+    value_ = make_shared<ContentFormat>(content_format_index);
+  } else {
+    throw invalid_argument("Accept cosntructor argument can not be empty");
   }
 }
 
-Accept::Accept(uint16_t value)
-    : Option(OptionNumber::ACCEPT, 2, true, false, false, 2), value_(value) {}
+Accept::Accept(uint16_t content_format_index)
+    : Option(OptionNumber::ACCEPT, 2, true, false, false, 2),
+      value_(make_shared<ContentFormat>(content_format_index)) {}
 
-vector<uint8_t> Accept::getValue() { return toBytes(value_); }
+vector<uint8_t> Accept::getValue() { return value_->getValue(); }
 
-string Accept::getAsString() {
-  return toString(getAcceptableContentFormatType());
-}
+string Accept::getAsString() { return value_->getAsString(); }
 
-uint16_t Accept::getAsShort() { return value_; }
-
-ContentFormatType Accept::getAcceptableContentFormatType() {
-  return toContentFormatType(value_);
-}
+ContentFormatPtr Accept::getAcceptableContentFormatType() { return value_; }
 } // namespace CoAP

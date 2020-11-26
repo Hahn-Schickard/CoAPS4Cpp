@@ -8,7 +8,7 @@ Payload::Payload(uint16_t format_type_index, vector<uint8_t> bytes)
     : format_type_(make_shared<ContentFormat>(format_type_index)),
       byte_pack_(move(bytes)) {}
 
-ContentFormatPtr Payload::getContentFormatType() { return format_type_; }
+ContentFormatPtr Payload::getContentFormat() { return format_type_; }
 vector<uint8_t> Payload::getBytes() { return byte_pack_; }
 
 bool operator==(Payload &lhs, Payload &rhs) {
@@ -20,8 +20,7 @@ bool operator==(Payload &lhs, Payload &rhs) {
 
 namespace std {
 size_t hash<CoAP::Payload>::operator()(CoAP::Payload &value) const {
-  size_t format_hash =
-      value.getContentFormatType()->getContentFormatTypeIndex();
+  size_t format_hash = value.getContentFormat()->getIndex();
   size_t payload_hash = hash<vector<uint8_t>>{}(value.getBytes());
   size_t format_hash_offset = value.getBytes().size() + 2;
   return (format_hash << format_hash_offset | payload_hash);

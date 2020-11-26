@@ -39,5 +39,9 @@ vector<uint8_t> Accept::getValue() { return value_->getValue(); }
 
 string Accept::getAsString() { return value_->getAsString(); }
 
-ContentFormatPtr Accept::getAcceptableContentFormatType() { return value_; }
+ContentFormatPtr Accept::getAcceptableContentFormat() { return value_; }
+
+bool operator==(const Accept &lhs, const Accept &rhs) {
+  return ((lhs.value_ == rhs.value_) ? true : false);
+}
 } // namespace CoAP

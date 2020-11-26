@@ -54,6 +54,14 @@ vector<uint8_t> ContentFormat::getValue() { return toBytes(value_.first); }
 
 string ContentFormat::getAsString() { return value_.second; }
 
-uint16_t ContentFormat::getContentFormatTypeIndex() { return value_.first; }
+uint16_t ContentFormat::getIndex() { return value_.first; }
+
+bool operator==(const ContentFormat &lhs, const ContentFormat &rhs) {
+  return ((lhs.value_.first == rhs.value_.first) ? true : false);
+}
+
+bool operator==(ContentFormatPtr lhs, ContentFormatPtr rhs) {
+  return ((lhs->value_.first == rhs->value_.first) ? true : false);
+}
 
 } // namespace CoAP

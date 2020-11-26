@@ -1,0 +1,64 @@
+#ifndef __COAP_MESSAGE_PAYLOAD_DECODER_HPP
+#define __COAP_MESSAGE_PAYLOAD_DECODER_HPP
+
+#include "Payload.hpp"
+
+#include <algorithm>
+#include <cstdint>
+#include <cxxabi.h>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <typeinfo>
+#include <vector>
+
+namespace CoAP {
+struct UnsupportedContentFormatTypeDecoder : public std::runtime_error {
+  UnsupportedContentFormatTypeDecoder(
+      const std::string &content_format_typename)
+      : std::runtime_error("Decoder for " + content_format_typename +
+                           " is not implemented!") {}
+};
+struct UnsupportedContentFormatTypeEncoder : public std::runtime_error {
+  UnsupportedContentFormatTypeEncoder(
+      const std::string &content_format_typename)
+      : std::runtime_error("Encoder for " + content_format_typename +
+                           " is not implemented!") {}
+};
+
+/**
+ * @brief returns a demangeled string from a given typename
+ *
+ * @param T type - templated type
+ *
+ * @acknowledgment
+ * Kudos to Bunkar & M. Dudley from stackoverflow community for this
+ * implementation
+ * @link
+ * https://stackoverflow.com/questions/1055452/c-get-name-of-type-in-template
+ */
+
+template <typename T> static std::string getTypeName(T type) {
+  int status;
+  std::string type_name = typeid(type).name();
+  char *demangled_name =
+      abi::__cxa_demangle(type_name.c_str(), NULL, NULL, &status);
+  if (status == 0) {
+    type_name = demangled_name;
+    type_name.erase(std::remove(type_name.begin(), type_name.end(), '*'),
+                    type_name.end());
+    std::free(demangled_name);
+  }
+  return type_name;
+}
+
+template <typename T> T decode(PayloadPtr payload) {
+  throw UnsupportedContentFormatTypeDecoder(getTypeName(T()));
+}
+
+template <typename T> PayloadPtr encode(T content) {
+  throw UnsupportedContentFormatTypeEncoder(getTypeName(T()));
+}
+} // namespace CoAP
+
+#endif //__COAP_MESSAGE_PAYLOAD_DECODER_HPP

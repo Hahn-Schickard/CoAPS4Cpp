@@ -21,7 +21,9 @@ public:
 
   std::vector<uint8_t> getValue() override;
   std::string getAsString() override;
-  ContentFormatPtr getAcceptableContentFormatType();
+  ContentFormatPtr getAcceptableContentFormat();
+
+  friend bool operator==(const Accept &lhs, const Accept &rhs);
 };
 } // namespace CoAP
 

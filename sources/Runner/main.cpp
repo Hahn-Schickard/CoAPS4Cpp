@@ -1,3 +1,4 @@
+#include "CoRE_Link.hpp"
 #include "LoggerRepository.hpp"
 #include "Server.hpp"
 
@@ -43,8 +44,20 @@ void printOptions(vector<shared_ptr<Option>> options) {
 }
 
 void printBody(PayloadPtr body) {
-  cout << " Payload content format type: "
-       << body->getContentFormatType()->getAsString() << endl;
+  auto content_format = body->getContentFormat();
+  cout << " Payload content format type: " << content_format->getAsString()
+       << endl;
+  switch (content_format->getIndex()) {
+  case 40: {
+    CoRE_Links payload = decode<CoRE_Links>(body);
+    cout << " Payload contains: " << payload.toString() << endl;
+    break;
+  }
+  default: {
+    cout << "Decoder does not exist for " << content_format->getAsString()
+         << " content format type" << endl;
+  }
+  }
 }
 
 void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {

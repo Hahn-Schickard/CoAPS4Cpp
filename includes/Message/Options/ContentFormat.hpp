@@ -31,7 +31,11 @@ public:
 
   std::vector<uint8_t> getValue() override;
   std::string getAsString() override;
-  uint16_t getContentFormatTypeIndex();
+  uint16_t getIndex();
+
+  friend bool operator==(const ContentFormat &lhs, const ContentFormat &rhs);
+  friend bool operator==(std::shared_ptr<ContentFormat> lhs,
+                         std::shared_ptr<ContentFormat> rhs);
 };
 
 using ContentFormatPtr = std::shared_ptr<ContentFormat>;

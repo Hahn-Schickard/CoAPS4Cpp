@@ -74,8 +74,7 @@ PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
     for (auto &option : options) {
       if (option->getOptionNumber() == OptionNumber::CONTENT_FORMAT) {
         content_format = static_pointer_cast<ContentFormat>(option);
-        return make_shared<Payload>(content_format->getContentFormatTypeIndex(),
-                                    udp_datagram);
+        return make_shared<Payload>(content_format->getIndex(), udp_datagram);
       }
     }
   }

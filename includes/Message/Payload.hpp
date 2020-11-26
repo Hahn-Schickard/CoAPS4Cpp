@@ -15,7 +15,7 @@ class Payload {
 public:
   Payload(uint16_t format_type_index, std::vector<uint8_t> bytes);
 
-  ContentFormatPtr getContentFormatType();
+  ContentFormatPtr getContentFormat();
   std::vector<uint8_t> getBytes();
 
   friend bool operator==(Payload &lhs, Payload &rhs);

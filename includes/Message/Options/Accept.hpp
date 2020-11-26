@@ -1,8 +1,8 @@
 #ifndef __COAP_OPTION_ACCEPT_DEFINITION_HPP
 #define __COAP_OPTION_ACCEPT_DEFINITION_HPP
 
-#include "CoAP_Option.hpp"
 #include "ContentFormat.hpp"
+#include "Option.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -10,7 +10,6 @@
 #include <vector>
 
 namespace CoAP {
-using ContentFormatPtr = std::shared_ptr<ContentFormat>;
 class Accept : public Option {
   ContentFormatPtr value_;
 

@@ -1,4 +1,4 @@
-#include "CoAP_Message.hpp"
+#include "Message.hpp"
 #include "Option_Builder.hpp"
 #include "Utilities/Hashers.hpp"
 

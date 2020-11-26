@@ -1,4 +1,4 @@
-#include "CoAP_Payload.hpp"
+#include "Payload.hpp"
 #include "Utilities/Hashers.hpp"
 
 using namespace std;

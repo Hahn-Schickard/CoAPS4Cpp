@@ -1,9 +1,9 @@
 #ifndef __COAP_MESSAGE_DEFINITION_HPP
 #define __COAP_MESSAGE_DEFINITION_HPP
 
-#include "CoAP_Header.hpp"
-#include "CoAP_Option.hpp"
-#include "CoAP_Payload.hpp"
+#include "Header.hpp"
+#include "Option.hpp"
+#include "Payload.hpp"
 
 #include <cstdint>
 #include <memory>

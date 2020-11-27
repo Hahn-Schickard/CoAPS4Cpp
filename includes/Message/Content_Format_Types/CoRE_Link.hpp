@@ -2,7 +2,6 @@
 #define __COAP_CORE_LINK_HPP
 
 #include "ContentFormatType.hpp"
-#include "PayloadDecoder.hpp"
 
 #include <string>
 #include <unordered_map>

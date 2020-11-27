@@ -2,7 +2,6 @@
 #define __COAP_PLAIN_TEXT_HPP
 
 #include "ContentFormatType.hpp"
-#include "PayloadDecoder.hpp"
 
 #include <string>
 

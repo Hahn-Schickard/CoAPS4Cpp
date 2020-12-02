@@ -1,5 +1,6 @@
 #include "ContentFormat.hpp"
 #include "../Utilities/PrimitiveConverter.hpp"
+#include "SupportedContentFormats.hpp"
 
 #include <limits>
 #include <stdexcept>
@@ -8,15 +9,11 @@ using namespace std;
 using namespace utility;
 namespace CoAP {
 
-map<uint16_t, string> SUPPORTED_CONTENT_FORMAT_TYPES = {
-    {0, "Plain Text"},    {40, "CoRE Link"}, {41, "XML"},
-    {42, "Octet Stream"}, {47, "EXI"},       {50, "JSON"}};
-
 pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
   auto contet_format_type =
-      SUPPORTED_CONTENT_FORMAT_TYPES.find(contet_format_index);
-  if (contet_format_type != SUPPORTED_CONTENT_FORMAT_TYPES.end()) {
-    return make_pair(contet_format_type->first, contet_format_type->second);
+      SupportedContentFormats::getSupportedContentFormat(contet_format_index);
+  if (get<0>(contet_format_type) == true) {
+    return make_pair(get<1>(contet_format_type), get<2>(contet_format_type));
   } else {
     throw UnsupportedContentFormat(contet_format_index);
   }

@@ -19,8 +19,6 @@ struct UnsupportedContentFormat : public std::domain_error {
                           std::to_string(format_id) + " is not supported!") {}
 };
 
-extern std::map<uint16_t, std::string> SUPPORTED_CONTENT_FORMAT_TYPES;
-
 class ContentFormat : public Option {
   std::pair<uint16_t, std::string> value_;
 

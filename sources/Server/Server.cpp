@@ -1,5 +1,6 @@
 #include "Server.hpp"
 #include "LoggerRepository.hpp"
+#include "SupportedContentFormats.hpp"
 
 #include <array>
 #include <asio.hpp>
@@ -234,7 +235,12 @@ Server::Server()
     : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
       outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
       socket_(make_unique<SocketServiceRunner>(incoming_messages_,
-                                               outgoing_messages_)) {}
+                                               outgoing_messages_)) {
+  SupportedContentFormats::addNewContentFormatType<
+      ContentFormatEncodings::PlainText>();
+  SupportedContentFormats::addNewContentFormatType<
+      ContentFormatEncodings::CoRE_Link>();
+}
 
 Server::Server(const string &ip_address, unsigned int port_id)
     : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),

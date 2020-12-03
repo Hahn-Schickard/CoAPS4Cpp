@@ -20,7 +20,7 @@ namespace CoAP {
  * declaration https://stackoverflow.com/a/28209546/4371473
  *
  */
-namespace SupportedContentFormatTypes {
+namespace ContentFormatEncodings {
 
 /**
  * @brief Declares string data type encoding
@@ -32,7 +32,7 @@ using char_sequence = std::integer_sequence<char, characters...>;
 
 /**
  * @brief Defines a way to convert string literal data into a
- * SupportedContentFormatTypes::char_sequence data type encoding
+ * ContentFormatEncodings::char_sequence data type encoding
  *
  * @tparam T
  * @tparam characters
@@ -44,28 +44,28 @@ constexpr char_sequence<characters...> operator""_name() {
 }
 
 /**
- * @brief Forward declaration for SupportedContentFormatType data type encoding
+ * @brief Forward declaration for ContentFormatEncoding data type encoding
  *
  * @tparam int16_t CoAP::ContentFormat index
  * @tparam typename CoAP::ContentFormat name
  */
-template <uint16_t, typename> struct SupportedContentFormatType;
+template <uint16_t, typename> struct ContentFormatEncoding;
 
 /**
  * @brief Specialization of
- * SupportedContentFormatTypes::SupportedContentFormatType that accepts index
- * and a SupportedContentFormatTypes::char_sequence as arguments
+ * ContentFormatEncodings::ContentFormatEncoding that accepts index
+ * and a ContentFormatEncodings::char_sequence as arguments
  *
  * @tparam INDEX CoAP::ContentFormat index
  * @tparam characters CoAP::ContentFormat name
  */
 template <uint16_t INDEX, char... characters>
-struct SupportedContentFormatType<INDEX, char_sequence<characters...>> {
+struct ContentFormatEncoding<INDEX, char_sequence<characters...>> {
   static const uint16_t index = INDEX;
 
   /**
    * @brief Defines a way of conferting
-   * SupportedContentFormatTypes::char_sequence data type into a string
+   * ContentFormatEncodings::char_sequence data type into a string
    *
    * @return const char*
    */
@@ -80,19 +80,19 @@ struct SupportedContentFormatType<INDEX, char_sequence<characters...>> {
  * @brief UTF-8 Encoding as defined in RFC2046; RFC3676 and RFC5147
  *
  */
-typedef SupportedContentFormatType<0, decltype("Plain Text"_name)> PlainText;
+typedef ContentFormatEncoding<0, decltype("Plain Text"_name)> PlainText;
 
 /**
  * @brief Constrained RESTful Environments Link Format Encoding as defined in
  * RFC6690
  *
  */
-typedef SupportedContentFormatType<40, decltype("CoRE Link"_name)> CoRE_Link;
-} // namespace SupportedContentFormatTypes
+typedef ContentFormatEncoding<40, decltype("CoRE Link"_name)> CoRE_Link;
+} // namespace ContentFormatEncodings
 
 /**
  * @brief Supported Content Format type container, holds
- * SupportedContentFormatTypes::SupportedContentFormatType index value and
+ * ContentFormatEncodings::ContentFormatEncoding index value and
  * format name encoding map entries
  *
  */
@@ -102,8 +102,7 @@ class SupportedContentFormats {
 public:
   template <uint16_t Index, typename Name>
   using EncodedContentFormat =
-      struct SupportedContentFormatTypes::SupportedContentFormatType<Index,
-                                                                     Name>;
+      struct ContentFormatEncodings::ContentFormatEncoding<Index, Name>;
 
   /**
    * @brief Tries to add a new supported content format type to the map of
@@ -112,7 +111,7 @@ public:
    * Returns false if content format is already supported
    *
    * @tparam EncodedContentFormat
-   * SupportedContentFormatTypes::SupportedContentFormatType
+   * ContentFormatEncodings::ContentFormatEncoding
    * @return true
    * @return false
    */
@@ -133,23 +132,7 @@ public:
    * @return std::tuple<bool, uint16_t, std::string>
    */
   static std::tuple<bool, uint16_t, std::string>
-  getSupportedContentFormat(uint16_t index) {
-    auto it = index_name_map_.find(index);
-    if (it != index_name_map_.end()) {
-      return std::make_tuple(true, it->first, it->second);
-    } else {
-      return std::make_tuple(false, std::numeric_limits<uint16_t>::max(),
-                             std::string());
-    }
-  }
+  getSupportedContentFormat(uint16_t index);
 };
-
-std::map<uint16_t, std::string> SupportedContentFormats::index_name_map_;
-
-bool dummy_flag1 = SupportedContentFormats::addNewContentFormatType<
-    SupportedContentFormatTypes::PlainText>();
-bool dummy_flag2 = SupportedContentFormats::addNewContentFormatType<
-    SupportedContentFormatTypes::CoRE_Link>();
-
 } // namespace CoAP
 #endif //__COAP_SUPPROTED_CONTENT_FORMAT_TYPES_HPP

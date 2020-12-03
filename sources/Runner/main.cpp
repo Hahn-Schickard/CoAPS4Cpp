@@ -49,7 +49,7 @@ void printBody(PayloadPtr body) {
   cout << " Payload content format type: " << content_format->getAsString()
        << endl;
   switch (content_format->getIndex()) {
-  case SupportedContentFormatTypes::CoRE_Link::index: {
+  case ContentFormatEncodings::CoRE_Link::index: {
     CoRE_Links payload = decode<CoRE_Links>(body);
     cout << " Payload contains: " << payload.toString() << endl;
     break;
@@ -105,7 +105,7 @@ int main(int argc, const char *argv[]) {
       SupportedContentFormats::getSupportedContentFormat(0));
   printSupportedContentFormat(
       SupportedContentFormats::getSupportedContentFormat(
-          SupportedContentFormatTypes::CoRE_Link::index));
+          ContentFormatEncodings::CoRE_Link::index));
 
   try {
     LoggerRepository::initialise("loggerConfig.json");

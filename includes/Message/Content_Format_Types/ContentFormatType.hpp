@@ -75,12 +75,12 @@ template <typename T> static std::string getTypeName(T type) {
   return type_name;
 }
 
-template <typename T> T decode(PayloadPtr payload) {
-  throw UnsupportedContentFormatTypeDecoder(getTypeName(T()));
+template <typename Format> Format decode(PayloadPtr payload) {
+  throw UnsupportedContentFormatTypeDecoder(getTypeName(Format()));
 }
 
-template <typename T> PayloadPtr encode(T content) {
-  throw UnsupportedContentFormatTypeEncoder(getTypeName(T()));
+template <typename Format> PayloadPtr encode(Format content) {
+  throw UnsupportedContentFormatTypeEncoder(getTypeName(Format()));
 }
 } // namespace CoAP
 

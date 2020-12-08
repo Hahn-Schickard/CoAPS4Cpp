@@ -2,6 +2,7 @@
 #define __COAP_OPTION_DEFINITIONS_HPP
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -35,19 +36,19 @@ enum class OptionNumber : uint16_t {
 std::string toString(OptionNumber option);
 
 class Option {
-  OptionNumber option_number_;
-  size_t option_size_;
-  bool critical_;
-  bool repeatable_;
-  bool unsafe_;
+  OptionNumber option_number_ = OptionNumber::RESERVED;
+  size_t option_size_ = 0;
+  bool critical_ = false;
+  bool repeatable_ = false;
+  bool unsafe_ = false;
 
 protected:
-  const size_t max_size_;
+  const size_t max_size_ = 0;
 
 public:
+  Option() = default;
   Option(OptionNumber option_number, size_t option_size, bool critical,
          bool repeatable, bool unsafe, size_t max_size);
-  Option();
   virtual ~Option() = default;
 
   friend bool operator==(Option &lhs, Option &rhs);
@@ -61,21 +62,13 @@ public:
   bool isRepeatable();
   bool isUnsafe();
 };
+
+using OptionPtr = std::shared_ptr<Option>;
 } // namespace CoAP
 
 namespace std {
 template <> struct hash<CoAP::Option> {
-  size_t operator()(CoAP::Option &value) const {
-    size_t opt_number_hash =
-        hash<uint16_t>{}((static_cast<uint16_t>(value.getOptionNumber())));
-    auto bytes = value.getValue();
-    size_t value_hash = 0;
-    for (size_t i = 0; i < bytes.size(); i++) {
-      auto hashed_byte = hash<uint8_t>{}(bytes[i]);
-      value_hash |= hashed_byte << (i * 8);
-    }
-    return (opt_number_hash << bytes.size() * 8) | value_hash;
-  }
+  size_t operator()(CoAP::Option &value) const;
 };
 } // namespace std
 

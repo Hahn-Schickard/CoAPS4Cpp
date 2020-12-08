@@ -1,40 +1,42 @@
 #ifndef __COAP_OPTION_CONTENT_FORMAT_DEFINITION_HPP
 #define __COAP_OPTION_CONTENT_FORMAT_DEFINITION_HPP
 
-#include "CoAP_Option.hpp"
+#include "Option.hpp"
 
 #include <cstdint>
+#include <map>
+#include <memory>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace CoAP {
-enum class ContentFormatType : uint16_t {
-  PLAIN_TEXT = 0,
-  CORE_LINK = 40,
-  OPAQUE = 42,
-  CBOR = 60,
-  SENML_JSON = 110,
-  SENML_CBOR = 112,
-  UNRECOGNIZED
+
+struct UnsupportedContentFormat : public std::domain_error {
+  UnsupportedContentFormat(uint16_t format_id)
+      : std::domain_error("Contet Format with index " +
+                          std::to_string(format_id) + " is not supported!") {}
 };
 
-ContentFormatType toContentFormatType(uint16_t value);
-std::string toString(ContentFormatType type);
-
 class ContentFormat : public Option {
-  uint16_t value_;
+  std::pair<uint16_t, std::string> value_;
 
 public:
   ContentFormat();
-  ContentFormat(ContentFormatType format_type);
   ContentFormat(std::vector<uint8_t> value);
   ContentFormat(uint16_t value);
 
   std::vector<uint8_t> getValue() override;
   std::string getAsString() override;
-  uint16_t getAsShort();
-  ContentFormatType getContentFormatType();
+  uint16_t getIndex();
+
+  friend bool operator==(const ContentFormat &lhs, const ContentFormat &rhs);
+  friend bool operator==(std::shared_ptr<ContentFormat> lhs,
+                         std::shared_ptr<ContentFormat> rhs);
 };
+
+using ContentFormatPtr = std::shared_ptr<ContentFormat>;
 } // namespace CoAP
 
 #endif //__COAP_OPTION_CONTENT_FORMAT_DEFINITION_HPP

@@ -1,5 +1,7 @@
-#include "CoAP_Server.hpp"
+#include "CoRE_Link.hpp"
 #include "LoggerRepository.hpp"
+#include "Server.hpp"
+#include "SupportedContentFormats.hpp"
 
 #include <chrono>
 #include <cstdlib>
@@ -42,8 +44,21 @@ void printOptions(vector<shared_ptr<Option>> options) {
   }
 }
 
-void printBody(shared_ptr<PayloadFormat> body) {
-  cout << " Payload: " << body->toString() << endl;
+void printBody(PayloadPtr body) {
+  auto content_format = body->getContentFormat();
+  cout << " Payload content format type: " << content_format->getAsString()
+       << endl;
+  switch (content_format->getIndex()) {
+  case ContentFormatEncodings::CoRE_Link::index: {
+    CoRE_Links payload = decode<CoRE_Links>(body);
+    cout << " Payload contains: " << payload.toString() << endl;
+    break;
+  }
+  default: {
+    cout << "Decoder does not exist for " << content_format->getAsString()
+         << " content format type" << endl;
+  }
+  }
 }
 
 void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
@@ -58,7 +73,7 @@ void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
   printHeader(message->getHeader());
   printToken(message->getToken());
   printOptions(message->getOptions());
-  printBody(message->getBody());
+  printBody(message->getPayload());
 }
 
 shared_ptr<Message> writeResponse(shared_ptr<Message> message,
@@ -71,11 +86,27 @@ shared_ptr<Message> writeResponse(shared_ptr<Message> message,
              CodeType::FORBIDDEN, message->getHeader().getMessageID());
   return make_shared<Message>(message->getReceiverIP(),
                               message->getReceiverPort(), header,
-                              message->getToken(), vector<shared_ptr<Option>>(),
-                              shared_ptr<PayloadFormat>());
+                              message->getToken());
+}
+
+void printSupportedContentFormat(
+    tuple<bool, uint16_t, std::string> content_format) {
+  if (get<0>(content_format) == true) {
+    cout << " " << get<2>(content_format)
+         << " content-format index: " << get<1>(content_format) << endl;
+  } else {
+    cout << " Invalid content format!" << endl;
+  }
 }
 
 int main(int argc, const char *argv[]) {
+  cout << "Supported CoAP Content formats: " << endl;
+  printSupportedContentFormat(
+      SupportedContentFormats::getSupportedContentFormat(0));
+  printSupportedContentFormat(
+      SupportedContentFormats::getSupportedContentFormat(
+          ContentFormatEncodings::CoRE_Link::index));
+
   try {
     LoggerRepository::initialise("loggerConfig.json");
     auto logger =
@@ -97,7 +128,11 @@ int main(int argc, const char *argv[]) {
           if (auto message = inbox->front()) {
             printMessage(message, logger);
             if (auto response = writeResponse(message, logger)) {
-              outbox->push(response);
+              if (outbox->push(response) == false) {
+                logger->log(SeverityLevel::TRACE,
+                            "Generated a duplicate response for Message {}",
+                            message->getHeader().getMessageID());
+              }
             }
             logger->log(SeverityLevel::INFO, "Removing message {} from inbox",
                         message->getHeader().getMessageID());

@@ -1,7 +1,7 @@
 #ifndef __COAP_SERVER_HPP
 #define __COAP_SERVER_HPP
 
-#include "CoAP_Message.hpp"
+#include "Message.hpp"
 #include "Threadsafe_HashSet.hpp"
 
 #include <memory>

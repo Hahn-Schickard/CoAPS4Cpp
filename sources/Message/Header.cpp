@@ -1,4 +1,4 @@
-#include "CoAP_Header.hpp"
+#include "Header.hpp"
 
 #include <random>
 
@@ -119,8 +119,6 @@ uint16_t generateMessageID() {
   uniform_int_distribution<> random_number_pool_(0, MAX_MESSAGE_ID);
   return random_number_pool_(generator);
 }
-
-Header::Header() {}
 
 Header::Header(vector<uint8_t> data) {
   if (!data.empty()) {

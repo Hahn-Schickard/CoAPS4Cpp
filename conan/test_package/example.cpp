@@ -1,4 +1,4 @@
-#include "CoAP_Server.hpp"
+#include "CoAP/Server.hpp"
 #include "LoggerRepository.hpp"
 
 #include <chrono>
@@ -18,9 +18,6 @@ int main() {
     LoggerRepository::initialise(config);
     auto logger =
         LoggerRepository::getInstance().registerLoger("Example_Runner");
-    LoggerRepository::getInstance().configure(SeverityLevel::TRACE);
-    auto logger =
-        LoggerRepository::getInstance().registerLoger("Example_Runner");
 
     unique_ptr<Server> server;
     try {
@@ -29,17 +26,7 @@ int main() {
       server->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server!");
       auto inbox = server->getIncomingMessages();
-      if (argc > 1) {
-        int sleep_period = atoi(argv[1]);
-        this_thread::sleep_for(chrono::seconds(sleep_period));
-      } else {
-        for (;;) {
-          if (auto message = inbox->front()) {
-            printMessage(message);
-            inbox->pop(message);
-          }
-        }
-      }
+      this_thread::sleep_for(chrono::seconds(1));
     } catch (exception &e) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
       cerr << e.what();

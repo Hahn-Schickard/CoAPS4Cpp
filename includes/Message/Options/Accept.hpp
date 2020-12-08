@@ -1,27 +1,29 @@
 #ifndef __COAP_OPTION_ACCEPT_DEFINITION_HPP
 #define __COAP_OPTION_ACCEPT_DEFINITION_HPP
 
-#include "CoAP_Option.hpp"
 #include "ContentFormat.hpp"
+#include "Option.hpp"
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace CoAP {
 class Accept : public Option {
-  uint16_t value_;
+  ContentFormatPtr value_;
 
 public:
   Accept();
-  Accept(ContentFormatType format_type);
-  Accept(std::vector<uint8_t> value);
-  Accept(uint16_t value);
+  Accept(ContentFormatPtr format_type);
+  Accept(uint16_t content_format_index);
+  Accept(std::vector<uint8_t> bytes);
 
   std::vector<uint8_t> getValue() override;
   std::string getAsString() override;
-  uint16_t getAsShort();
-  ContentFormatType getAcceptableContentFormatType();
+  ContentFormatPtr getAcceptableContentFormat();
+
+  friend bool operator==(const Accept &lhs, const Accept &rhs);
 };
 } // namespace CoAP
 

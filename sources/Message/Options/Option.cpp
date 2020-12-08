@@ -1,4 +1,4 @@
-#include "CoAP_Option.hpp"
+#include "Option.hpp"
 
 #include <stdexcept>
 
@@ -76,8 +76,6 @@ string toString(OptionNumber option) {
   }
 }
 
-Option::Option() : Option(OptionNumber::RESERVED, 0, false, false, false, 0) {}
-
 Option::Option(OptionNumber option_number, size_t option_size, bool critical,
                bool repeatable, bool unsafe, size_t max_size)
     : option_number_(option_number), option_size_(option_size),
@@ -109,3 +107,17 @@ bool Option::isRepeatable() { return repeatable_; }
 
 bool Option::isUnsafe() { return unsafe_; }
 } // namespace CoAP
+
+namespace std {
+size_t hash<CoAP::Option>::operator()(CoAP::Option &value) const {
+  size_t opt_number_hash =
+      hash<uint16_t>{}((static_cast<uint16_t>(value.getOptionNumber())));
+  auto bytes = value.getValue();
+  size_t value_hash = 0;
+  for (size_t i = 0; i < bytes.size(); i++) {
+    auto hashed_byte = hash<uint8_t>{}(bytes[i]);
+    value_hash |= hashed_byte << (i * 8);
+  }
+  return (opt_number_hash << bytes.size() * 8) | value_hash;
+}
+} // namespace std

@@ -36,19 +36,19 @@ enum class OptionNumber : uint16_t {
 std::string toString(OptionNumber option);
 
 class Option {
-  OptionNumber option_number_;
-  size_t option_size_;
-  bool critical_;
-  bool repeatable_;
-  bool unsafe_;
+  OptionNumber option_number_ = OptionNumber::RESERVED;
+  size_t option_size_ = 0;
+  bool critical_ = false;
+  bool repeatable_ = false;
+  bool unsafe_ = false;
 
 protected:
-  const size_t max_size_;
+  const size_t max_size_ = 0;
 
 public:
+  Option() = default;
   Option(OptionNumber option_number, size_t option_size, bool critical,
          bool repeatable, bool unsafe, size_t max_size);
-  Option();
   virtual ~Option() = default;
 
   friend bool operator==(Option &lhs, Option &rhs);

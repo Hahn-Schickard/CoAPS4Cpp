@@ -77,6 +77,8 @@ PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
         return make_shared<Payload>(content_format->getIndex(), udp_datagram);
       }
     }
+  } else {
+    return PayloadPtr();
   }
 }
 

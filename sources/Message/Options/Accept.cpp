@@ -5,9 +5,7 @@ using namespace std;
 using namespace utility;
 namespace CoAP {
 
-Accept::Accept()
-    : Option(OptionNumber::ACCEPT, 2, true, false, false, 2),
-      value_(ContentFormatPtr()) {}
+Accept::Accept() : Option(OptionNumber::ACCEPT, 2, true, false, false, 2) {}
 
 Accept::Accept(ContentFormatPtr format_type)
     : Option(OptionNumber::ACCEPT, 2, true, false, false, 2),

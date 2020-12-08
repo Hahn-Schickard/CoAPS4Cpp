@@ -76,8 +76,6 @@ string toString(OptionNumber option) {
   }
 }
 
-Option::Option() : Option(OptionNumber::RESERVED, 0, false, false, false, 0) {}
-
 Option::Option(OptionNumber option_number, size_t option_size, bool critical,
                bool repeatable, bool unsafe, size_t max_size)
     : option_number_(option_number), option_size_(option_size),

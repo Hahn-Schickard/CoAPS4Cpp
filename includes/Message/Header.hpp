@@ -17,7 +17,8 @@ enum class MessageType : uint8_t {
   CONFIRMABLE = 0,
   NON_CONFIRMABLE = 1,
   ACKNOWLEDGMENT = 2,
-  RESET = 3
+  RESET = 3,
+  UNKNOWN
 };
 
 std::string toString(MessageType type);
@@ -58,13 +59,13 @@ enum class CodeType : uint8_t {
 std::string toString(CodeType type);
 
 class Header {
-  MessageType type_;
-  uint8_t token_length_;
-  CodeType code_;
-  uint16_t message_id_;
+  MessageType type_ = MessageType::UNKNOWN;
+  uint8_t token_length_ = 0;
+  CodeType code_ = CodeType::UNHANDLED;
+  uint16_t message_id_ = 0;
 
 public:
-  Header();
+  Header() = default;
   Header(std::vector<uint8_t> data);
   Header(MessageType type, uint8_t message_length, CodeType code_type);
   Header(MessageType type, uint8_t message_length, CodeType code_type,

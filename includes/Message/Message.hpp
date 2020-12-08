@@ -13,7 +13,15 @@
 namespace CoAP {
 using Options = std::vector<OptionPtr>;
 
-struct Message {
+class Message {
+  std::string receiver_ip_;
+  unsigned int receiver_port_;
+  Header header_;
+  std::vector<uint8_t> token_;
+  Options options_;
+  PayloadPtr payload_;
+
+public:
   Message();
   Message(std::string receiver_ip, unsigned int receiver_port,
           std::vector<uint8_t> udp_datagram);
@@ -38,14 +46,6 @@ struct Message {
 
   friend bool operator==(const Message &lhs, const Message &rhs);
   friend bool operator!=(const Message &lhs, const Message &rhs);
-
-private:
-  std::string receiver_ip_;
-  unsigned int receiver_port_;
-  Header header_;
-  std::vector<uint8_t> token_;
-  Options options_;
-  PayloadPtr payload_;
 };
 } // namespace CoAP
 

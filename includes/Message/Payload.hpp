@@ -13,6 +13,7 @@ class Payload {
   std::vector<uint8_t> byte_pack_;
 
 public:
+  Payload() = default;
   Payload(uint16_t format_type_index, std::vector<uint8_t> bytes);
 
   ContentFormatPtr getContentFormat();

@@ -120,8 +120,6 @@ uint16_t generateMessageID() {
   return random_number_pool_(generator);
 }
 
-Header::Header() {}
-
 Header::Header(vector<uint8_t> data) {
   if (!data.empty()) {
     int coap_ver = (0xC0 & data[0]) >> 6;

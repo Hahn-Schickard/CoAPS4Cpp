@@ -100,13 +100,6 @@ void printSupportedContentFormat(
 }
 
 int main(int argc, const char *argv[]) {
-  cout << "Supported CoAP Content formats: " << endl;
-  printSupportedContentFormat(
-      SupportedContentFormats::getSupportedContentFormat(0));
-  printSupportedContentFormat(
-      SupportedContentFormats::getSupportedContentFormat(
-          ContentFormatEncodings::CoRE_Link::index));
-
   try {
     LoggerRepository::initialise("loggerConfig.json");
     auto logger =
@@ -116,6 +109,14 @@ int main(int argc, const char *argv[]) {
     try {
       logger->log(SeverityLevel::INFO, "Instantiating CoAP Server!");
       server = make_unique<Server>();
+
+      cout << "Supported CoAP Content formats: " << endl;
+      printSupportedContentFormat(
+          SupportedContentFormats::getSupportedContentFormat(0));
+      printSupportedContentFormat(
+          SupportedContentFormats::getSupportedContentFormat(
+              ContentFormatEncodings::CoRE_Link::index));
+
       server->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server!");
       auto inbox = server->getIncomingMessages();

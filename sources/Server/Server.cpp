@@ -73,9 +73,9 @@ private:
                      message->getHeader().getMessageID(),
                      sender_endpoint_.address().to_string(),
                      sender_endpoint_.port());
-        auto serialized_message = message->toPacket();
+        outgoing_datagram_ = message->toPacket();
         socket_->async_send_to(
-            asio::buffer(serialized_message),
+            asio::buffer(outgoing_datagram_),
             udp::endpoint(
                 asio::ip::address::from_string(message->getReceiverIP()),
                 message->getReceiverPort()),
@@ -114,6 +114,7 @@ private:
                     SeverityLevel::ERROR,
                     "Tried to clean up a Message that is no longer valid.");
               }
+              outgoing_datagram_.clear();
             });
       } catch (bad_alloc &ex) {
         logger_->log(SeverityLevel::ERROR,
@@ -178,6 +179,7 @@ private:
   shared_ptr<udp::socket> socket_;
   SharedMessageBuffer incoming_messages_, outgoing_messages_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
+  vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;
   shared_ptr<Logger> logger_;
 };

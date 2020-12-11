@@ -84,9 +84,9 @@ PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
 
 Message::Message() : Message(string(), 0, vector<uint8_t>()) {}
 
-Message::Message(string receiver_ip, unsigned int receiver_port,
+Message::Message(string address_ip, unsigned int address_port,
                  vector<uint8_t> udp_datagram)
-    : receiver_ip_(receiver_ip), receiver_port_(receiver_port) {
+    : address_ip_(address_ip), address_port_(address_port) {
   vector<uint8_t> bytestream = move(udp_datagram);
   header_ = Header(removeSubvector(bytestream, HEADER_SIZE));
   token_ = processToken(bytestream, header_.getTokenLenght());
@@ -94,36 +94,44 @@ Message::Message(string receiver_ip, unsigned int receiver_port,
   payload_ = processPayload(bytestream, options_);
 }
 
-Message::Message(string receiver_ip, unsigned int receiver_port,
+Message::Message(string address_ip, unsigned int address_port,
                  Header header_data)
-    : Message(receiver_ip, receiver_port, header_data, generateToken(),
-              Options(), PayloadPtr()) {}
-
-Message::Message(string receiver_ip, unsigned int receiver_port,
-                 Header header_data, vector<uint8_t> token)
-    : Message(receiver_ip, receiver_port, header_data, token, Options(),
+    : Message(address_ip, address_port, header_data, generateToken(), Options(),
               PayloadPtr()) {}
 
-Message::Message(string receiver_ip, unsigned int receiver_port,
+Message::Message(string address_ip, unsigned int address_port,
+                 Header header_data, vector<uint8_t> token)
+    : Message(address_ip, address_port, header_data, token, Options(),
+              PayloadPtr()) {}
+
+Message::Message(string address_ip, unsigned int address_port,
                  Header header_data, Options options, PayloadPtr payload)
-    : Message(receiver_ip, receiver_port, header_data, generateToken(), options,
+    : Message(address_ip, address_port, header_data, generateToken(), options,
               payload) {}
 
-Message::Message(string receiver_ip, unsigned int receiver_port,
+Message::Message(string address_ip, unsigned int address_port,
                  Header header_data, vector<uint8_t> token, Options options,
                  PayloadPtr payload)
-    : receiver_ip_(receiver_ip), receiver_port_(receiver_port),
+    : address_ip_(address_ip), address_port_(address_port),
       header_(move(header_data)), token_(move(token)), options_(move(options)),
       payload_(move(payload)) {}
 
 bool operator==(const Message &lhs, const Message &rhs) {
-  return (lhs.receiver_ip_ == rhs.receiver_ip_) &&
-         (lhs.receiver_port_ == rhs.receiver_port_) &&
+  return (lhs.address_ip_ == rhs.address_ip_) &&
+         (lhs.address_port_ == rhs.address_port_) &&
          (lhs.toPacket() == rhs.toPacket());
 }
 
-bool operator!=(const Message &lhs, const Message &rhs) {
-  return !(lhs == rhs);
+bool operator<(const Message &lhs, const Message &rhs) {
+  auto lhs_packet = lhs.toPacket();
+  auto lhs_value = lhs.address_ip_ + to_string(lhs.address_port_) +
+                   string(lhs_packet.begin(), lhs_packet.end());
+
+  auto rhs_packet = rhs.toPacket();
+  auto rhs_value = rhs.address_ip_ + to_string(rhs.address_port_) +
+                   string(rhs_packet.begin(), rhs_packet.end());
+
+  return lhs < rhs;
 }
 
 vector<uint8_t> Message::toPacket() const {
@@ -144,9 +152,9 @@ vector<uint8_t> Message::toPacket() const {
   return result;
 }
 
-string Message::getReceiverIP() const { return receiver_ip_; }
+string Message::getAddressIP() const { return address_ip_; }
 
-unsigned int Message::getReceiverPort() const { return receiver_port_; }
+unsigned int Message::getAddressPort() const { return address_port_; }
 
 const Header Message::getHeader() const {
   auto header_copy(header_);
@@ -163,8 +171,8 @@ PayloadPtr Message::getPayload() const { return payload_; }
 
 namespace std {
 size_t hash<CoAP::Message>::operator()(const CoAP::Message &value) const {
-  size_t ip_hash = hash<string>{}(value.getReceiverIP());
-  size_t port_hash = hash<unsigned int>{}(value.getReceiverPort());
+  size_t ip_hash = hash<string>{}(value.getAddressIP());
+  size_t port_hash = hash<unsigned int>{}(value.getAddressPort());
   size_t header_hash = hash<CoAP::Header>{}(value.getHeader());
   size_t token_hash = hash<vector<uint8_t>>{}(value.getToken());
   auto options = value.getOptions();

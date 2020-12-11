@@ -20,7 +20,7 @@ target_sources(${THIS} PRIVATE
 target_link_libraries(${THIS} PUBLIC
                               CoAP_Message
                               HaSLL::HaSLL
-                              TDC4CPP17::TDC4CPP17
+                              Threadsafe_Containers::Threadsafe_Containers
                               PRIVATE 
                               asio::asio
 )

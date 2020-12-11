@@ -14,8 +14,8 @@ namespace CoAP {
 using Options = std::vector<OptionPtr>;
 
 class Message {
-  std::string receiver_ip_;
-  unsigned int receiver_port_;
+  std::string address_ip_;
+  unsigned int address_port_;
   Header header_;
   std::vector<uint8_t> token_;
   Options options_;
@@ -23,29 +23,28 @@ class Message {
 
 public:
   Message();
-  Message(std::string receiver_ip, unsigned int receiver_port,
+  Message(std::string address_ip, unsigned int address_port,
           std::vector<uint8_t> udp_datagram);
-  Message(std::string receiver_ip, unsigned int receiver_port,
+  Message(std::string address_ip, unsigned int address_port,
           Header header_data);
-  Message(std::string receiver_ip, unsigned int receiver_port,
-          Header header_data, std::vector<uint8_t> token);
-  Message(std::string receiver_ip, unsigned int receiver_port,
-          Header header_data, Options options, PayloadPtr body);
-  Message(std::string receiver_ip, unsigned int receiver_port,
-          Header header_data, std::vector<uint8_t> token, Options options,
-          PayloadPtr body);
+  Message(std::string address_ip, unsigned int address_port, Header header_data,
+          std::vector<uint8_t> token);
+  Message(std::string address_ip, unsigned int address_port, Header header_data,
+          Options options, PayloadPtr body);
+  Message(std::string address_ip, unsigned int address_port, Header header_data,
+          std::vector<uint8_t> token, Options options, PayloadPtr body);
 
   std::vector<uint8_t> toPacket() const;
 
-  std::string getReceiverIP() const;
-  unsigned int getReceiverPort() const;
+  std::string getAddressIP() const;
+  unsigned int getAddressPort() const;
   const Header getHeader() const;
   std::vector<uint8_t> getToken() const;
   Options getOptions() const;
   PayloadPtr getPayload() const;
 
   friend bool operator==(const Message &lhs, const Message &rhs);
-  friend bool operator!=(const Message &lhs, const Message &rhs);
+  friend bool operator<(const Message &lhs, const Message &rhs);
 };
 } // namespace CoAP
 

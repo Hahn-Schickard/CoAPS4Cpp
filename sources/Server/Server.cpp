@@ -24,11 +24,11 @@ udp selectProtocol(bool ip_v6) {
 }
 
 struct SocketService {
-  SocketService(shared_ptr<udp::socket> socket,
-                SharedMessageBuffer incoming_messages,
-                SharedMessageBuffer outgoing_messages)
+  SocketService(shared_ptr<udp::socket> socket, InboxPtr incoming_messages,
+                OutboxPtr outgoing_messages)
       : socket_(socket), incoming_messages_(incoming_messages),
         outgoing_messages_(outgoing_messages), incoming_datagram_{},
+        outgoing_datagram_{},
         logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
                  socket_->local_endpoint().port(),
@@ -77,8 +77,8 @@ private:
         socket_->async_send_to(
             asio::buffer(outgoing_datagram_),
             udp::endpoint(
-                asio::ip::address::from_string(message->getReceiverIP()),
-                message->getReceiverPort()),
+                asio::ip::address::from_string(message->getAddressIP()),
+                message->getAddressPort()),
             // pass the message tracker to lambda, so it can use the shared_ptr
             // without a memory leak. WriteHanler's bytes_sent argument is not
             // used, since async_send_to() only calls the handler when the whole
@@ -120,7 +120,7 @@ private:
         logger_->log(SeverityLevel::ERROR,
                      "Could not serialise message with ID {} for {}:{}, {}",
                      message->getHeader().getMessageID(),
-                     message->getReceiverIP(), message->getReceiverPort(),
+                     message->getAddressIP(), message->getAddressPort(),
                      ex.what());
       } catch (exception &ex) {
         logger_->log(SeverityLevel::CRITICAL,
@@ -177,7 +177,8 @@ private:
   }
 
   shared_ptr<udp::socket> socket_;
-  SharedMessageBuffer incoming_messages_, outgoing_messages_;
+  InboxPtr incoming_messages_;
+  OutboxPtr outgoing_messages_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;
@@ -191,28 +192,24 @@ class SocketServiceRunner : public SocketInterface {
   unique_ptr<std::thread> task_runner_thread_;
 
 public:
-  SocketServiceRunner(SharedMessageBuffer incominng_messages,
-                      SharedMessageBuffer outgoing_messages)
+  SocketServiceRunner(InboxPtr incominng_messages, OutboxPtr outgoing_messages)
       : SocketServiceRunner(udp::endpoint(udp::v4(), 5683), incominng_messages,
                             outgoing_messages) {}
 
   SocketServiceRunner(udp::endpoint socket_endpoint,
-                      SharedMessageBuffer incominng_messages,
-                      SharedMessageBuffer outgoing_messages)
+                      InboxPtr incominng_messages, OutboxPtr outgoing_messages)
       : io_context_(),
         socket_(make_shared<udp::socket>(io_context_, socket_endpoint)),
         service_(make_unique<SocketService>(socket_, incominng_messages,
                                             outgoing_messages)) {}
 
   SocketServiceRunner(const string &address, unsigned int port_id,
-                      SharedMessageBuffer incominng_messages,
-                      SharedMessageBuffer outgoing_messages)
+                      InboxPtr incominng_messages, OutboxPtr outgoing_messages)
       : SocketServiceRunner(udp::endpoint(ip::make_address(address), port_id),
                             incominng_messages, outgoing_messages) {}
 
   SocketServiceRunner(bool ip_v6_handler, unsigned int port_id,
-                      SharedMessageBuffer incominng_messages,
-                      SharedMessageBuffer outgoing_messages)
+                      InboxPtr incominng_messages, OutboxPtr outgoing_messages)
       : SocketServiceRunner(
             udp::endpoint(selectProtocol(ip_v6_handler), port_id),
             incominng_messages, outgoing_messages) {}
@@ -234,10 +231,8 @@ public:
 };
 
 Server::Server()
-    : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      socket_(make_unique<SocketServiceRunner>(incoming_messages_,
-                                               outgoing_messages_)) {
+    : socket_(make_unique<SocketServiceRunner>(inbox_, outbox_)),
+      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
   SupportedContentFormats::addNewContentFormatType<
       ContentFormatEncodings::PlainText>();
   SupportedContentFormats::addNewContentFormatType<
@@ -245,22 +240,54 @@ Server::Server()
 }
 
 Server::Server(const string &ip_address, unsigned int port_id)
-    : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      socket_(make_unique<SocketServiceRunner>(
-          ip_address, port_id, incoming_messages_, outgoing_messages_)) {}
+    : socket_(make_unique<SocketServiceRunner>(ip_address, port_id, inbox_,
+                                               outbox_)),
+      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
 
 Server::Server(bool is_IPv6_socket, unsigned int port_id)
-    : incoming_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      outgoing_messages_(make_shared<ThreadsafeHashSet<CoAP::Message>>()),
-      socket_(make_unique<SocketServiceRunner>(
-          is_IPv6_socket, port_id, incoming_messages_, outgoing_messages_)){};
+    : socket_(make_unique<SocketServiceRunner>(is_IPv6_socket, port_id, inbox_,
+                                               outbox_)),
+      logger_(LoggerRepository::getInstance().registerTypedLoger(this)){};
 
 void Server::start() { socket_->start(); }
 
 void Server::stop() { socket_->stop(); }
 
-SharedMessageBuffer Server::getIncomingMessages() { return incoming_messages_; }
+MessagePtr Server::getIncommingMessage(future<void> message_handeled) {
+  auto message = inbox_->front();
+  async(
+      std::launch::async,
+      [this](future<void> message_handeled, weak_ptr<Message> message_tracker) {
+        // block untit message was handled
+        message_handeled.get();
+        // try to clean up the message
+        if (auto message = message_tracker.lock()) {
+          if (inbox_->pop(message)) {
+            logger_->log(SeverityLevel::TRACE,
+                         "Handeled {} Message with ID {} from {}:{}",
+                         toString(message->getHeader().getCodeType()),
+                         message->getHeader().getMessageID(),
+                         message->getAddressIP(), message->getAddressPort());
+          } else {
+            logger_->log(
+                SeverityLevel::TRACE,
+                "Tried to handle {} Message with ID {} from {}:{} twice",
+                toString(message->getHeader().getCodeType()),
+                message->getHeader().getMessageID(), message->getAddressIP(),
+                message->getAddressPort());
+          }
+        } else {
+          logger_->log(SeverityLevel::ERROR,
+                       "Failed to get incomming message from message "
+                       "tracker. Message no "
+                       "longer exists.");
+        }
+      },
+      message_handeled, weak_ptr<Message>(message));
+  return message;
+}
 
-SharedMessageBuffer Server::getOutgoingMessages() { return outgoing_messages_; }
+future<void> Server::setOutgoingMessage(const Message &message) {
+  return outbox_->push(message);
+}
 } // namespace CoAP

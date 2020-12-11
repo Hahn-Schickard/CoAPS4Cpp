@@ -1,19 +1,23 @@
 #ifndef __COAP_SERVER_HPP
 #define __COAP_SERVER_HPP
 
+#include "Logger.hpp"
 #include "Message.hpp"
-#include "Threadsafe_HashSet.hpp"
+#include "Threadsafe_Containers/HashSet.hpp"
+#include "Threadsafe_Containers/ResponsiveSet.hpp"
 
+#include <future>
 #include <memory>
+#include <queue>
 #include <string>
 
 namespace CoAP {
 
-/**
- * @brief An alias for a thread safe buffer of unique CoAP::Message instances
- *
- */
-using SharedMessageBuffer = std::shared_ptr<ThreadsafeHashSet<CoAP::Message>>;
+using Inbox = Threadsafe::HashSet<Message>;
+using InboxPtr = std::shared_ptr<Inbox>;
+using Outbox = Threadsafe::ResponsiveSet<Message>;
+using OutboxPtr = std::shared_ptr<Outbox>;
+using MessagePtr = std::shared_ptr<Message>;
 
 /**
  * @brief SocketInterface declares the public functionallity that CoAP::Server
@@ -35,8 +39,10 @@ public:
  *
  */
 class Server {
-  SharedMessageBuffer incoming_messages_, outgoing_messages_;
+  InboxPtr inbox_ = std::make_shared<Inbox>();
+  OutboxPtr outbox_ = std::make_shared<Outbox>();
   std::unique_ptr<SocketInterface> socket_;
+  std::shared_ptr<HaSLL::Logger> logger_;
 
 public:
   /**
@@ -73,8 +79,11 @@ public:
    */
   void stop();
 
-  SharedMessageBuffer getIncomingMessages();
-  SharedMessageBuffer getOutgoingMessages();
+  // InboxPtr getIncomingMessages();
+  // OutboxPtr getOutgoingMessages();
+
+  MessagePtr getIncommingMessage(std::future<void> message_handeled);
+  std::future<void> setOutgoingMessage(const Message &message);
 };
 } // namespace CoAP
 

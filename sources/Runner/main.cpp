@@ -65,11 +65,11 @@ void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
   logger->log(SeverityLevel::INFO,
               "Processing inbox {} Message with id {} from {}:{}",
               toString(message->getHeader().getCodeType()),
-              message->getHeader().getMessageID(), message->getReceiverIP(),
-              message->getReceiverPort());
+              message->getHeader().getMessageID(), message->getAddressIP(),
+              message->getAddressPort());
   cout << string(100, '=') << endl;
-  cout << "Received a message from " << message->getReceiverIP() << ":"
-       << message->getReceiverPort() << endl;
+  cout << "Received a message from " << message->getAddressIP() << ":"
+       << message->getAddressPort() << endl;
   printHeader(message->getHeader());
   printToken(message->getToken());
   printOptions(message->getOptions());
@@ -79,13 +79,13 @@ void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
 shared_ptr<Message> writeResponse(shared_ptr<Message> message,
                                   shared_ptr<Logger> logger) {
   logger->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
-              message->getReceiverIP(), message->getReceiverPort(),
+              message->getAddressIP(), message->getAddressPort(),
               message->getHeader().getMessageID());
   Header header =
       Header(MessageType::ACKNOWLEDGMENT, message->getToken().size(),
              CodeType::FORBIDDEN, message->getHeader().getMessageID());
-  return make_shared<Message>(message->getReceiverIP(),
-                              message->getReceiverPort(), header,
+  return make_shared<Message>(message->getAddressIP(),
+                              message->getAddressPort(), header,
                               message->getToken());
 }
 
@@ -119,26 +119,20 @@ int main(int argc, const char *argv[]) {
 
       server->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server!");
-      auto inbox = server->getIncomingMessages();
-      auto outbox = server->getOutgoingMessages();
       if (argc > 1) {
         int sleep_period = atoi(argv[1]);
         this_thread::sleep_for(chrono::seconds(sleep_period));
       } else {
         for (;;) {
-          if (auto message = inbox->front()) {
-            printMessage(message, logger);
-            if (auto response = writeResponse(message, logger)) {
-              if (outbox->push(response) == false) {
-                logger->log(SeverityLevel::TRACE,
-                            "Generated a duplicate response for Message {}",
-                            message->getHeader().getMessageID());
-              }
-            }
-            logger->log(SeverityLevel::INFO, "Removing message {} from inbox",
-                        message->getHeader().getMessageID());
-            inbox->pop(message);
+          promise<void> handled_incoming;
+          auto incomming =
+              server->getIncommingMessage(handled_incoming.get_future());
+          printMessage(incomming, logger);
+          if (auto response = writeResponse(incomming, logger)) {
+            auto cleared = server->setOutgoingMessage(*response);
+            cleared.get();
           }
+          handled_incoming.set_value();
         }
       }
     } catch (exception &e) {

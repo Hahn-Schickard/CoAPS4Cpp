@@ -283,7 +283,7 @@ MessagePtr Server::getIncommingMessage(future<void> message_handeled) {
                        "longer exists.");
         }
       },
-      message_handeled, weak_ptr<Message>(message));
+      move(message_handeled), weak_ptr<Message>(message));
   return message;
 }
 

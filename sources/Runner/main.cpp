@@ -119,20 +119,26 @@ int main(int argc, const char *argv[]) {
 
       server->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server!");
+      auto inbox = server->getInbox();
       if (argc > 1) {
         int sleep_period = atoi(argv[1]);
         this_thread::sleep_for(chrono::seconds(sleep_period));
       } else {
         for (;;) {
-          promise<void> handled_incoming;
-          auto incomming =
-              server->getIncommingMessage(handled_incoming.get_future());
-          printMessage(incomming, logger);
-          if (auto response = writeResponse(incomming, logger)) {
-            auto cleared = server->setOutgoingMessage(*response);
-            cleared.get();
+          if (auto incomming = inbox->front()) {
+            printMessage(incomming, logger);
+            if (auto response = writeResponse(incomming, logger)) {
+              auto cleared = server->setOutgoingMessage(*response);
+              cleared.get();
+            }
+            if (!inbox->pop(incomming)) {
+              logger->log(SeverityLevel::ERROR,
+                          "Failed to clean up a message with ID {} from {}:{}",
+                          incomming->getHeader().getMessageID(),
+                          incomming->getAddressIP(),
+                          incomming->getAddressPort());
+            }
           }
-          handled_incoming.set_value();
         }
       }
     } catch (exception &e) {

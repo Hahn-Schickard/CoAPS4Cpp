@@ -14,7 +14,9 @@ using namespace std;
 using namespace HaSLL;
 using namespace asio;
 using asio::ip::udp;
+
 namespace CoAP {
+
 udp selectProtocol(bool ip_v6) {
   if (ip_v6) {
     return asio::ip::udp::v6();
@@ -253,39 +255,7 @@ void Server::start() { socket_->start(); }
 
 void Server::stop() { socket_->stop(); }
 
-MessagePtr Server::getIncommingMessage(future<void> message_handeled) {
-  auto message = inbox_->front();
-  async(
-      std::launch::async,
-      [this](future<void> message_handeled, weak_ptr<Message> message_tracker) {
-        // block untit message was handled
-        message_handeled.get();
-        // try to clean up the message
-        if (auto message = message_tracker.lock()) {
-          if (inbox_->pop(message)) {
-            logger_->log(SeverityLevel::TRACE,
-                         "Handeled {} Message with ID {} from {}:{}",
-                         toString(message->getHeader().getCodeType()),
-                         message->getHeader().getMessageID(),
-                         message->getAddressIP(), message->getAddressPort());
-          } else {
-            logger_->log(
-                SeverityLevel::TRACE,
-                "Tried to handle {} Message with ID {} from {}:{} twice",
-                toString(message->getHeader().getCodeType()),
-                message->getHeader().getMessageID(), message->getAddressIP(),
-                message->getAddressPort());
-          }
-        } else {
-          logger_->log(SeverityLevel::ERROR,
-                       "Failed to get incomming message from message "
-                       "tracker. Message no "
-                       "longer exists.");
-        }
-      },
-      move(message_handeled), weak_ptr<Message>(message));
-  return message;
-}
+InboxPtr Server::getInbox() { return inbox_; }
 
 future<void> Server::setOutgoingMessage(const Message &message) {
   return outbox_->push(message);

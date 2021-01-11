@@ -17,7 +17,6 @@ using Inbox = Threadsafe::HashSet<Message>;
 using InboxPtr = std::shared_ptr<Inbox>;
 using Outbox = Threadsafe::ResponsiveSet<Message>;
 using OutboxPtr = std::shared_ptr<Outbox>;
-using MessagePtr = std::shared_ptr<Message>;
 
 /**
  * @brief SocketInterface declares the public functionallity that CoAP::Server
@@ -39,9 +38,11 @@ public:
  *
  */
 class Server {
+  using SocketInterfacePtr = std::shared_ptr<SocketInterface>;
+
   InboxPtr inbox_ = std::make_shared<Inbox>();
   OutboxPtr outbox_ = std::make_shared<Outbox>();
-  std::unique_ptr<SocketInterface> socket_;
+  SocketInterfacePtr socket_;
   std::shared_ptr<HaSLL::Logger> logger_;
 
 public:
@@ -79,10 +80,7 @@ public:
    */
   void stop();
 
-  // InboxPtr getIncomingMessages();
-  // OutboxPtr getOutgoingMessages();
-
-  MessagePtr getIncommingMessage(std::future<void> message_handeled);
+  InboxPtr getInbox();
   std::future<void> setOutgoingMessage(const Message &message);
 };
 } // namespace CoAP

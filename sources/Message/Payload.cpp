@@ -15,7 +15,6 @@ bool operator==(Payload &lhs, Payload &rhs) {
   return (lhs.format_type_ == rhs.format_type_ &&
           lhs.byte_pack_ == rhs.byte_pack_);
 }
-
 } // namespace CoAP
 
 namespace std {

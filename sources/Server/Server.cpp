@@ -1,5 +1,10 @@
 #include "Server.hpp"
+#include "Header.hpp"
 #include "LoggerRepository.hpp"
+#include "Message.hpp"
+#include "Option.hpp"
+#include "OptionBuilder.hpp"
+#include "Payload.hpp"
 #include "SupportedContentFormats.hpp"
 
 #include <array>
@@ -9,6 +14,8 @@
 #include <vector>
 
 #define PACKET_SIZE_UPPER_BOUND 65536
+#define HEADER_SIZE 4
+#define PAYLOAD_MARKER_SIZE 1
 
 using namespace std;
 using namespace HaSLL;
@@ -23,6 +30,61 @@ udp selectProtocol(bool ip_v6) {
   } else {
     return asio::ip::udp::v4();
   }
+}
+
+vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
+                                 size_t start_index = 0) {
+  vector<uint8_t> result;
+  if (!parent.empty()) {
+    result = vector<uint8_t>(parent.begin() + start_index,
+                             parent.begin() + end_index);
+    parent.erase(parent.begin() + start_index, parent.begin() + end_index);
+  }
+  return result;
+}
+
+vector<uint8_t> processToken(vector<uint8_t> &udp_datagram,
+                             uint8_t token_lenght) {
+  if (!udp_datagram.empty()) {
+    if (token_lenght > 0) {
+      return extractSubvector(udp_datagram, token_lenght);
+    }
+  }
+}
+
+Options processOptions(vector<uint8_t> &udp_datagram) {
+  Options options;
+  if (!udp_datagram.empty()) {
+    deque<uint8_t> payload(udp_datagram.begin(), udp_datagram.end());
+
+    auto previous = OptionPtr();
+    OptionPtr current;
+    do {
+      try {
+        current = build(previous, payload);
+        options.push_back(current);
+        previous = current;
+      } catch (PayloadMarkerDetected &exp) {
+        payload.erase(payload.begin(), payload.begin() + PAYLOAD_MARKER_SIZE);
+        break;
+      }
+    } while (!payload.empty());
+    udp_datagram = vector<uint8_t>(payload.begin(), payload.end());
+  }
+  return options;
+}
+
+PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
+  if (!udp_datagram.empty()) {
+    shared_ptr<ContentFormat> content_format;
+    for (auto &option : options) {
+      if (option->getOptionNumber() == OptionNumber::CONTENT_FORMAT) {
+        content_format = static_pointer_cast<ContentFormat>(option);
+        return make_shared<Payload>(content_format->getIndex(), udp_datagram);
+      }
+    }
+  }
+  return PayloadPtr();
 }
 
 struct SocketService {
@@ -71,8 +133,8 @@ private:
       try {
         logger_->log(SeverityLevel::TRACE,
                      "Prepearing to send a {} Message with ID {} to {}:{}",
-                     toString(message->getHeader().getCodeType()),
-                     message->getHeader().getMessageID(),
+                     toString(message->getHeader()->getCodeType()),
+                     message->getHeader()->getMessageID(),
                      sender_endpoint_.address().to_string(),
                      sender_endpoint_.port());
         outgoing_datagram_ = message->toPacket();
@@ -98,16 +160,16 @@ private:
                 if (outgoing_messages_->pop(message)) {
                   logger_->log(SeverityLevel::TRACE,
                                "{} Message with ID {} was sent to {}:{}",
-                               toString(message->getHeader().getCodeType()),
-                               message->getHeader().getMessageID(),
+                               toString(message->getHeader()->getCodeType()),
+                               message->getHeader()->getMessageID(),
                                sender_endpoint_.address().to_string(),
                                sender_endpoint_.port());
                 } else {
                   logger_->log(SeverityLevel::TRACE,
                                "{} Message with ID {} for {}:{} was already "
                                "removed from the outbox.",
-                               toString(message->getHeader().getCodeType()),
-                               message->getHeader().getMessageID(),
+                               toString(message->getHeader()->getCodeType()),
+                               message->getHeader()->getMessageID(),
                                sender_endpoint_.address().to_string(),
                                sender_endpoint_.port());
                 }
@@ -121,7 +183,7 @@ private:
       } catch (bad_alloc &ex) {
         logger_->log(SeverityLevel::ERROR,
                      "Could not serialise message with ID {} for {}:{}, {}",
-                     message->getHeader().getMessageID(),
+                     message->getHeader()->getMessageID(),
                      message->getAddressIP(), message->getAddressPort(),
                      ex.what());
       } catch (exception &ex) {
@@ -142,22 +204,33 @@ private:
       // copy incomming bytes into local buffer
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
                                    incoming_datagram_.begin() + bytes_received);
-      auto message = Message(sender_endpoint_.address().to_string(),
-                             sender_endpoint_.port(), move(udp_datagram));
-      if (incoming_messages_->push(message)) {
-        logger_->log(SeverityLevel::TRACE,
-                     "Adding {} Message with ID {} from {}:{} to the inbox.",
-                     toString(message.getHeader().getCodeType()),
-                     message.getHeader().getMessageID(),
-                     sender_endpoint_.address().to_string(),
-                     sender_endpoint_.port());
-      } else {
-        logger_->log(SeverityLevel::TRACE,
-                     "Received a duplicate {} Message with ID {} from {}:{}",
-                     toString(message.getHeader().getCodeType()),
-                     message.getHeader().getMessageID(),
-                     sender_endpoint_.address().to_string(),
-                     sender_endpoint_.port());
+
+      auto header_datagram = extractSubvector(udp_datagram, HEADER_SIZE);
+      auto message = make_shared<Message>(
+          sender_endpoint_.address().to_string(), sender_endpoint_.port(),
+          fromPacket(header_datagram));
+
+      if (!incoming_messages_->exists(message)) {
+        *message +=
+            processToken(udp_datagram, message->getHeader()->getTokenLenght());
+        *message += processOptions(udp_datagram);
+        *message += processPayload(udp_datagram, message->getOptions());
+
+        if (incoming_messages_->push(message)) {
+          logger_->log(SeverityLevel::TRACE,
+                       "Adding {} Message with ID {} from {}:{} to the inbox.",
+                       toString(message->getHeader()->getCodeType()),
+                       message->getHeader()->getMessageID(),
+                       sender_endpoint_.address().to_string(),
+                       sender_endpoint_.port());
+        } else {
+          logger_->log(SeverityLevel::TRACE,
+                       "Received a duplicate {} Message with ID {} from {}:{}",
+                       toString(message->getHeader()->getCodeType()),
+                       message->getHeader()->getMessageID(),
+                       sender_endpoint_.address().to_string(),
+                       sender_endpoint_.port());
+        }
       }
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,

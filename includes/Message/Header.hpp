@@ -84,6 +84,13 @@ public:
 
 using HeaderPtr = std::shared_ptr<Header>;
 
+/**
+ * @brief Creates a shared Header object from a given udp datagram, throws
+ * Network_IO_Exception if the given datagram is malformated
+ *
+ * @param header_datagram
+ * @return HeaderPtr
+ */
 HeaderPtr fromPacket(std::vector<uint8_t> header_datagram);
 
 } // namespace CoAP

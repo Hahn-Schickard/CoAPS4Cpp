@@ -25,12 +25,45 @@ public:
   Message() = default;
   Message(std::string address_ip, unsigned int address_port, HeaderPtr header);
 
+  /**
+   * @brief Adds a given Token vector to the message if none exists.
+   *
+   * @param token
+   * @return true - token was added to the message
+   * @return false - token was not added, since one already exists
+   */
   bool operator+=(std::vector<uint8_t> token);
+
+  /**
+   * @brief Adds a given CoAP Option pack to the message if none exists.
+   *
+   * @param options
+   * @return true - option pack was added to the message
+   * @return false - option pack was not added, since one already exists
+   */
   bool operator+=(Options options);
+
+  /**
+   * @brief Adds a given Payload to the message if none exists
+   *
+   * @param payload
+   * @return true - payload was added to the message
+   * @return false - payload was not added, since one already exists
+   */
   bool operator+=(PayloadPtr payload);
 
+  /**
+   * @brief Creates a udp datagram from the current message
+   *
+   * @return std::vector<uint8_t>
+   */
   std::vector<uint8_t> toPacket();
 
+  /**
+   * @brief Calculates a hash based on address and header information
+   *
+   * @return size_t
+   */
   size_t hash() const;
 
   std::string getAddressIP() const;

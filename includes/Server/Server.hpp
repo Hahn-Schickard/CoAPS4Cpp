@@ -80,7 +80,20 @@ public:
    */
   void stop();
 
+  /**
+   * @brief Returns the internal Inbox buffer
+   *
+   * @return InboxPtr
+   */
   InboxPtr getInbox();
+
+  /**
+   * @brief Set and outgoing message with a promised future value when message
+   * has been sent
+   *
+   * @param message
+   * @return std::future<void> - promised future, set when message was sent out
+   */
   std::future<void> setOutgoingMessage(const Message &message);
 };
 } // namespace CoAP

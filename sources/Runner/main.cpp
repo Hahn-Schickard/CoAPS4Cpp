@@ -13,10 +13,10 @@ using namespace HaSLL;
 using namespace CoAP;
 using namespace std;
 
-void printHeader(const Header &header) {
-  cout << " " << toString(header.getMesageType()) << " "
-       << toString(header.getCodeType())
-       << " with ID: " << header.getMessageID() << endl;
+void printHeader(shared_ptr<Header> header) {
+  cout << " " << toString(header->getMesageType()) << " "
+       << toString(header->getCodeType())
+       << " with ID: " << header->getMessageID() << endl;
 }
 
 void printToken(vector<uint8_t> bytes) {
@@ -64,8 +64,8 @@ void printBody(PayloadPtr body) {
 void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
   logger->log(SeverityLevel::INFO,
               "Processing inbox {} Message with id {} from {}:{}",
-              toString(message->getHeader().getCodeType()),
-              message->getHeader().getMessageID(), message->getAddressIP(),
+              toString(message->getHeader()->getCodeType()),
+              message->getHeader()->getMessageID(), message->getAddressIP(),
               message->getAddressPort());
   cout << string(100, '=') << endl;
   cout << "Received a message from " << message->getAddressIP() << ":"
@@ -80,13 +80,14 @@ shared_ptr<Message> writeResponse(shared_ptr<Message> message,
                                   shared_ptr<Logger> logger) {
   logger->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
               message->getAddressIP(), message->getAddressPort(),
-              message->getHeader().getMessageID());
-  Header header =
-      Header(MessageType::ACKNOWLEDGMENT, message->getToken().size(),
-             CodeType::FORBIDDEN, message->getHeader().getMessageID());
-  return make_shared<Message>(message->getAddressIP(),
-                              message->getAddressPort(), header,
-                              message->getToken());
+              message->getHeader()->getMessageID());
+  auto header = make_unique<Header>(
+      MessageType::ACKNOWLEDGMENT, message->getToken().size(),
+      CodeType::FORBIDDEN, message->getHeader()->getMessageID());
+  auto response = make_shared<Message>(message->getAddressIP(),
+                                       message->getAddressPort(), move(header));
+  *response += message->getToken();
+  return move(response);
 }
 
 void printSupportedContentFormat(
@@ -134,7 +135,7 @@ int main(int argc, const char *argv[]) {
             if (!inbox->pop(incomming)) {
               logger->log(SeverityLevel::ERROR,
                           "Failed to clean up a message with ID {} from {}:{}",
-                          incomming->getHeader().getMessageID(),
+                          incomming->getHeader()->getMessageID(),
                           incomming->getAddressIP(),
                           incomming->getAddressPort());
             }

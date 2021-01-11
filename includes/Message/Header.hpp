@@ -2,6 +2,7 @@
 #define __COAP_HEADER_DEFINITION_HPP
 
 #include <cstdint>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -66,19 +67,25 @@ class Header {
 
 public:
   Header() = default;
-  Header(std::vector<uint8_t> data);
   Header(MessageType type, uint8_t message_length, CodeType code_type);
   Header(MessageType type, uint8_t message_length, CodeType code_type,
          uint16_t message_id);
 
   friend bool operator==(const Header &lhs, const Header &rhs);
+  friend bool operator<(const Header &lhs, const Header &rhs);
 
+  uint64_t hash() const;
   std::vector<uint8_t> toPacket() const;
   MessageType getMesageType() const;
   uint8_t getTokenLenght() const;
   CodeType getCodeType() const;
   uint16_t getMessageID() const;
 };
+
+using HeaderPtr = std::shared_ptr<Header>;
+
+HeaderPtr fromPacket(std::vector<uint8_t> header_datagram);
+
 } // namespace CoAP
 
 namespace std {

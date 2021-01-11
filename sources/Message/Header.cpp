@@ -120,27 +120,6 @@ uint16_t generateMessageID() {
   return random_number_pool_(generator);
 }
 
-Header::Header(vector<uint8_t> data) {
-  if (!data.empty()) {
-    int coap_ver = (0xC0 & data[0]) >> 6;
-    if ((coap_ver != 1)) {
-      string error_msg = "Malformated header: CoAP version " +
-                         to_string(coap_ver) + " is not supported.";
-      throw Network_IO_Exception(error_msg);
-    } else if (data.size() != 4) {
-      string error_msg =
-          "Malformated header: Expected a 4 byte header, received: " +
-          to_string(data.size());
-      throw Network_IO_Exception(error_msg);
-    }
-
-    type_ = static_cast<MessageType>((0x30 & data[0]) >> 4);
-    token_length_ = 0x0F & data[0];
-    code_ = static_cast<CodeType>(data[1]);
-    message_id_ = (data[2] << 8) | (data[3]);
-  }
-}
-
 Header::Header(MessageType type, uint8_t message_length, CodeType code_type)
     : Header(type, message_length, code_type, generateMessageID()) {}
 
@@ -149,8 +128,22 @@ Header::Header(MessageType type, uint8_t message_length, CodeType code_type,
     : type_(type), token_length_(message_length), code_(code_type),
       message_id_(message_id) {}
 
+uint64_t Header::hash() const {
+  uint64_t result = 0;
+  result |= static_cast<uint64_t>(type_) << 32;
+  result |= static_cast<uint64_t>(token_length_) << 24;
+  result |= static_cast<uint64_t>(code_) << 16;
+  result |= message_id_;
+
+  return result;
+}
+
 bool operator==(const Header &lhs, const Header &rhs) {
-  return lhs.toPacket() == rhs.toPacket();
+  return lhs.hash() == rhs.hash();
+}
+
+bool operator<(const Header &lhs, const Header &rhs) {
+  return lhs.hash() < rhs.hash();
 }
 
 vector<uint8_t> Header::toPacket() const {
@@ -173,16 +166,35 @@ CodeType Header::getCodeType() const { return code_; }
 
 uint16_t Header::getMessageID() const { return message_id_; }
 
+HeaderPtr fromPacket(vector<uint8_t> header_datagram) {
+  HeaderPtr result;
+  if (!header_datagram.empty()) {
+    int coap_ver = (0xC0 & header_datagram[0]) >> 6;
+    if ((coap_ver != 1)) {
+      string error_msg = "Malformated header: CoAP version " +
+                         to_string(coap_ver) + " is not supported.";
+      throw Network_IO_Exception(error_msg);
+    } else if (header_datagram.size() != 4) {
+      string error_msg =
+          "Malformated header: Expected a 4 byte header, received: " +
+          to_string(header_datagram.size());
+      throw Network_IO_Exception(error_msg);
+    }
+
+    auto type = static_cast<MessageType>((0x30 & header_datagram[0]) >> 4);
+    auto token_length = 0x0F & header_datagram[0];
+    auto code = static_cast<CodeType>(header_datagram[1]);
+    auto message_id = (header_datagram[2] << 8) | (header_datagram[3]);
+
+    return make_shared<Header>(type, token_length, code, message_id);
+  }
+  return move(result);
+}
+
 } // namespace CoAP
 
 namespace std {
 size_t hash<CoAP::Header>::operator()(const CoAP::Header &value) const {
-  auto bytes = value.toPacket();
-  size_t result = 0;
-  for (size_t i = 0; i < bytes.size(); i++) {
-    auto hashed_byte = hash<uint8_t>{}(bytes[i]);
-    result |= hashed_byte << (i * 8);
-  }
-  return result;
+  return value.hash();
 }
 } // namespace std

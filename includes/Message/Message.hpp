@@ -14,31 +14,28 @@ namespace CoAP {
 using Options = std::vector<OptionPtr>;
 
 class Message {
-  std::string address_ip_;
-  unsigned int address_port_;
-  Header header_;
+  std::string address_ip_ = std::string();
+  unsigned int address_port_ = 0;
+  HeaderPtr header_;
   std::vector<uint8_t> token_;
   Options options_;
   PayloadPtr payload_;
 
 public:
-  Message();
-  Message(std::string address_ip, unsigned int address_port,
-          std::vector<uint8_t> udp_datagram);
-  Message(std::string address_ip, unsigned int address_port,
-          Header header_data);
-  Message(std::string address_ip, unsigned int address_port, Header header_data,
-          std::vector<uint8_t> token);
-  Message(std::string address_ip, unsigned int address_port, Header header_data,
-          Options options, PayloadPtr body);
-  Message(std::string address_ip, unsigned int address_port, Header header_data,
-          std::vector<uint8_t> token, Options options, PayloadPtr body);
+  Message() = default;
+  Message(std::string address_ip, unsigned int address_port, HeaderPtr header);
 
-  std::vector<uint8_t> toPacket() const;
+  bool operator+=(std::vector<uint8_t> token);
+  bool operator+=(Options options);
+  bool operator+=(PayloadPtr payload);
+
+  std::vector<uint8_t> toPacket();
+
+  size_t hash() const;
 
   std::string getAddressIP() const;
   unsigned int getAddressPort() const;
-  const Header getHeader() const;
+  std::shared_ptr<Header> getHeader() const;
   std::vector<uint8_t> getToken() const;
   Options getOptions() const;
   PayloadPtr getPayload() const;
@@ -46,6 +43,8 @@ public:
   friend bool operator==(const Message &lhs, const Message &rhs);
   friend bool operator<(const Message &lhs, const Message &rhs);
 };
+
+using MessagePtr = std::shared_ptr<Message>;
 } // namespace CoAP
 
 namespace std {

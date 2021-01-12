@@ -90,16 +90,6 @@ shared_ptr<Message> writeResponse(shared_ptr<Message> message,
   return move(response);
 }
 
-void printSupportedContentFormat(
-    tuple<bool, uint16_t, std::string> content_format) {
-  if (get<0>(content_format) == true) {
-    cout << " " << get<2>(content_format)
-         << " content-format index: " << get<1>(content_format) << endl;
-  } else {
-    cout << " Invalid content format!" << endl;
-  }
-}
-
 int main(int argc, const char *argv[]) {
   try {
     LoggerRepository::initialise("loggerConfig.json");
@@ -110,13 +100,6 @@ int main(int argc, const char *argv[]) {
     try {
       logger->log(SeverityLevel::INFO, "Instantiating CoAP Server!");
       server = make_unique<Server>();
-
-      cout << "Supported CoAP Content formats: " << endl;
-      printSupportedContentFormat(
-          SupportedContentFormats::getSupportedContentFormat(0));
-      printSupportedContentFormat(
-          SupportedContentFormats::getSupportedContentFormat(
-              ContentFormatEncodings::CoRE_Link::index));
 
       server->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server!");

@@ -7,6 +7,7 @@
 #include "OptionBuilder.hpp"
 #include "Payload.hpp"
 #include "SocketService.hpp"
+#include "SupportedContentFormats.hpp"
 
 #include <asio.hpp>
 #include <memory>
@@ -54,7 +55,7 @@ Options processOptions(vector<uint8_t> &udp_datagram) {
     do {
       try {
         current = build(previous, payload);
-        options.push_back(current);
+        options.emplace(current->getOptionNumber(), current);
         previous = current;
       } catch (PayloadMarkerDetected &exp) {
         payload.erase(payload.begin(), payload.begin() + PAYLOAD_MARKER_SIZE);
@@ -68,12 +69,15 @@ Options processOptions(vector<uint8_t> &udp_datagram) {
 
 PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
   if (!udp_datagram.empty()) {
-    shared_ptr<ContentFormat> content_format;
-    for (auto &option : options) {
-      if (option->getOptionNumber() == OptionNumber::CONTENT_FORMAT) {
-        content_format = static_pointer_cast<ContentFormat>(option);
-        return make_shared<Payload>(content_format->getIndex(), udp_datagram);
-      }
+    auto content_format_it = options.find(OptionNumber::CONTENT_FORMAT);
+    if (content_format_it != options.end()) {
+      auto content_format =
+          static_pointer_cast<ContentFormat>(content_format_it->second);
+      return make_shared<Payload>(content_format->getIndex(), udp_datagram);
+    } else {
+      return make_shared<Payload>(
+          static_cast<uint16_t>(ContentFormatEncodings::Octet_Stream::index),
+          udp_datagram);
     }
   }
   return PayloadPtr();

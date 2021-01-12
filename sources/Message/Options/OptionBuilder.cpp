@@ -283,19 +283,19 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t lenght = 0) {
   return result;
 }
 
-vector<uint8_t> encode(vector<OptionPtr> options) {
+vector<uint8_t> encode(Options options) {
   vector<uint8_t> result;
   if (!options.empty()) {
     auto previous_option = make_shared<Option>();
-    for (auto option : options) {
+    for (auto option_it : options) {
       vector<uint8_t> header = makeOptionHeader(
-          static_cast<uint16_t>(option->getOptionNumber()) -
+          static_cast<uint16_t>(option_it.second->getOptionNumber()) -
               static_cast<uint16_t>(previous_option->getOptionNumber()),
-          option->size());
+          option_it.second->size());
       result.insert(result.end(), header.begin(), header.end());
-      vector<uint8_t> value = option->getValue();
+      vector<uint8_t> value = option_it.second->getValue();
       result.insert(result.end(), value.begin(), value.end());
-      previous_option = option;
+      previous_option = option_it.second;
     }
   }
   return result;

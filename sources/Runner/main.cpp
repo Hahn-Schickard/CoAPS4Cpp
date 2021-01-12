@@ -37,10 +37,10 @@ void printOption(shared_ptr<Option> option) {
   cout << "  " << toString(option->getOptionNumber()) << endl;
 }
 
-void printOptions(vector<shared_ptr<Option>> options) {
+void printOptions(Options options) {
   cout << " Options list: " << endl;
-  for (auto option : options) {
-    printOption(option);
+  for (auto option_it : options) {
+    printOption(option_it.second);
   }
 }
 

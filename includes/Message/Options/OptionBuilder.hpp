@@ -19,7 +19,7 @@ struct OptionIsNotImplemented : public std::domain_error {
                                       " building is not implemented!")) {}
 };
 
-std::vector<uint8_t> encode(std::vector<OptionPtr> options);
+std::vector<uint8_t> encode(Options options);
 
 OptionPtr build(OptionNumber option, std::string value);
 

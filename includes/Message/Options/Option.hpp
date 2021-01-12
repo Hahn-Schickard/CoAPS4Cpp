@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace CoAP {
@@ -64,6 +65,7 @@ public:
 };
 
 using OptionPtr = std::shared_ptr<Option>;
+using Options = std::unordered_multimap<OptionNumber, OptionPtr>;
 } // namespace CoAP
 
 namespace std {

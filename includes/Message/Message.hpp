@@ -11,8 +11,6 @@
 #include <vector>
 
 namespace CoAP {
-using Options = std::vector<OptionPtr>;
-
 class Message {
   std::string address_ip_ = std::string();
   unsigned int address_port_ = 0;

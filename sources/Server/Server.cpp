@@ -24,6 +24,8 @@ Server::Server()
       ContentFormatEncodings::PlainText>();
   SupportedContentFormats::addNewContentFormatType<
       ContentFormatEncodings::CoRE_Link>();
+  SupportedContentFormats::addNewContentFormatType<
+      ContentFormatEncodings::Octet_Stream>();
 }
 
 Server::Server(const string &ip_address, unsigned int port_id)

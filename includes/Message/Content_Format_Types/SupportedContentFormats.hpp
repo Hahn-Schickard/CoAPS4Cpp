@@ -88,6 +88,12 @@ typedef ContentFormatEncoding<0, decltype("Plain Text"_name)> PlainText;
  *
  */
 typedef ContentFormatEncoding<40, decltype("CoRE Link"_name)> CoRE_Link;
+
+/**
+ * @brief A vector of bytes as defined in RFC2045 and RFC2046 standards
+ *
+ */
+typedef ContentFormatEncoding<42, decltype("Octet Stream"_name)> Octet_Stream;
 } // namespace ContentFormatEncodings
 
 /**

@@ -28,27 +28,26 @@ class SocketServiceRunner : public SocketInterface {
   unique_ptr<std::thread> task_runner_thread_;
 
 public:
-  SocketServiceRunner(InboxPtr incominng_messages, OutboxPtr outgoing_messages)
-      : SocketServiceRunner(udp::endpoint(udp::v4(), 5683), incominng_messages,
-                            outgoing_messages) {}
+  SocketServiceRunner(InboxPtr incominng_messages)
+      : SocketServiceRunner(udp::endpoint(udp::v4(), 5683),
+                            incominng_messages) {}
 
   SocketServiceRunner(udp::endpoint socket_endpoint,
-                      InboxPtr incominng_messages, OutboxPtr outgoing_messages)
+                      InboxPtr incominng_messages)
       : io_context_(),
         socket_(make_shared<udp::socket>(io_context_, socket_endpoint)),
-        service_(make_unique<SocketService>(socket_, incominng_messages,
-                                            outgoing_messages)) {}
+        service_(make_unique<SocketService>(socket_, incominng_messages)) {}
 
   SocketServiceRunner(const string &address, unsigned int port_id,
-                      InboxPtr incominng_messages, OutboxPtr outgoing_messages)
+                      InboxPtr incominng_messages)
       : SocketServiceRunner(udp::endpoint(ip::make_address(address), port_id),
-                            incominng_messages, outgoing_messages) {}
+                            incominng_messages) {}
 
   SocketServiceRunner(bool ip_v6_handler, unsigned int port_id,
-                      InboxPtr incominng_messages, OutboxPtr outgoing_messages)
+                      InboxPtr incominng_messages)
       : SocketServiceRunner(
             udp::endpoint(selectProtocol(ip_v6_handler), port_id),
-            incominng_messages, outgoing_messages) {}
+            incominng_messages) {}
 
   void start() override {
     task_runner_thread_ = make_unique<std::thread>([this]() {
@@ -63,6 +62,10 @@ public:
     socket_->cancel();
     task_runner_thread_->join();
     socket_->close();
+  }
+
+  future<size_t> send(MessagePtr message) override {
+    return move(service_->send(message));
   }
 };
 } // namespace CoAP

@@ -15,8 +15,6 @@ namespace CoAP {
 
 using Inbox = Threadsafe::HashSet<Message>;
 using InboxPtr = std::shared_ptr<Inbox>;
-using Outbox = Threadsafe::ResponsiveSet<Message>;
-using OutboxPtr = std::shared_ptr<Outbox>;
 
 /**
  * @brief SocketInterface declares the public functionallity that CoAP::Server
@@ -29,6 +27,8 @@ public:
 
   virtual void start() = 0;
   virtual void stop() = 0;
+
+  virtual std::future<size_t> send(MessagePtr message) = 0;
 };
 
 /**
@@ -41,7 +41,6 @@ class Server {
   using SocketInterfacePtr = std::shared_ptr<SocketInterface>;
 
   InboxPtr inbox_ = std::make_shared<Inbox>();
-  OutboxPtr outbox_ = std::make_shared<Outbox>();
   SocketInterfacePtr socket_;
   std::shared_ptr<HaSLL::Logger> logger_;
 
@@ -92,9 +91,9 @@ public:
    * has been sent
    *
    * @param message
-   * @return std::future<void> - promised future, set when message was sent out
+   * @return std::future<size> - promised future, set when message was sent out
    */
-  std::future<void> setOutgoingMessage(const Message &message);
+  std::future<size_t> send(MessagePtr message);
 };
 } // namespace CoAP
 

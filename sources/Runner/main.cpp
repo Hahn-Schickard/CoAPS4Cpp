@@ -62,7 +62,6 @@ void printBody(PayloadPtr body) {
 }
 
 void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
-  auto timer_start = std::chrono::high_resolution_clock::now();
   logger->log(SeverityLevel::INFO,
               "Processing inbox {} Message with id {} from {}:{}",
               toString(message->getHeader()->getCodeType()),
@@ -71,88 +70,25 @@ void printMessage(shared_ptr<Message> message, shared_ptr<Logger> logger) {
   cout << string(100, '=') << endl;
   cout << "Received a message from " << message->getAddressIP() << ":"
        << message->getAddressPort() << endl;
-  auto timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG, "printMessage::meta_print_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
 
-  timer_start = std::chrono::high_resolution_clock::now();
   printHeader(message->getHeader());
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG,
-              "printMessage::header_print_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
-
-  timer_start = std::chrono::high_resolution_clock::now();
   printToken(message->getToken());
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG, "printMessage::token_print_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
-
-  timer_start = std::chrono::high_resolution_clock::now();
   printOptions(message->getOptions());
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG,
-              "printMessage::options_print_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
-
-  timer_start = std::chrono::high_resolution_clock::now();
   printBody(message->getPayload());
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG,
-              "printMessage::payload_print_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
 }
 
 shared_ptr<Message> writeResponse(shared_ptr<Message> message,
                                   shared_ptr<Logger> logger) {
-  auto timer_start = std::chrono::high_resolution_clock::now();
   logger->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
               message->getAddressIP(), message->getAddressPort(),
               message->getHeader()->getMessageID());
-  auto timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG, "writeResponse::logging_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
 
-  timer_start = std::chrono::high_resolution_clock::now();
   auto header = make_unique<Header>(
       MessageType::ACKNOWLEDGMENT, message->getToken().size(),
       CodeType::FORBIDDEN, message->getHeader()->getMessageID());
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG,
-              "writeResponse::header_construction_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
-
-  timer_start = std::chrono::high_resolution_clock::now();
   auto response = make_shared<Message>(message->getAddressIP(),
                                        message->getAddressPort(), move(header));
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG,
-              "writeResponse::message_construction_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
-
-  timer_start = std::chrono::high_resolution_clock::now();
   *response += message->getToken();
-  timer_end = std::chrono::high_resolution_clock::now();
-  logger->log(SeverityLevel::DEBUG, "writeResponse::timer_copy_duration: {} us",
-              std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                    timer_start)
-                  .count());
 
   return move(response);
 }
@@ -180,15 +116,8 @@ int main(int argc, const char *argv[]) {
             printMessage(incomming, logger);
             if (auto response = writeResponse(incomming, logger)) {
               logger->log(SeverityLevel::TRACE, "Setting response to outbox");
-              auto timer_start = std::chrono::high_resolution_clock::now();
               auto cleared = server->send(response);
               cleared.get();
-              auto timer_end = std::chrono::high_resolution_clock::now();
-              logger->log(SeverityLevel::DEBUG,
-                          "main::response_queue_up_and_clear_duration: {} us",
-                          std::chrono::duration_cast<std::chrono::microseconds>(
-                              timer_end - timer_start)
-                              .count());
             }
             if (!inbox->pop(incomming)) {
               logger->log(SeverityLevel::ERROR,

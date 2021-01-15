@@ -106,34 +106,16 @@ struct SocketService {
                  sender_endpoint_.address().to_string(),
                  sender_endpoint_.port());
 
-    auto timer_start = std::chrono::high_resolution_clock::now();
     auto outgoing_datagram_ = message->toPacket();
-    auto timer_end = std::chrono::high_resolution_clock::now();
-    logger_->log(SeverityLevel::DEBUG,
-                 "trySend::messager_encoding_duration: {} us",
-                 std::chrono::duration_cast<std::chrono::microseconds>(
-                     timer_end - timer_start)
-                     .count());
-
-    timer_start = std::chrono::high_resolution_clock::now();
-    future<size_t> sent = socket_->async_send_to(
+    return socket_->async_send_to(
         asio::buffer(outgoing_datagram_),
         udp::endpoint(asio::ip::address::from_string(message->getAddressIP()),
                       message->getAddressPort()),
         asio::use_future);
-    timer_end = std::chrono::high_resolution_clock::now();
-    logger_->log(SeverityLevel::DEBUG,
-                 "trySend::message_queue_up_duration: {} us",
-                 std::chrono::duration_cast<std::chrono::microseconds>(
-                     timer_end - timer_start)
-                     .count());
-    return move(sent);
   }
 
 private:
   void tryReceive() {
-    logger_->log(SeverityLevel::TRACE, "tryReceive cycle {} start",
-                 cycle_index);
     socket_->async_receive_from(
         asio::buffer(incoming_datagram_), sender_endpoint_,
         [this](error_code error, size_t bytes_received) {
@@ -158,60 +140,19 @@ private:
                    sender_endpoint_.address().to_string(),
                    sender_endpoint_.port());
       // copy incomming bytes into local buffer
-      auto timer_start = std::chrono::high_resolution_clock::now();
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
                                    incoming_datagram_.begin() + bytes_received);
-      auto timer_end = std::chrono::high_resolution_clock::now();
-      logger_->log(SeverityLevel::DEBUG,
-                   "handleIncommingMessage::buffer_copy_duration: {} us",
-                   std::chrono::duration_cast<std::chrono::microseconds>(
-                       timer_end - timer_start)
-                       .count());
 
-      timer_start = std::chrono::high_resolution_clock::now();
       auto header_datagram = extractSubvector(udp_datagram, HEADER_SIZE);
       auto message = make_shared<Message>(
           sender_endpoint_.address().to_string(), sender_endpoint_.port(),
           fromPacket(header_datagram));
-      timer_end = std::chrono::high_resolution_clock::now();
-      logger_->log(SeverityLevel::DEBUG,
-                   "handleIncommingMessage::header_processing_duration: {} us",
-                   std::chrono::duration_cast<std::chrono::microseconds>(
-                       timer_end - timer_start)
-                       .count());
 
       if (!incoming_messages_->exists(message)) {
-        timer_start = std::chrono::high_resolution_clock::now();
         *message +=
             processToken(udp_datagram, message->getHeader()->getTokenLenght());
-        timer_end = std::chrono::high_resolution_clock::now();
-        logger_->log(SeverityLevel::DEBUG,
-                     "handleIncommingMessage::token_processing_duration: {} us",
-                     std::chrono::duration_cast<std::chrono::microseconds>(
-                         timer_end - timer_start)
-                         .count());
-
-        timer_start = std::chrono::high_resolution_clock::now();
         *message += processOptions(udp_datagram);
-        timer_end = std::chrono::high_resolution_clock::now();
-        logger_->log(
-            SeverityLevel::DEBUG,
-            "handleIncommingMessage::options_processing_duration: {} us",
-            std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                  timer_start)
-                .count());
-
-        timer_start = std::chrono::high_resolution_clock::now();
         *message += processPayload(udp_datagram, message->getOptions());
-        timer_end = std::chrono::high_resolution_clock::now();
-        logger_->log(
-            SeverityLevel::DEBUG,
-            "handleIncommingMessage::payload_processing_duration: {} us",
-            std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                  timer_start)
-                .count());
-
-        timer_start = std::chrono::high_resolution_clock::now();
         if (incoming_messages_->push(message)) {
           logger_->log(SeverityLevel::TRACE,
                        "Adding {} Message with ID {} from {}:{} to the inbox.",
@@ -227,13 +168,6 @@ private:
                        sender_endpoint_.address().to_string(),
                        sender_endpoint_.port());
         }
-        timer_end = std::chrono::high_resolution_clock::now();
-        logger_->log(
-            SeverityLevel::DEBUG,
-            "handleIncommingMessage::message_emplacement_duration: {} us",
-            std::chrono::duration_cast<std::chrono::microseconds>(timer_end -
-                                                                  timer_start)
-                .count());
       }
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,
@@ -251,12 +185,8 @@ private:
                    "Exception: {}",
                    ex.what());
     }
-    logger_->log(SeverityLevel::TRACE,
-                 "tryReceive cycle {} end, message processed", cycle_index);
-    cycle_index++;
   }
 
-  int cycle_index = 0;
   shared_ptr<udp::socket> socket_;
   InboxPtr incoming_messages_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;

@@ -116,6 +116,11 @@ public:
    *
    * Returns false if content format is already supported
    *
+   * Example:
+   * @code
+   * SupportedContentFormats::addNewContentFormatType<ContentFormatEncodings::PlainText>();
+   * @endcode
+   *
    * @tparam EncodedContentFormat
    * ContentFormatEncodings::ContentFormatEncoding
    * @return true

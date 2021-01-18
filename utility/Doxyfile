@@ -114,7 +114,14 @@ WARN_LOGFILE           =
 #---------------------------------------------------------------------------
 # Configuration options related to the input files
 #---------------------------------------------------------------------------
-INPUT                  = "."
+INPUT                  = "." \
+                         "docs/code_documentation/Requirements.md" \ 
+                         "docs/code_documentation/Message_Model.md" \
+                         "docs/code_documentation/Read_Write_Flow.md" \ 
+                         "docs/code_documentation/Inbox_Usage.md" \ 
+                         "docs/code_documentation/Sendig_Messages.md" \ 
+                         "docs/code_documentation/Custom_ContentFormat_Types.md" \ 
+                         "docs/code_documentation/Payload_Decoders.md" 
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          = *.c \
                          *.cc \
@@ -175,7 +182,7 @@ EXCLUDE_SYMBOLS        =
 EXAMPLE_PATH           =
 EXAMPLE_PATTERNS       = *
 EXAMPLE_RECURSIVE      = NO
-IMAGE_PATH             = 
+IMAGE_PATH             = "docs/images"
 INPUT_FILTER           =
 FILTER_PATTERNS        =
 FILTER_SOURCE_FILES    = YES

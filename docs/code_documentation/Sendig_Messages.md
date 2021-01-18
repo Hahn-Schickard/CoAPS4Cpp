@@ -1,0 +1,3 @@
+## Asynchronous sending
+
+Due to the nature of *CoAP* communication, handling some incomming messages can take some amount of time, thus creating a delay in a typical **Read one - Write One** communication cycle and thus block the next avalable read. To avoid this problem `std::future<size_t> Server::send(MessagePtr message);` method is implemented as an asynchronous job for **ASIO context runner** which sets the `std::future<size_t>` value with the ammount of sent bytes upon message send completion. This **future** can be used as a synchronization point to protect against duplicate messages. The execution of this **send()** is up to **ASIO** to decide, it can happen before next **tryReceive** or during the completion of **handleIncomming**.

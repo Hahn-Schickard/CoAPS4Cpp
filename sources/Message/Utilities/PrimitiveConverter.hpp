@@ -19,7 +19,7 @@ inline std::vector<uint8_t> toBytes(const std::string &value) {
   return bytes;
 }
 
-inline std::vector<uint8_t> toBytes(double value) {
+inline std::vector<uint8_t> toBytes(double /*value*/) {
   throw std::runtime_error("Convertion from double to bytes is not supported!");
 }
 

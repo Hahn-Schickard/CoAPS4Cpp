@@ -1,90 +1,64 @@
 #include "ContentFormat.hpp"
 #include "../Utilities/PrimitiveConverter.hpp"
+#include "SupportedContentFormats.hpp"
 
+#include <limits>
 #include <stdexcept>
 
 using namespace std;
 using namespace utility;
 namespace CoAP {
-ContentFormatType toContentFormatType(uint16_t value) {
-  switch (value) {
-  case 0: {
-    return ContentFormatType::PLAIN_TEXT;
-  }
-  case 40: {
-    return ContentFormatType::CORE_LINK;
-  }
-  case 42: {
-    return ContentFormatType::OPAQUE;
-  }
-  case 60: {
-    return ContentFormatType::CBOR;
-  }
-  case 110: {
-    return ContentFormatType::SENML_JSON;
-  }
-  case 112: {
-    return ContentFormatType::SENML_CBOR;
-  }
-  default: { return ContentFormatType::UNRECOGNIZED; }
-  }
-}
 
-string toString(ContentFormatType type) {
-  switch (type) {
-  case ContentFormatType::PLAIN_TEXT: {
-    return "Plain Text";
-  }
-  case ContentFormatType::CORE_LINK: {
-    return "Constrained RESTful Environments (CoRE) Link Format";
-  }
-  case ContentFormatType::OPAQUE: {
-    return "Opaque";
-  }
-  case ContentFormatType::CBOR: {
-    return "Concise Binary Object Representation";
-  }
-  case ContentFormatType::SENML_JSON: {
-    return "Sensor Measurement Lists over JavaScript Object Notation";
-  }
-  case ContentFormatType::SENML_CBOR: {
-    return "Sensor Measurement Lists over Concise Binary Object Representation";
-  }
-  default: { return "Unsupported"; }
+pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
+  auto contet_format_type =
+      SupportedContentFormats::getSupportedContentFormat(contet_format_index);
+  if (get<0>(contet_format_type) == true) {
+    return make_pair(get<1>(contet_format_type), get<2>(contet_format_type));
+  } else {
+    throw UnsupportedContentFormat(contet_format_index);
   }
 }
 
 ContentFormat::ContentFormat()
-    : ContentFormat(ContentFormatType::UNRECOGNIZED) {}
-
-ContentFormat::ContentFormat(ContentFormatType format_type)
     : Option(OptionNumber::CONTENT_FORMAT, 2, false, false, false, 2),
-      value_(static_cast<uint16_t>(format_type)) {}
+      value_(make_pair(numeric_limits<uint16_t>::max(), "Invalid")) {}
 
 ContentFormat::ContentFormat(vector<uint8_t> value)
     : Option(OptionNumber::CONTENT_FORMAT, value.size(), false, false, false,
              2) {
   if (!value.empty()) {
-    if (value.size() == 2) {
-      value_ = value[0] << 8 | value[1];
+    uint16_t value_key;
+    if (value.size() > 2) {
+      throw invalid_argument(
+          "ContentFormat cosntructor argument can not be larger than 2 bytes!");
+    } else if (value.size() == 2) {
+      value_key = value[0] << 8 | value[1];
     } else {
-      value_ = value[0];
+      value_key = value[0];
     }
+    value_ = getContentFormatType(value_key);
+  } else {
+    throw invalid_argument(
+        "ContentFormat cosntructor argument can not be empty");
   }
 }
 
 ContentFormat::ContentFormat(uint16_t value)
     : Option(OptionNumber::CONTENT_FORMAT, 2, false, false, false, 2),
-      value_(static_cast<uint16_t>(value)) {}
+      value_(getContentFormatType(value)) {}
 
-vector<uint8_t> ContentFormat::getValue() { return toBytes(getAsShort()); }
+vector<uint8_t> ContentFormat::getValue() { return toBytes(value_.first); }
 
-string ContentFormat::getAsString() { return toString(getContentFormatType()); }
+string ContentFormat::getAsString() { return value_.second; }
 
-uint16_t ContentFormat::getAsShort() { return value_; }
+uint16_t ContentFormat::getIndex() { return value_.first; }
 
-ContentFormatType ContentFormat::getContentFormatType() {
-  return toContentFormatType(value_);
+bool operator==(const ContentFormat &lhs, const ContentFormat &rhs) {
+  return ((lhs.value_.first == rhs.value_.first) ? true : false);
+}
+
+bool operator==(ContentFormatPtr lhs, ContentFormatPtr rhs) {
+  return ((lhs->value_.first == rhs->value_.first) ? true : false);
 }
 
 } // namespace CoAP

@@ -6,7 +6,7 @@ list(APPEND THIS_INCLUDES_DIRS
             ${INCLUDES_DIR}/Server
 )
 
-file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.cpp")
+file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.?pp")
 
 INCLUDE_DIRS_AND_FILES("${THIS_INCLUDES_DIRS}" THIS_INCLUDES)
 
@@ -20,7 +20,7 @@ target_sources(${THIS} PRIVATE
 target_link_libraries(${THIS} PUBLIC
                               CoAP_Message
                               HaSLL::HaSLL
-                              TDC4CPP17::TDC4CPP17
+                              Threadsafe_Containers::Threadsafe_Containers
                               PRIVATE 
                               asio::asio
 )
@@ -28,7 +28,7 @@ target_link_libraries(${THIS} PUBLIC
 target_include_directories(${THIS} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Server>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
-                           $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+                           $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/CoAP>
 )
 
 target_compile_features(${THIS} PUBLIC cxx_std_17)
@@ -43,5 +43,5 @@ install(
 
 install(
     FILES ${THIS_INCLUDES}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/CoAP
 )

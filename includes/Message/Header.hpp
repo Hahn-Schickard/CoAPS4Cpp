@@ -2,6 +2,7 @@
 #define __COAP_HEADER_DEFINITION_HPP
 
 #include <cstdint>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -17,7 +18,8 @@ enum class MessageType : uint8_t {
   CONFIRMABLE = 0,
   NON_CONFIRMABLE = 1,
   ACKNOWLEDGMENT = 2,
-  RESET = 3
+  RESET = 3,
+  UNKNOWN
 };
 
 std::string toString(MessageType type);
@@ -58,26 +60,39 @@ enum class CodeType : uint8_t {
 std::string toString(CodeType type);
 
 class Header {
-  MessageType type_;
-  uint8_t token_length_;
-  CodeType code_;
-  uint16_t message_id_;
+  MessageType type_ = MessageType::UNKNOWN;
+  uint8_t token_length_ = 0;
+  CodeType code_ = CodeType::UNHANDLED;
+  uint16_t message_id_ = 0;
 
 public:
-  Header();
-  Header(std::vector<uint8_t> data);
+  Header() = default;
   Header(MessageType type, uint8_t message_length, CodeType code_type);
   Header(MessageType type, uint8_t message_length, CodeType code_type,
          uint16_t message_id);
 
   friend bool operator==(const Header &lhs, const Header &rhs);
+  friend bool operator<(const Header &lhs, const Header &rhs);
 
+  uint64_t hash() const;
   std::vector<uint8_t> toPacket() const;
   MessageType getMesageType() const;
   uint8_t getTokenLenght() const;
   CodeType getCodeType() const;
   uint16_t getMessageID() const;
 };
+
+using HeaderPtr = std::shared_ptr<Header>;
+
+/**
+ * @brief Creates a shared Header object from a given udp datagram, throws
+ * Network_IO_Exception if the given datagram is malformated
+ *
+ * @param header_datagram
+ * @return HeaderPtr
+ */
+HeaderPtr fromPacket(std::vector<uint8_t> header_datagram);
+
 } // namespace CoAP
 
 namespace std {

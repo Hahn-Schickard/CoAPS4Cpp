@@ -1,7 +1,7 @@
-#ifndef __COAP_MESSAGE_PAYLOAD_FORMAT_CORE_LINK_HPP
-#define __COAP_MESSAGE_PAYLOAD_FORMAT_CORE_LINK_HPP
+#ifndef __COAP_CORE_LINK_HPP
+#define __COAP_CORE_LINK_HPP
 
-#include "PayloadFormat.hpp"
+#include "ContentFormatType.hpp"
 
 #include <string>
 #include <unordered_map>
@@ -30,7 +30,7 @@ public:
   std::string toString();
 };
 
-class CoRE_Links : public PayloadFormat {
+class CoRE_Links : public ContentFormatType {
   std::vector<CoRE_Link> links_;
 
 public:
@@ -38,9 +38,11 @@ public:
   CoRE_Links(std::string utf_8_string);
 
   std::vector<CoRE_Link> getLinks();
-  std::vector<uint8_t> getBytes() override;
-  std::string toString() override;
+  std::string toString();
 };
+
+template <> CoRE_Links decode(PayloadPtr payload);
+template <> PayloadPtr encode(CoRE_Links content);
 } // namespace CoAP
 
-#endif //__COAP_MESSAGE_PAYLOAD_FORMAT_CORE_LINK_HPP
+#endif //__COAP_CORE_LINK_HPP

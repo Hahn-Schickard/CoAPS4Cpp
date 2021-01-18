@@ -1,7 +1,7 @@
 #ifndef __COAP_OPTION_SIZE1_DEFINITION_HPP
 #define __COAP_OPTION_SIZE1_DEFINITION_HPP
 
-#include "CoAP_Option.hpp"
+#include "Option.hpp"
 
 #include <cstdint>
 #include <string>

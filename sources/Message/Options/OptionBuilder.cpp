@@ -1,5 +1,5 @@
 
-#include "Option_Builder.hpp"
+#include "OptionBuilder.hpp"
 #include "../Utilities/PrimitiveConverter.hpp"
 #include "Accept.hpp"
 #include "ContentFormat.hpp"
@@ -158,78 +158,8 @@ OptionNumber makeOptionNumber(unsigned int number) {
   return option_number;
 }
 
-size_t oneAtATimeHash(const string &value) {
-  string buffer(value);
-  transform(buffer.begin(), buffer.end(), buffer.begin(), ::toupper);
-  // Bob Jenkins One at a Time hash
-  size_t hash = 0;
-  for (unsigned int i = 0; i < buffer.size(); i++) {
-    hash += buffer[i];
-    hash += (hash << 10);
-    hash ^= (hash >> 6);
-  }
-
-  hash += (hash << 3);
-  hash ^= (hash >> 11);
-  hash += (hash << 15);
-
-  return hash;
-}
-
-class ContentFormatHash {
-  size_t short_hash_;
-  size_t long_hash_;
-
-public:
-  ContentFormatHash(const string &short_hash, const string &long_hash)
-      : short_hash_(oneAtATimeHash(short_hash)),
-        long_hash_(oneAtATimeHash(long_hash)) {}
-
-  size_t constexpr short_hash() { return short_hash_; }
-  size_t constexpr long_hash() { return long_hash_; }
-};
-
-static ContentFormatHash PLAIN_TEXT =
-    ContentFormatHash("PLAIN_TEXT", toString(ContentFormatType::PLAIN_TEXT));
-static ContentFormatHash CORE_LINK =
-    ContentFormatHash("CORE_LINK", toString(ContentFormatType::CORE_LINK));
-static ContentFormatHash OPAQUE =
-    ContentFormatHash("OPAQUE", toString(ContentFormatType::OPAQUE));
-static ContentFormatHash CBOR =
-    ContentFormatHash("CBOR", toString(ContentFormatType::CBOR));
-static ContentFormatHash SENML_JSON =
-    ContentFormatHash("SENML_JSON", toString(ContentFormatType::SENML_JSON));
-static ContentFormatHash SENML_CBOR =
-    ContentFormatHash("SENML_CBOR", toString(ContentFormatType::SENML_CBOR));
-
-ContentFormatType getContentTypeFromString(const string &value) {
-  size_t value_hash = oneAtATimeHash(value);
-  if (value_hash == PLAIN_TEXT.long_hash() ||
-      value_hash == PLAIN_TEXT.short_hash()) {
-    return ContentFormatType::PLAIN_TEXT;
-  } else if (value_hash == CORE_LINK.long_hash() ||
-             value_hash == CORE_LINK.short_hash()) {
-    return ContentFormatType::CORE_LINK;
-  } else if (value_hash == OPAQUE.long_hash() ||
-             value_hash == OPAQUE.short_hash()) {
-    return ContentFormatType::OPAQUE;
-  } else if (value_hash == CBOR.long_hash() ||
-             value_hash == CBOR.short_hash()) {
-    return ContentFormatType::CBOR;
-  } else if (value_hash == SENML_JSON.long_hash() ||
-             value_hash == SENML_JSON.short_hash()) {
-    return ContentFormatType::SENML_JSON;
-  } else if (value_hash == SENML_CBOR.long_hash() ||
-             value_hash == SENML_CBOR.short_hash()) {
-    return ContentFormatType::SENML_CBOR;
-  } else {
-    string error_msg = "Unrecognized content format type: " + value;
-    throw domain_error(move(error_msg));
-  }
-}
-
-shared_ptr<Option> build(OptionNumber option, string value) {
-  shared_ptr<Option> result;
+OptionPtr build(OptionNumber option, string value) {
+  OptionPtr result;
   switch (option) {
   case OptionNumber::IF_MATCH: {
     result = make_shared<IfMatch>(move(value));
@@ -353,25 +283,25 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t lenght = 0) {
   return result;
 }
 
-vector<uint8_t> encode(vector<shared_ptr<Option>> options) {
+vector<uint8_t> encode(Options options) {
   vector<uint8_t> result;
   if (!options.empty()) {
     auto previous_option = make_shared<Option>();
-    for (auto option : options) {
+    for (auto option_it : options) {
       vector<uint8_t> header = makeOptionHeader(
-          static_cast<uint16_t>(option->getOptionNumber()) -
+          static_cast<uint16_t>(option_it.second->getOptionNumber()) -
               static_cast<uint16_t>(previous_option->getOptionNumber()),
-          option->size());
+          option_it.second->size());
       result.insert(result.end(), header.begin(), header.end());
-      vector<uint8_t> value = option->getValue();
+      vector<uint8_t> value = option_it.second->getValue();
       result.insert(result.end(), value.begin(), value.end());
-      previous_option = option;
+      previous_option = option_it.second;
     }
   }
   return result;
 }
 
-shared_ptr<Option> build(shared_ptr<Option> previous, deque<uint8_t> &option) {
+OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
   unsigned short delta;
   unsigned short lenght;
   size_t option_size;
@@ -436,7 +366,7 @@ shared_ptr<Option> build(shared_ptr<Option> previous, deque<uint8_t> &option) {
         option_number = makeOptionNumber(delta);
       }
 
-      shared_ptr<Option> result;
+      OptionPtr result;
       switch (option_number) {
       case OptionNumber::IF_MATCH: {
         string option_value = string(option.begin() + option_size,
@@ -536,7 +466,7 @@ shared_ptr<Option> build(shared_ptr<Option> previous, deque<uint8_t> &option) {
       throw PayloadMarkerDetected();
     }
   } else {
-    return shared_ptr<Option>();
+    return OptionPtr();
   }
 }
 } // namespace CoAP

@@ -1,0 +1,125 @@
+#include "Message.hpp"
+#include "OptionBuilder.hpp"
+#include "Utilities/Hashers.hpp"
+
+#include <deque>
+#include <random>
+
+#define PAYLOAD_MARKER 0xFF
+#define MAX_BYTE_VALUE 255
+#define MAX_TOKEN_SIZE 8
+
+using namespace std;
+namespace CoAP {
+
+vector<uint8_t> generateToken() {
+  random_device randomization_device;
+  mt19937 generator(randomization_device());
+
+  uniform_int_distribution<> token_part_value(0, MAX_BYTE_VALUE);
+  vector<uint8_t> token(MAX_TOKEN_SIZE);
+  for (int i = 0; i < MAX_TOKEN_SIZE; i++) {
+    token[i] = token_part_value(generator);
+  }
+  return token;
+}
+
+Message::Message(string address_ip, unsigned int address_port, HeaderPtr header)
+    : address_ip_(address_ip), address_port_(address_port),
+      header_(move(header)) {}
+
+bool Message::operator+=(std::vector<uint8_t> token) {
+  if (token_.empty()) {
+    token_ = token;
+    return true;
+  } else {
+    return false;
+  }
+}
+
+bool Message::operator+=(Options options) {
+  if (options_.empty()) {
+    options_ = options;
+    return true;
+  } else {
+    return false;
+  }
+}
+
+bool Message::operator+=(PayloadPtr payload) {
+  if (!payload_) {
+    payload_ = payload;
+    return true;
+  } else {
+    return false;
+  }
+}
+
+bool operator==(const Message &lhs, const Message &rhs) {
+  return (lhs.address_ip_ == rhs.address_ip_) &&
+         (lhs.address_port_ == rhs.address_port_) &&
+         (lhs.header_ == rhs.header_);
+}
+
+size_t Message::hash() const {
+  size_t header_hash = header_->hash();
+  size_t port_offset = 4;
+  size_t address_hash = std::hash<string>{}(address_ip_);
+  size_t address_offset = sizeof(address_port_) + port_offset;
+
+  return (address_hash << address_offset) | (address_port_ << port_offset) |
+         header_hash;
+}
+
+bool operator<(const Message &lhs, const Message &rhs) {
+  return lhs.hash() < rhs.hash();
+}
+
+vector<uint8_t> Message::toPacket() {
+  auto result = header_->toPacket();
+
+  if (token_.empty()) {
+    token_ = generateToken();
+  }
+
+  result.insert(result.end(), token_.begin(), token_.end());
+
+  vector<uint8_t> option_pack = encode(options_);
+  result.insert(result.end(), option_pack.begin(), option_pack.end());
+
+  if (payload_) {
+    vector<uint8_t> payload = payload_->getBytes();
+    if (!options_.empty())
+      result.push_back(PAYLOAD_MARKER);
+    result.insert(result.end(), payload.begin(), payload.end());
+  }
+
+  return result;
+}
+
+string Message::getAddressIP() const { return address_ip_; }
+
+unsigned int Message::getAddressPort() const { return address_port_; }
+
+HeaderPtr Message::getHeader() const { return header_; }
+
+vector<uint8_t> Message::getToken() const { return token_; }
+
+Options Message::getOptions() const { return options_; }
+
+PayloadPtr Message::getPayload() const { return payload_; }
+
+} // namespace CoAP
+
+namespace std {
+size_t hash<CoAP::Message>::operator()(const CoAP::Message &value) const {
+  size_t ip_hash = hash<string>{}(value.getAddressIP());
+  size_t port_hash = hash<unsigned int>{}(value.getAddressPort());
+  size_t header_hash = hash<CoAP::Header>{}(*(value.getHeader()));
+
+  size_t port_offset = 4;
+  size_t ip_offset = sizeof(unsigned int) + port_offset;
+
+  return (ip_hash << ip_offset) | (port_hash | port_offset) | header_hash;
+}
+} // namespace std

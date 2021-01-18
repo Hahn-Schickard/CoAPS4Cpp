@@ -1,3 +1,33 @@
+## [0.1.0] - 2021.01.18
+### Added
+ - Payload decoder
+ - Content_Format_Types
+ - Seperate Payload class
+ - install directory to [ROOT_INSTALL]/CoAP
+ - InboxWrapper
+ - SocketService
+ - SocketServiceRunner
+ - handleIncommingMessage
+ - seperate send method with promise to a future of sent message
+ - Documentation to doxygen
+ - Message model class diagram
+ - Communication flow chart 
+
+### Changed
+ - Example main.cpp to better reflect usage
+ - Option builder
+ - CoAP_Header into Header
+ - CoAP_Message into Message
+ - CoAP_Option into Option
+ - message hash calculation to use header data only
+ - internal FIFO buffer type to HashSet
+ - interlaced read-write to endless read job
+ - write service into async job
+ - Message decoding to be a part of SocketService
+ - Threadsafe Containers to v0.2.2
+ - TDC4CPP17 into Threadsafe Containers
+
+
 ## Initial Commit
 ### Added
  - Moved CoAP Server Implementation from LwM2M Server Project 

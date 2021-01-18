@@ -1,10 +1,9 @@
 #ifndef __COAP_SERVER_HPP
 #define __COAP_SERVER_HPP
 
+#include "InboxWrapper.hpp"
 #include "Logger.hpp"
 #include "Message.hpp"
-#include "Threadsafe_Containers/HashSet.hpp"
-#include "Threadsafe_Containers/ResponsiveSet.hpp"
 
 #include <future>
 #include <memory>
@@ -13,7 +12,6 @@
 
 namespace CoAP {
 
-using Inbox = Threadsafe::HashSet<Message>;
 using InboxPtr = std::shared_ptr<Inbox>;
 
 /**
@@ -40,7 +38,8 @@ public:
 class Server {
   using SocketInterfacePtr = std::shared_ptr<SocketInterface>;
 
-  InboxPtr inbox_ = std::make_shared<Inbox>();
+  FIFOBufferPtr inbox_ = std::make_shared<FIFOBuffer>();
+  InboxPtr inbox_ptr_ = std::make_shared<Inbox>(inbox_);
   SocketInterfacePtr socket_;
   std::shared_ptr<HaSLL::Logger> logger_;
 

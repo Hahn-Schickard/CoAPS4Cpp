@@ -41,7 +41,7 @@ void Server::start() { socket_->start(); }
 
 void Server::stop() { socket_->stop(); }
 
-InboxPtr Server::getInbox() { return inbox_; }
+InboxPtr Server::getInbox() { return inbox_ptr_; }
 
 future<size_t> Server::send(MessagePtr message) {
   return move(socket_->send(message));

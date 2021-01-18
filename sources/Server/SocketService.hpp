@@ -84,7 +84,7 @@ PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
 }
 
 struct SocketService {
-  SocketService(shared_ptr<udp::socket> socket, InboxPtr incoming_messages)
+  SocketService(shared_ptr<udp::socket> socket, FIFOBufferPtr incoming_messages)
       : socket_(socket), incoming_messages_(incoming_messages),
         logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
@@ -188,7 +188,7 @@ private:
   }
 
   shared_ptr<udp::socket> socket_;
-  InboxPtr incoming_messages_;
+  FIFOBufferPtr incoming_messages_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;

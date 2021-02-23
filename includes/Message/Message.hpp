@@ -11,6 +11,9 @@
 #include <vector>
 
 namespace CoAP {
+
+enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
+
 class Message {
   std::string address_ip_ = std::string();
   unsigned int address_port_ = 0;
@@ -56,6 +59,7 @@ public:
    * @return std::vector<uint8_t>
    */
   std::vector<uint8_t> toPacket();
+  void generateToken(TokenSize token_size = TokenSize::_8);
 
   /**
    * @brief Calculates a hash based on address and header information

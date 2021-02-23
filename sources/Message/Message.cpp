@@ -12,13 +12,13 @@
 using namespace std;
 namespace CoAP {
 
-vector<uint8_t> generateToken() {
+vector<uint8_t> generateRandomToken(uint8_t token_size) {
   random_device randomization_device;
   mt19937 generator(randomization_device());
 
   uniform_int_distribution<> token_part_value(0, MAX_BYTE_VALUE);
-  vector<uint8_t> token(MAX_TOKEN_SIZE);
-  for (int i = 0; i < MAX_TOKEN_SIZE; i++) {
+  vector<uint8_t> token(token_size);
+  for (int i = 0; i < token_size; i++) {
     token[i] = token_part_value(generator);
   }
   return token;
@@ -75,11 +75,15 @@ bool operator<(const Message &lhs, const Message &rhs) {
   return lhs.hash() < rhs.hash();
 }
 
+void Message::generateToken(TokenSize token_size) {
+  token_ = generateRandomToken(static_cast<uint8_t>(token_size));
+}
+
 vector<uint8_t> Message::toPacket() {
   auto result = header_->toPacket();
 
   if (token_.empty()) {
-    token_ = generateToken();
+    generateToken();
   }
 
   result.insert(result.end(), token_.begin(), token_.end());

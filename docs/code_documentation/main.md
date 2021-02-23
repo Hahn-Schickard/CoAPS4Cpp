@@ -1,6 +1,6 @@
 # Brief description
 
-This project aims to implement an OS-agnostic CoAP Server in C++17 standard as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the acompanying standards. 
+This project aims to implement an OS-agnostic CoAP Socket in C++17 standard as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the acompanying standards, which can be used as a building block for various C++17 compliant CoAP applications.
 
 To achieve this goal, this project uses a standalone version of [ASIO](https://think-async.com/Asio/) library as a foundation for the UDP communication and socket abstraction which is seperated from the CoAP Messaging model, entirety of which is hidden away by the soruce files. 
 

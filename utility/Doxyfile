@@ -4,9 +4,9 @@
 # Project related configuration options
 #---------------------------------------------------------------------------
 DOXYFILE_ENCODING      = UTF-8
-PROJECT_NAME           = "LwM2M Server"
+PROJECT_NAME           = "CoAP Socket For C++17 (CoAPS4Cpp)"
 PROJECT_NUMBER         =
-PROJECT_BRIEF          = "C++17 based multithreaded CoAP Server implementation."
+PROJECT_BRIEF          = "C++17 based multithreaded CoAP Socket implementation."
 PROJECT_LOGO           =
 OUTPUT_DIRECTORY       = docs/code_documentation
 CREATE_SUBDIRS         = YES

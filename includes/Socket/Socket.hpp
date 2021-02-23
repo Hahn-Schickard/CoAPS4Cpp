@@ -94,6 +94,8 @@ public:
    */
   std::future<size_t> send(MessagePtr message);
 };
+
+using SocketPtr = std::shared_ptr<Socket>;
 } // namespace CoAP
 
 #endif //__COAP_SERVER_HPP

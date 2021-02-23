@@ -10,8 +10,7 @@
 namespace CoAP {
 
 struct Network_IO_Exception : public std::runtime_error {
-  Network_IO_Exception(std::string const &message)
-      : std::runtime_error(message) {}
+  Network_IO_Exception(std::string const &message);
 };
 
 enum class MessageType : uint8_t {

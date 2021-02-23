@@ -7,6 +7,9 @@
 using namespace std;
 namespace CoAP {
 
+Network_IO_Exception::Network_IO_Exception(string const &message)
+    : runtime_error(message) {}
+
 string toString(MessageType type) {
   switch (type) {
   case MessageType::CONFIRMABLE: {

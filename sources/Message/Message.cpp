@@ -63,12 +63,18 @@ bool operator==(const Message &lhs, const Message &rhs) {
 
 size_t Message::hash() const {
   size_t header_hash = header_->hash();
-  size_t port_offset = 4;
+  size_t token_hash = getTokenHash();
+  size_t token_offset = header_->size();
+  size_t port_offset = token_offset + token_.size();
   size_t address_hash = std::hash<string>{}(address_ip_);
   size_t address_offset = sizeof(address_port_) + port_offset;
 
   return (address_hash << address_offset) | (address_port_ << port_offset) |
-         header_hash;
+         token_hash << token_offset | header_hash;
+}
+
+size_t Message::getTokenHash() const {
+  return std::hash<vector<uint8_t>>{}(token_);
 }
 
 bool operator<(const Message &lhs, const Message &rhs) {

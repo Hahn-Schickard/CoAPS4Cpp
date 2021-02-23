@@ -75,6 +75,8 @@ public:
   friend bool operator<(const Header &lhs, const Header &rhs);
 
   uint64_t hash() const;
+  size_t size() const;
+
   std::vector<uint8_t> toPacket() const;
   MessageType getMesageType() const;
   uint8_t getTokenLenght() const;

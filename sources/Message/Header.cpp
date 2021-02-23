@@ -138,6 +138,8 @@ uint64_t Header::hash() const {
   return result;
 }
 
+size_t Header::size() const { return 4; }
+
 bool operator==(const Header &lhs, const Header &rhs) {
   return lhs.hash() == rhs.hash();
 }

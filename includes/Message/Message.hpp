@@ -67,6 +67,7 @@ public:
    * @return size_t
    */
   size_t hash() const;
+  size_t getTokenHash() const;
 
   std::string getAddressIP() const;
   unsigned int getAddressPort() const;

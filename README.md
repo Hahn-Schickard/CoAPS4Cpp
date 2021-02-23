@@ -3,10 +3,10 @@
 
 <img src="docs/code_documentation/vendor-logo.png" alt="" width="200"/>
 
-# Constrained Application Protocol Server for C++
+# Constrained Application Protocol Socket for C++
 ## Brief description
 
-Asynchronous C++17 standard based CoAP Server implementation as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the acompanying standards. Requires [std::thread](https://en.cppreference.com/w/cpp/thread/thread) library
+Asynchronous C++17 standard based CoAP Socket implementation as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the acompanying standards. Requires [std::thread](https://en.cppreference.com/w/cpp/thread/thread) library. This is not a full CoAP Server or Client implementation, but rather a core building block for either one. 
 
 ## Features
 

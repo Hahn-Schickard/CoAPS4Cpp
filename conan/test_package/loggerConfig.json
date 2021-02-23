@@ -1,5 +1,5 @@
 {
-    "log_to_standard_output": false,
+    "log_to_standard_output": true,
     "logfile_name": "coap_server.log",
     "logfile_path": "logs",
     "logging_level": "trace",

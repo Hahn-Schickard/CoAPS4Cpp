@@ -5,7 +5,6 @@ set(THIS CoAP_Message)
 list(APPEND THIS_INCLUDES_DIRS
             ${INCLUDES_DIR}/Message
             ${INCLUDES_DIR}/Message/Options
-            ${INCLUDES_DIR}/Message/Payload_Decoder
             ${INCLUDES_DIR}/Message/Content_Format_Types
 )
 
@@ -16,7 +15,7 @@ file(GLOB contnet_format_sources "${CMAKE_CURRENT_LIST_DIR}/Content_Format_Types
 
 INCLUDE_DIRS_AND_FILES("${THIS_INCLUDES_DIRS}" THIS_INCLUDES)
 
-add_library(${THIS} OBJECT)                
+add_library(${THIS})                
 
 target_sources(${THIS} PRIVATE 
                        ${THIS_INCLUDES}
@@ -30,17 +29,12 @@ target_include_directories(${THIS} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Utilities>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Options>
-                           $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Payload_Decoder>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Content_Format_Types>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
                            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/CoAP>
 )
 
 target_compile_features(${THIS} PUBLIC cxx_std_17)
-
-if(BUILD_SHARED_LIBS)
-    set_property(TARGET ${THIS} PROPERTY POSITION_INDEPENDENT_CODE ON)
-endif()
 
 PRINT_TARGET_PROPERTIES(${THIS})
 

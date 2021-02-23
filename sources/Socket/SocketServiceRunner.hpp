@@ -1,7 +1,7 @@
 #ifndef __COAP_SOCKET_SERVICE_RUNNER_HPP
 #define __COAP_SOCKET_SERVICE_RUNNER_HPP
 
-#include "Server.hpp"
+#include "Socket.hpp"
 #include "SocketService.hpp"
 
 #include <asio.hpp>
@@ -21,7 +21,7 @@ udp selectProtocol(bool ip_v6) {
   }
 }
 
-class SocketServiceRunner : public SocketInterface {
+class SocketServiceRunner : public SocketServiceInterface {
   io_context io_context_;
   shared_ptr<udp::socket> socket_;
   unique_ptr<SocketService> service_;

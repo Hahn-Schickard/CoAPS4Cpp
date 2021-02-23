@@ -1,3 +1,3 @@
 add_subdirectory(Message)
-add_subdirectory(Server)
+add_subdirectory(Socket)
 add_subdirectory(Runner)

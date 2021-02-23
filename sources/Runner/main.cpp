@@ -1,6 +1,6 @@
 #include "CoRE_Link.hpp"
 #include "LoggerRepository.hpp"
-#include "Server.hpp"
+#include "Socket.hpp"
 #include "SupportedContentFormats.hpp"
 
 #include <chrono>
@@ -99,14 +99,14 @@ int main(int argc, const char *argv[]) {
     auto logger =
         LoggerRepository::getInstance().registerLoger("Example_Runner");
 
-    unique_ptr<Server> server;
+    unique_ptr<Socket> socket;
     try {
-      logger->log(SeverityLevel::INFO, "Instantiating CoAP Server!");
-      server = make_unique<Server>();
+      logger->log(SeverityLevel::INFO, "Instantiating CoAP Socket!");
+      socket = make_unique<Socket>();
 
-      server->start();
-      logger->log(SeverityLevel::INFO, "Started CoAP Server!");
-      auto inbox = server->getInbox();
+      socket->start();
+      logger->log(SeverityLevel::INFO, "Started CoAP Socket!");
+      auto inbox = socket->getInbox();
       if (argc > 1) {
         int sleep_period = atoi(argv[1]);
         this_thread::sleep_for(chrono::seconds(sleep_period));
@@ -116,7 +116,7 @@ int main(int argc, const char *argv[]) {
             printMessage(incomming, logger);
             if (auto response = writeResponse(incomming, logger)) {
               logger->log(SeverityLevel::TRACE, "Setting response to outbox");
-              auto cleared = server->send(response);
+              auto cleared = socket->send(response);
               cleared.get();
             }
             if (!inbox->pop(incomming)) {
@@ -133,9 +133,9 @@ int main(int argc, const char *argv[]) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
       cerr << e.what();
     }
-    if (server) {
-      server->stop();
-      logger->log(SeverityLevel::INFO, "CoAP Server was stopped!");
+    if (socket) {
+      socket->stop();
+      logger->log(SeverityLevel::INFO, "CoAP Socket was stopped!");
     }
     exit(EXIT_SUCCESS);
   } catch (const exception &ex) {

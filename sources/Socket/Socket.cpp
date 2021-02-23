@@ -1,6 +1,6 @@
-#include "Server.hpp"
 #include "LoggerRepository.hpp"
 #include "Message.hpp"
+#include "Socket.hpp"
 #include "SocketServiceRunner.hpp"
 #include "SupportedContentFormats.hpp"
 
@@ -17,7 +17,7 @@ using asio::ip::udp;
 
 namespace CoAP {
 
-Server::Server()
+Socket::Socket()
     : socket_(make_unique<SocketServiceRunner>(inbox_)),
       logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
   SupportedContentFormats::addNewContentFormatType<
@@ -28,21 +28,21 @@ Server::Server()
       ContentFormatEncodings::Octet_Stream>();
 }
 
-Server::Server(const string &ip_address, unsigned int port_id) : Server() {
+Socket::Socket(const string &ip_address, unsigned int port_id) : Socket() {
   socket_ = make_unique<SocketServiceRunner>(ip_address, port_id, inbox_);
 }
 
-Server::Server(bool is_IPv6_socket, unsigned int port_id) : Server() {
+Socket::Socket(bool is_IPv6_socket, unsigned int port_id) : Socket() {
   socket_ = make_unique<SocketServiceRunner>(is_IPv6_socket, port_id, inbox_);
 };
 
-void Server::start() { socket_->start(); }
+void Socket::start() { socket_->start(); }
 
-void Server::stop() { socket_->stop(); }
+void Socket::stop() { socket_->stop(); }
 
-InboxPtr Server::getInbox() { return inbox_ptr_; }
+InboxPtr Socket::getInbox() { return inbox_ptr_; }
 
-future<size_t> Server::send(MessagePtr message) {
+future<size_t> Socket::send(MessagePtr message) {
   return move(socket_->send(message));
 }
 } // namespace CoAP

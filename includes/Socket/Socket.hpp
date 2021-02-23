@@ -15,13 +15,13 @@ namespace CoAP {
 using InboxPtr = std::shared_ptr<Inbox>;
 
 /**
- * @brief SocketInterface declares the public functionallity that CoAP::Server
- * will use, abtracts away network managment services
+ * @brief SocketServiceInterface declares the public functionallity that
+ * CoAP::Socket will use, abtracts away network managment services
  *
  */
-class SocketInterface {
+class SocketServiceInterface {
 public:
-  virtual ~SocketInterface() = default;
+  virtual ~SocketServiceInterface() = default;
 
   virtual void start() = 0;
   virtual void stop() = 0;
@@ -35,8 +35,8 @@ public:
  * application layer.
  *
  */
-class Server {
-  using SocketInterfacePtr = std::shared_ptr<SocketInterface>;
+class Socket {
+  using SocketInterfacePtr = std::shared_ptr<SocketServiceInterface>;
 
   FIFOBufferPtr inbox_ = std::make_shared<FIFOBuffer>();
   InboxPtr inbox_ptr_ = std::make_shared<Inbox>(inbox_);
@@ -48,21 +48,21 @@ public:
    * @brief Opens a local IPv4 socket at 5683 port
    *
    */
-  Server();
+  Socket();
   /**
    * @brief Opens a socket at a given addres and port
    *
    * @param ip_address - IPv4 or IPv6 conformant string
    * @param port_id
    */
-  Server(const std::string &ip_address, unsigned int port_id);
+  Socket(const std::string &ip_address, unsigned int port_id);
   /**
    * @brief Opens a local socket at a given port
    *
    * @param is_IPv6_socket - specifies to open a socket with a local IPv6
    * @param port_id
    */
-  Server(bool is_IPv6_socket, unsigned int port_id);
+  Socket(bool is_IPv6_socket, unsigned int port_id);
 
   /**
    * @brief Starts listenig on a given socket

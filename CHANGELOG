@@ -1,3 +1,20 @@
+## [0.2.0] - 2021.02.23
+### Added
+ - generateToken() method to Message class
+ - getTokenHash() method to Message class
+ - size() method to Header class
+ - Socket pointer alias
+
+### Changed 
+ - Server class into Socket class
+ - SocketInterface into SocketServiceInterface
+ - CoAP_Message cmake object library into a standard library
+ - Documentation mentions of Server into Socket
+ - Readme mentions of Server into Socket
+
+### Removed
+ - Unused Payload_Decoder cmake files
+
 ## [0.1.0] - 2021.01.18
 ### Added
  - Payload decoder

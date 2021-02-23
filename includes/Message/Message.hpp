@@ -12,6 +12,10 @@
 
 namespace CoAP {
 
+/**
+ * @brief Specifies all viable Token Sizes in bytes
+ *
+ */
 enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
 
 class Message {
@@ -59,14 +63,26 @@ public:
    * @return std::vector<uint8_t>
    */
   std::vector<uint8_t> toPacket();
+
+  /**
+   * @brief Generates a randomized Token ID based on a given size
+   *
+   * @param token_size
+   */
   void generateToken(TokenSize token_size = TokenSize::_8);
 
   /**
-   * @brief Calculates a hash based on address and header information
+   * @brief Calculates a hash based on address and header and token
    *
    * @return size_t
    */
   size_t hash() const;
+
+  /**
+   * @brief Calculates the hash of current Message Token.
+   *
+   * @return size_t
+   */
   size_t getTokenHash() const;
 
   std::string getAddressIP() const;

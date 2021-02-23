@@ -28,14 +28,13 @@ Server::Server()
       ContentFormatEncodings::Octet_Stream>();
 }
 
-Server::Server(const string &ip_address, unsigned int port_id)
-    : socket_(make_unique<SocketServiceRunner>(ip_address, port_id, inbox_)),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
+Server::Server(const string &ip_address, unsigned int port_id) : Server() {
+  socket_ = make_unique<SocketServiceRunner>(ip_address, port_id, inbox_);
+}
 
-Server::Server(bool is_IPv6_socket, unsigned int port_id)
-    : socket_(
-          make_unique<SocketServiceRunner>(is_IPv6_socket, port_id, inbox_)),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)){};
+Server::Server(bool is_IPv6_socket, unsigned int port_id) : Server() {
+  socket_ = make_unique<SocketServiceRunner>(is_IPv6_socket, port_id, inbox_);
+};
 
 void Server::start() { socket_->start(); }
 

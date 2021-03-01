@@ -1,3 +1,23 @@
+## [0.2.1] - 2021.03.01
+### Added
+ - actualSize() function to PrimitiveConverter utility
+
+### Changed
+ - MaxAge ctor to use actualSize()
+ - Size1 ctor to use actualSize()
+ - UriPort ctor to use actualSize()
+ - Accept ctor to use actualSize()
+ - ContentFormat ctor to use actualSize()
+ - toBytes(size_t value) method to accept a size parameter
+ - OptionBuilder build(OptionNumber option, string value) method's Accept case to allocate int_value locally
+ - OptionBuilder encode(Options options) method to allocate current option locally
+ - Options alias to use multimap instead of unordered_multimap
+
+### Removed 
+ - superfluous MaxAge ctors 
+ - superfluous Size1 ctors 
+ - superfluous UriPort ctors 
+
 ## [0.2.0] - 2021.02.23
 ### Added
  - generateToken() method to Message class

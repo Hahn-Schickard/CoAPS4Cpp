@@ -4,13 +4,11 @@
 using namespace std;
 using namespace utility;
 namespace CoAP {
-UriPort::UriPort() : UriPort((uint8_t)0) {}
-
-UriPort::UriPort(uint8_t value)
-    : Option(OptionNumber::URI_PORT, 1, true, false, true, 2), value_(value) {}
+UriPort::UriPort() : UriPort(0) {}
 
 UriPort::UriPort(uint16_t value)
-    : Option(OptionNumber::URI_PORT, 2, true, false, true, 2), value_(value) {}
+    : Option(OptionNumber::URI_PORT, actualSize(value), true, false, true, 2),
+      value_(value) {}
 
 UriPort::UriPort(std::vector<uint8_t> value)
     : Option(OptionNumber::URI_PORT, value.size(), true, false, true, 2) {

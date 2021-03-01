@@ -8,17 +8,9 @@ using namespace utility;
 namespace CoAP {
 MaxAge::MaxAge() : MaxAge((uint8_t)60) {}
 
-MaxAge::MaxAge(uint8_t value)
-    : Option(OptionNumber::MAX_AGE, 1, false, false, true, 4), value_(value) {}
-
-MaxAge::MaxAge(uint16_t value)
-    : Option(OptionNumber::MAX_AGE, 2, false, false, true, 4), value_(value) {}
-
-MaxAge::MaxAge(uint32_t value)
-    : Option(OptionNumber::MAX_AGE, 3, false, false, true, 4), value_(value) {}
-
-MaxAge::MaxAge(uint64_t value)
-    : Option(OptionNumber::MAX_AGE, 2, false, false, true, 4), value_(value) {}
+MaxAge::MaxAge(size_t value)
+    : Option(OptionNumber::MAX_AGE, actualSize(value), false, false, true, 4),
+      value_(value) {}
 
 MaxAge::MaxAge(vector<uint8_t> value)
     : Option(OptionNumber::MAX_AGE, value.size(), false, false, true, 4) {

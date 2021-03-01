@@ -13,7 +13,6 @@ class UriPort : public Option {
 
 public:
   UriPort();
-  UriPort(uint8_t value);
   UriPort(uint16_t value);
   UriPort(std::vector<uint8_t> value);
 

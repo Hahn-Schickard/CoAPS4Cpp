@@ -4,19 +4,11 @@
 using namespace std;
 using namespace utility;
 namespace CoAP {
-Size1::Size1() : Size1((uint8_t)0) {}
+Size1::Size1() : Size1(0) {}
 
-Size1::Size1(uint8_t value)
-    : Option(OptionNumber::SIZE_1, 1, false, false, false, 4), value_(value) {}
-
-Size1::Size1(uint16_t value)
-    : Option(OptionNumber::SIZE_1, 2, false, false, false, 4), value_(value) {}
-
-Size1::Size1(uint32_t value)
-    : Option(OptionNumber::SIZE_1, 3, false, false, false, 4), value_(value) {}
-
-Size1::Size1(uint64_t value)
-    : Option(OptionNumber::SIZE_1, 4, false, false, false, 4), value_(value) {}
+Size1::Size1(size_t value)
+    : Option(OptionNumber::SIZE_1, actualSize(value), false, false, false, 4),
+      value_(value) {}
 
 Size1::Size1(vector<uint8_t> value)
     : Option(OptionNumber::SIZE_1, value.size(), false, false, false, 4) {

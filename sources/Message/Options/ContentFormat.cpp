@@ -44,7 +44,8 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
 }
 
 ContentFormat::ContentFormat(uint16_t value)
-    : Option(OptionNumber::CONTENT_FORMAT, 2, false, false, false, 2),
+    : Option(OptionNumber::CONTENT_FORMAT, actualSize(value), false, false,
+             false, 2),
       value_(getContentFormatType(value)) {}
 
 vector<uint8_t> ContentFormat::getValue() { return toBytes(value_.first); }

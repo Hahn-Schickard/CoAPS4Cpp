@@ -13,10 +13,7 @@ class Size1 : public Option {
 
 public:
   Size1();
-  Size1(uint8_t value);
-  Size1(uint16_t value);
-  Size1(uint32_t value);
-  Size1(uint64_t value);
+  Size1(size_t value);
   Size1(std::vector<uint8_t> value);
 
   std::vector<uint8_t> getValue() override;

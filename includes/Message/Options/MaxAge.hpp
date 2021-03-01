@@ -12,10 +12,7 @@ class MaxAge : public Option {
 
 public:
   MaxAge();
-  MaxAge(uint8_t value);
-  MaxAge(uint16_t value);
-  MaxAge(uint32_t value);
-  MaxAge(uint64_t value);
+  MaxAge(size_t value);
   MaxAge(std::vector<uint8_t> value);
 
   std::vector<uint8_t> getValue() override;

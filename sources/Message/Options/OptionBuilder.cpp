@@ -197,7 +197,8 @@ OptionPtr build(OptionNumber option, string value) {
     break;
   }
   case OptionNumber::ACCEPT: {
-    result = make_shared<Accept>(stoi(move(value)));
+    auto int_value = stoi(move(value));
+    result = make_shared<Accept>(int_value);
     break;
   }
   case OptionNumber::LOCATION_QUERY: {
@@ -288,14 +289,14 @@ vector<uint8_t> encode(Options options) {
   if (!options.empty()) {
     auto previous_option = make_shared<Option>();
     for (auto option_it : options) {
-      vector<uint8_t> header = makeOptionHeader(
-          static_cast<uint16_t>(option_it.second->getOptionNumber()) -
-              static_cast<uint16_t>(previous_option->getOptionNumber()),
-          option_it.second->size());
+      auto option = option_it.second;
+      auto offset = static_cast<uint16_t>(option->getOptionNumber()) -
+                    static_cast<uint16_t>(previous_option->getOptionNumber());
+      vector<uint8_t> header = makeOptionHeader(offset, option->size());
       result.insert(result.end(), header.begin(), header.end());
-      vector<uint8_t> value = option_it.second->getValue();
+      vector<uint8_t> value = option->getValue();
       result.insert(result.end(), value.begin(), value.end());
-      previous_option = option_it.second;
+      previous_option = option;
     }
   }
   return result;

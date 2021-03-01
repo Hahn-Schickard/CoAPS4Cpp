@@ -1,4 +1,14 @@
-## [0.2.1] - 2021.03.01
+## [0.2.2] - 2021.03.01
+### Added 
+ - Cmake option to configure Network Byte Order Endianess
+ - Conan NBLO_LSB option to set Cmake option
+
+### Changed
+ - toBytes(const std::string &value) to generate values based on NBO_LSB_FLAG
+ - toBytes(double value) to generate values based on NBO_LSB_FLAG
+ - toBytes(size_t value, size_t size = sizeof(uint64_t)) to generate values based on NBO_LSB_FLAG
+
+# [0.2.1] - 2021.03.01
 ### Added
  - actualSize() function to PrimitiveConverter utility
 

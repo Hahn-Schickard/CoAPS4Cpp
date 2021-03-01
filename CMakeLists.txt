@@ -31,6 +31,8 @@ list(APPEND DEPENDENCIES_LIST
 
 FIND_INSTALLED_DEPENDENCIES("${DEPENDENCIES_LIST}")
 
+option(LSB_NBO "Set the Network Byte Order to be Least Significant Bit first" OFF)
+
 add_subdirectory(sources)
 add_subdirectory(unit_tests)
 

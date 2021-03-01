@@ -1,6 +1,11 @@
 #ifndef __UTILITY_PRIMITIVE_CONVERTER_HPP_
 #define __UTILITY_PRIMITIVE_CONVERTER_HPP_
 
+#ifndef LSB_NBO_FLAG
+#define LSB_NBO_FLAG false
+#endif
+
+#include <algorithm>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -26,8 +31,15 @@ inline uint8_t actualSize(size_t value) {
 
 inline std::vector<uint8_t> toBytes(const std::string &value) {
   std::vector<uint8_t> bytes;
-  for (auto it = value.cbegin(); it != value.cend(); ++it)
-    bytes.push_back(*it);
+  if (LSB_NBO_FLAG) {
+    for (auto it = value.rbegin(); it != value.rend(); it++) {
+      bytes.push_back(*it);
+    }
+  } else {
+    for (auto it = value.begin(); it != value.end(); it++) {
+      bytes.push_back(*it);
+    }
+  }
   return bytes;
 }
 
@@ -37,6 +49,10 @@ inline std::vector<uint8_t> toBytes(double value) {
   result.reserve(sizeof(bytes));
   for (size_t i = 0; i < sizeof(bytes); i++) {
     result.push_back(bytes[i]);
+  }
+  // not sure if this is proper LSB first inversion
+  if (!LSB_NBO_FLAG) {
+    reverse(result.begin(), result.end());
   }
   return result;
 }
@@ -49,6 +65,13 @@ inline std::vector<uint8_t> toBytes(size_t value,
     for (size_t i = 0; i < size; i++) {
       result.push_back(value & 0xFF);
       value = (value >> 8);
+    }
+    if (!LSB_NBO_FLAG) {
+      // I am too lazy to think of a maths formula for this so (result.end() -
+      // result.begin())/2  amount of operations will be good enought for now
+      // if I used a proper algorithm for this, I could use only size amount of
+      // operations
+      reverse(result.begin(), result.end());
     }
     return result;
   } else {

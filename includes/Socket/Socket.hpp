@@ -36,7 +36,7 @@ public:
  *
  */
 class Socket {
-  using SocketInterfacePtr = std::shared_ptr<SocketServiceInterface>;
+  using SocketInterfacePtr = std::unique_ptr<SocketServiceInterface>;
 
   FIFOBufferPtr inbox_ = std::make_shared<FIFOBuffer>();
   InboxPtr inbox_ptr_ = std::make_shared<Inbox>(inbox_);

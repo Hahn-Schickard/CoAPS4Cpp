@@ -1,3 +1,7 @@
+## [0.2.3] - 2021.03.02
+### Changed
+ - Socket ctor implementations to fix address already in use issue
+
 ## [0.2.2] - 2021.03.01
 ### Added 
  - Cmake option to configure Network Byte Order Endianess

@@ -1,3 +1,11 @@
+## [0.2.4] - 2021.04.27
+### Fixed
+ - CMakeLists.txt typo for Message Network Byte Order option
+ - Fixed a copy-paste error for unhandeled expection logging in handleIncommingMessage
+
+### Changed
+ - ContentFormat to default to PlainText encoding when no argument is provided
+
 ## [0.2.3] - 2021.03.02
 ### Changed
  - Socket ctor implementations to fix address already in use issue

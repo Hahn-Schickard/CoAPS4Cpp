@@ -181,7 +181,7 @@ private:
           ex.what());
     } catch (exception &ex) {
       logger_->log(SeverityLevel::CRITICAL,
-                   "Received an unhandled exception while sending a message. "
+                   "Received an unhandled exception while receiving a message. "
                    "Exception: {}",
                    ex.what());
     }

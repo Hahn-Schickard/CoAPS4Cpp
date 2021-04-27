@@ -38,8 +38,9 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
     }
     value_ = getContentFormatType(value_key);
   } else {
-    throw invalid_argument(
-        "ContentFormat cosntructor argument can not be empty");
+    auto default_index = ContentFormatEncodings::PlainText::index;
+    auto default_name = ContentFormatEncodings::PlainText::toString();
+    value_ = make_pair(default_index, default_name);
   }
 }
 

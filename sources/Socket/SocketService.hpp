@@ -36,10 +36,10 @@ vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
 }
 
 vector<uint8_t> processToken(vector<uint8_t> &udp_datagram,
-                             uint8_t token_lenght) {
+                             uint8_t token_length) {
   if (!udp_datagram.empty()) {
-    if (token_lenght > 0) {
-      return extractSubvector(udp_datagram, token_lenght);
+    if (token_length > 0) {
+      return extractSubvector(udp_datagram, token_length);
     }
   }
   return vector<uint8_t>();
@@ -128,18 +128,18 @@ private:
                 0; // make sure it is 0, so nothing is read on an error
           }
           if (bytes_received != 0) {
-            handleIncommingMessage(bytes_received);
+            handleIncomingMessage(bytes_received);
           }
           tryReceive();
         });
   }
 
-  void handleIncommingMessage(size_t bytes_received) {
+  void handleIncomingMessage(size_t bytes_received) {
     try {
       logger_->log(SeverityLevel::TRACE, "Processing a message from {}:{}",
                    sender_endpoint_.address().to_string(),
                    sender_endpoint_.port());
-      // copy incomming bytes into local buffer
+      // copy incoming bytes into local buffer
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
                                    incoming_datagram_.begin() + bytes_received);
 
@@ -150,7 +150,7 @@ private:
 
       if (!incoming_messages_->exists(message)) {
         *message +=
-            processToken(udp_datagram, message->getHeader()->getTokenLenght());
+            processToken(udp_datagram, message->getHeader()->getTokenLength());
         *message += processOptions(udp_datagram);
         *message += processPayload(udp_datagram, message->getOptions());
         if (incoming_messages_->push(message)) {
@@ -171,7 +171,7 @@ private:
       }
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,
-                   "Failled to copy incomming datagram into local buffer: {}",
+                   "Failled to copy incoming datagram into local buffer: {}",
                    ex.what());
     } catch (domain_error &ex) {
       logger_->log(

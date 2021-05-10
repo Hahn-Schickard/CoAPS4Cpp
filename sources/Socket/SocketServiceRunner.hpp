@@ -28,26 +28,26 @@ class SocketServiceRunner : public SocketServiceInterface {
   unique_ptr<std::thread> task_runner_thread_;
 
 public:
-  SocketServiceRunner(FIFOBufferPtr incominng_messages)
-      : SocketServiceRunner(udp::endpoint(udp::v4(), 5683),
-                            incominng_messages) {}
+  SocketServiceRunner(FIFOBufferPtr incoming_messages)
+      : SocketServiceRunner(udp::endpoint(udp::v4(), 5683), incoming_messages) {
+  }
 
   SocketServiceRunner(udp::endpoint socket_endpoint,
-                      FIFOBufferPtr incominng_messages)
+                      FIFOBufferPtr incoming_messages)
       : io_context_(),
         socket_(make_shared<udp::socket>(io_context_, socket_endpoint)),
-        service_(make_unique<SocketService>(socket_, incominng_messages)) {}
+        service_(make_unique<SocketService>(socket_, incoming_messages)) {}
 
   SocketServiceRunner(const string &address, unsigned int port_id,
-                      FIFOBufferPtr incominng_messages)
+                      FIFOBufferPtr incoming_messages)
       : SocketServiceRunner(udp::endpoint(ip::make_address(address), port_id),
-                            incominng_messages) {}
+                            incoming_messages) {}
 
   SocketServiceRunner(bool ip_v6_handler, unsigned int port_id,
-                      FIFOBufferPtr incominng_messages)
+                      FIFOBufferPtr incoming_messages)
       : SocketServiceRunner(
             udp::endpoint(selectProtocol(ip_v6_handler), port_id),
-            incominng_messages) {}
+            incoming_messages) {}
 
   void start() override {
     task_runner_thread_ = make_unique<std::thread>([this]() {

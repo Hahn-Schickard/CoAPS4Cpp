@@ -32,32 +32,32 @@
 
 using namespace std;
 namespace CoAP {
-string toHexString(deque<uint8_t> bytes, size_t ammount) {
+string toHexString(deque<uint8_t> bytes, size_t amount) {
   char const hex_chars[16] = {'0', '1', '2', '3', '4', '5', '6', '7',
                               '8', '9', 'A', 'B', 'C', 'D', 'F'};
   string hex;
-  for (size_t i = 0; i < ammount; i++) {
+  for (size_t i = 0; i < amount; i++) {
     hex += hex_chars[(bytes[i] & BYTE_MSB_MASK) >> 4];
     hex += hex_chars[(bytes[i] & BYTE_LSB_MASK)];
   }
   return hex;
 }
 
-string makeAsString(deque<uint8_t> bytes, unsigned short lenght) {
+string makeAsString(deque<uint8_t> bytes, unsigned short length) {
   string tmp;
-  for (unsigned short i = 0; i < lenght; i++) {
+  for (unsigned short i = 0; i < length; i++) {
     tmp += (char)bytes[i];
   }
   return tmp;
 }
 
-string makeAsOpaque(deque<uint8_t> bytes, unsigned short lenght) {
-  return string(bytes.begin(), bytes.begin() + lenght);
+string makeAsOpaque(deque<uint8_t> bytes, unsigned short length) {
+  return string(bytes.begin(), bytes.begin() + length);
 }
 
-vector<uint8_t> makeAsInt(deque<uint8_t> bytes, unsigned short lenght) {
+vector<uint8_t> makeAsInt(deque<uint8_t> bytes, unsigned short length) {
   vector<uint8_t> tmp;
-  for (int i = 0; i < lenght; i++) {
+  for (int i = 0; i < length; i++) {
     tmp.push_back(bytes[i]);
   }
   return tmp;
@@ -249,7 +249,7 @@ OptionPtr build(OptionNumber option, string value) {
   return move(result);
 }
 
-vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t lenght = 0) {
+vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
   uint8_t first_byte = 0;
   vector<uint8_t> extentions;
   if (delta < BYTE_LONG)
@@ -264,15 +264,15 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t lenght = 0) {
     extentions.insert(extentions.end(), short_pack.begin(), short_pack.end());
   }
 
-  if (lenght <= BYTE_LONG)
-    first_byte += lenght;
-  else if (lenght < 255) {
+  if (length <= BYTE_LONG)
+    first_byte += length;
+  else if (length < 255) {
     first_byte += BYTE_LONG;
-    extentions.push_back(lenght - BYTE_LONG_OFFSET);
+    extentions.push_back(length - BYTE_LONG_OFFSET);
   } else {
     first_byte += SHORT_LONG << 4;
     vector<uint8_t> short_pack =
-        utility::toBytes((uint16_t)(lenght - SHORT_LONG_OFFSET));
+        utility::toBytes((uint16_t)(length - SHORT_LONG_OFFSET));
     extentions.insert(extentions.end(), short_pack.begin(), short_pack.end());
   }
 
@@ -304,7 +304,7 @@ vector<uint8_t> encode(Options options) {
 
 OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
   unsigned short delta;
-  unsigned short lenght;
+  unsigned short length;
   size_t option_size;
   OptionNumber option_number;
 
@@ -339,23 +339,23 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       uint8_t lsb = option[0] & BYTE_LSB_MASK;
       switch (lsb) {
       case BYTE_LONG: {
-        lenght = option[1] + BYTE_LONG_OFFSET;
+        length = option[1] + BYTE_LONG_OFFSET;
         option_size++;
         break;
       }
       case SHORT_LONG: {
-        lenght = option[1] + option[2] + SHORT_LONG_OFFSET;
+        length = option[1] + option[2] + SHORT_LONG_OFFSET;
         option_size += 2;
         break;
       }
       case PAYLOAD_DELTA: {
         string error_msg =
-            "Malformated CoAP option: Lenght is set to 0xF, but the byte " +
+            "Malformated CoAP option: Length is set to 0xF, but the byte " +
             toHexString(option, 2) + " is not equal to 0xFF";
         throw domain_error(move(error_msg));
       }
       default: {
-        lenght = lsb;
+        length = lsb;
         break;
       }
       }
@@ -371,19 +371,19 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       switch (option_number) {
       case OptionNumber::IF_MATCH: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<IfMatch>(option_value);
         break;
       }
       case OptionNumber::URI_HOST: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<UriHost>(option_value);
         break;
       }
       case OptionNumber::ETAG: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<ETag>(option_value);
         break;
       }
@@ -393,67 +393,67 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       }
       case OptionNumber::URI_PORT: {
         vector<uint8_t> option_value(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<UriPort>(option_value);
         break;
       }
       case OptionNumber::LOCATION_PATH: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<LocationPath>(option_value);
         break;
       }
       case OptionNumber::URI_PATH: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<UriPath>(option_value);
         break;
       }
       case OptionNumber::CONTENT_FORMAT: {
         vector<uint8_t> option_value(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<ContentFormat>(option_value);
         break;
       }
       case OptionNumber::MAX_AGE: {
         vector<uint8_t> option_value(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<MaxAge>(option_value);
         break;
       }
       case OptionNumber::URI_QUERY: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<UriQuery>(option_value);
         break;
       }
       case OptionNumber::ACCEPT: {
         vector<uint8_t> option_value(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<Accept>(option_value);
         break;
       }
       case OptionNumber::LOCATION_QUERY: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<LocationQuery>(option_value);
         break;
       }
       case OptionNumber::PROXY_URI: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<ProxyUri>(option_value);
         break;
       }
       case OptionNumber::PROXY_SCHEME: {
         string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<ProxyScheme>(option_value);
         break;
       }
       case OptionNumber::SIZE_1: {
         vector<uint8_t> option_value(option.begin() + option_size,
-                                     option.begin() + option_size + lenght);
+                                     option.begin() + option_size + length);
         result = make_shared<Size1>(option_value);
         break;
       }

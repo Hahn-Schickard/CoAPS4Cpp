@@ -15,8 +15,8 @@ namespace CoAP {
 using InboxPtr = std::shared_ptr<Inbox>;
 
 /**
- * @brief SocketServiceInterface declares the public functionallity that
- * CoAP::Socket will use, abtracts away network managment services
+ * @brief SocketServiceInterface declares the public functionality that
+ * CoAP::Socket will use, abstracts away network management services
  *
  */
 class SocketServiceInterface {
@@ -30,7 +30,7 @@ public:
 };
 
 /**
- * @brief Manages the underlying network service, exposes processed incomming
+ * @brief Manages the underlying network service, exposes processed incoming
  * messages and provides an outgoing message buffer for users to use in the
  * application layer.
  *
@@ -65,7 +65,7 @@ public:
   Socket(bool is_IPv6_socket, unsigned int port_id);
 
   /**
-   * @brief Starts listenig on a given socket
+   * @brief Starts listening on a given socket
    *
    * @throw May throw an unhandled exception from the socket service
    */

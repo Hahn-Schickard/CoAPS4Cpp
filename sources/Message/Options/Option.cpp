@@ -82,7 +82,7 @@ Option::Option(OptionNumber option_number, size_t option_size, bool critical,
       critical_(critical), repeatable_(repeatable), unsafe_(unsafe),
       max_size_(max_size) {
   if (max_size_ < option_size_) {
-    string error_msg = "Given option exceeds maximum lenght value of " +
+    string error_msg = "Given option exceeds maximum length value of " +
                        to_string(max_size_) + " bytes";
     throw out_of_range(error_msg);
   }

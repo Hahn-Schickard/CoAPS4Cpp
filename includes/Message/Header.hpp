@@ -78,7 +78,7 @@ public:
 
   std::vector<uint8_t> toPacket() const;
   MessageType getMesageType() const;
-  uint8_t getTokenLenght() const;
+  uint8_t getTokenLength() const;
   CodeType getCodeType() const;
   uint16_t getMessageID() const;
 };

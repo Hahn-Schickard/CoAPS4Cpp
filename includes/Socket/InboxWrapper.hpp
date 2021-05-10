@@ -47,7 +47,7 @@ public:
   bool exists(Message element);
 
   /**
-   * @brief Checks if Inbox contains a pointer to a fiven Element
+   * @brief Checks if Inbox contains a pointer to a given Element
    *
    * @param element
    * @return true
@@ -65,7 +65,7 @@ public:
 
   /**
    * @brief Returns the first element (first to be pushed into the inbox) in the
-   * inbocks, blocks if there is no data and unblocks once there is something to
+   * inbox, blocks if there is no data and unblocks once there is something to
    * return
    *
    * @return std::shared_ptr<Message>
@@ -82,7 +82,7 @@ public:
 
   /**
    * @brief Returns the first element (first to be pushed into the inbox) in the
-   * inbocks, blocks if there is no data and unblocks once there is something to
+   * inbox, blocks if there is no data and unblocks once there is something to
    * return
    *
    * @return std::shared_ptr<Message>

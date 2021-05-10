@@ -94,7 +94,7 @@ string toString(CodeType type) {
     return "413 Response: Request Entity Too Large";
   }
   case CodeType::UNSUPPORTED_CONTENT_FORMAT: {
-    return "415 Response: Unssuported Content";
+    return "415 Response: Unsupported Content";
   }
   case CodeType::CSM: {
     return "701 Signaling Code: CSM";
@@ -106,12 +106,12 @@ string toString(CodeType type) {
     return "703 Signaling Code: Pong";
   }
   case CodeType::RELEASE: {
-    return "704 Signaling Code: Reakeas";
+    return "704 Signaling Code: Release";
   }
   case CodeType::ABORT: {
     return "705 Signaling Code: Abort";
   }
-  default: { return "Unhandeled Response"; }
+  default: { return "Unhandled Response"; }
   }
 }
 
@@ -165,7 +165,7 @@ vector<uint8_t> Header::toPacket() const {
 
 MessageType Header::getMesageType() const { return type_; }
 
-uint8_t Header::getTokenLenght() const { return token_length_; }
+uint8_t Header::getTokenLength() const { return token_length_; }
 
 CodeType Header::getCodeType() const { return code_; }
 

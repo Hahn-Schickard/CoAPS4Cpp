@@ -30,7 +30,7 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
     uint16_t value_key;
     if (value.size() > 2) {
       throw invalid_argument(
-          "ContentFormat cosntructor argument can not be larger than 2 bytes!");
+          "ContentFormat constructor argument can not be larger than 2 bytes!");
     } else if (value.size() == 2) {
       value_key = value[0] << 8 | value[1];
     } else {

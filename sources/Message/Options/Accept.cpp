@@ -17,7 +17,7 @@ Accept::Accept(vector<uint8_t> bytes)
     uint16_t content_format_index;
     if (bytes.size() > 2) {
       throw invalid_argument(
-          "Accept cosntructor argument can not be larger than 2 bytes!");
+          "Accept constructor argument can not be larger than 2 bytes!");
     } else if (bytes.size() == 2) {
       content_format_index = bytes[0] << 8 | bytes[1];
     } else {
@@ -25,7 +25,7 @@ Accept::Accept(vector<uint8_t> bytes)
     }
     value_ = make_shared<ContentFormat>(content_format_index);
   } else {
-    throw invalid_argument("Accept cosntructor argument can not be empty");
+    throw invalid_argument("Accept constructor argument can not be empty");
   }
 }
 

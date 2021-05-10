@@ -1,7 +1,7 @@
 ## [0.2.4] - 2021.04.27
 ### Fixed
  - CMakeLists.txt typo for Message Network Byte Order option
- - Fixed a copy-paste error for unhandeled expection logging in handleIncommingMessage
+ - Fixed a copy-paste error for unhandled expectation logging in handleIncomingMessage
 
 ### Changed
  - ContentFormat to default to PlainText encoding when no argument is provided
@@ -12,7 +12,7 @@
 
 ## [0.2.2] - 2021.03.01
 ### Added 
- - Cmake option to configure Network Byte Order Endianess
+ - Cmake option to configure Network Byte Order Endian type
  - Conan NBLO_LSB option to set Cmake option
 
 ### Changed
@@ -61,13 +61,13 @@
 ### Added
  - Payload decoder
  - Content_Format_Types
- - Seperate Payload class
+ - Separate Payload class
  - install directory to [ROOT_INSTALL]/CoAP
  - InboxWrapper
  - SocketService
  - SocketServiceRunner
- - handleIncommingMessage
- - seperate send method with promise to a future of sent message
+ - handleIncomingMessage
+ - separate send method with promise to a future of sent message
  - Documentation to doxygen
  - Message model class diagram
  - Communication flow chart 
@@ -83,8 +83,8 @@
  - interlaced read-write to endless read job
  - write service into async job
  - Message decoding to be a part of SocketService
- - Threadsafe Containers to v0.2.2
- - TDC4CPP17 into Threadsafe Containers
+ - Thread-safe Containers to v0.2.2
+ - TDC4CPP17 into Thread-safe Containers
 
 
 ## Initial Commit

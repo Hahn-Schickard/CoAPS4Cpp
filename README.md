@@ -6,7 +6,7 @@
 # Constrained Application Protocol Socket for C++
 ## Brief description
 
-Asynchronous C++17 standard based CoAP Socket implementation as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the acompanying standards. Requires [std::thread](https://en.cppreference.com/w/cpp/thread/thread) library. This is not a full CoAP Server or Client implementation, but rather a core building block for either one. 
+Asynchronous C++17 standard based CoAP Socket implementation as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the accompanying standards. Requires [std::thread](https://en.cppreference.com/w/cpp/thread/thread) library. This is not a full CoAP Server or Client implementation, but rather a core building block for either one. 
 
 ## Features
 
@@ -15,19 +15,19 @@ Asynchronous C++17 standard based CoAP Socket implementation as defined [RFC7252
 * Support for custom content format types
 * Support for custom encoders/decoders 
 * Integrated CoAP message model
-* Fully abstracted socket implementaion
+* Fully abstracted socket implementation
 
 ## Documentation
 
 Latest stable documentation can be found [here](https://hahn-schickard.dev-hs.de/software-sollutions/application-engineering/internal/cpp-projects/coaps4cpp/). 
 
-If you want to have the latest documentation with your changes localy, you can generate it with [Doxygen](https://github.com/doxygen/doxygen) from sources by running the follwoing: 
+If you want to have the latest documentation with your changes locally, you can generate it with [Doxygen](https://github.com/doxygen/doxygen) from sources by running the following: 
 
 ```bash
 doxygen utility/Doxyfile 
 ```
 
-This will generate an html like docunemtation at `[PROJECT_ROOT]/docs/code_documentation/html`. To use it open the `[PROJECT_ROOT]/docs/code_documentation/html/index.html` file with your browser. 
+This will generate an html like documentation at `[PROJECT_ROOT]/docs/code_documentation/html`. To use it open the `[PROJECT_ROOT]/docs/code_documentation/html/index.html` file with your browser. 
 
 ## Required libraries
 * [std::thread](https://en.cppreference.com/w/cpp/thread/thread)

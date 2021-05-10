@@ -50,7 +50,7 @@ public:
 using ContentFormatTypePtr = std::shared_ptr<ContentFormatType>;
 
 /**
- * @brief returns a demangeled string from a given typename
+ * @brief returns a demangled string from a given typename
  *
  * @param T type - templated type
  *

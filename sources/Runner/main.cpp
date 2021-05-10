@@ -112,19 +112,18 @@ int main(int argc, const char *argv[]) {
         this_thread::sleep_for(chrono::seconds(sleep_period));
       } else {
         for (;;) {
-          if (auto incomming = inbox->front()) {
-            printMessage(incomming, logger);
-            if (auto response = writeResponse(incomming, logger)) {
+          if (auto incoming = inbox->front()) {
+            printMessage(incoming, logger);
+            if (auto response = writeResponse(incoming, logger)) {
               logger->log(SeverityLevel::TRACE, "Setting response to outbox");
               auto cleared = socket->send(response);
               cleared.get();
             }
-            if (!inbox->pop(incomming)) {
+            if (!inbox->pop(incoming)) {
               logger->log(SeverityLevel::ERROR,
                           "Failed to clean up a message with ID {} from {}:{}",
-                          incomming->getHeader()->getMessageID(),
-                          incomming->getAddressIP(),
-                          incomming->getAddressPort());
+                          incoming->getHeader()->getMessageID(),
+                          incoming->getAddressIP(), incoming->getAddressPort());
             }
           }
         }

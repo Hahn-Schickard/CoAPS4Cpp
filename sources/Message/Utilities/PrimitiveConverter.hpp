@@ -68,7 +68,7 @@ inline std::vector<uint8_t> toBytes(size_t value,
     }
     if (!LSB_NBO_FLAG) {
       // I am too lazy to think of a maths formula for this so (result.end() -
-      // result.begin())/2  amount of operations will be good enought for now
+      // result.begin())/2  amount of operations will be good enough for now
       // if I used a proper algorithm for this, I could use only size amount of
       // operations
       reverse(result.begin(), result.end());

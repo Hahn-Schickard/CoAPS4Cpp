@@ -12,7 +12,7 @@ namespace CoAP {
  * @brief Provides an expandable compile time ContentFormat definition modelling
  * for CoAP::ContentFormat option values
  *
- * Inspired by Nico Brailovsky's blog seriers:
+ * Inspired by Nico Brailovsky's blog series:
  * C++ template metaprogramming introduction
  * https://monoinfinito.wordpress.com/series/introduction-to-c-template-metaprogramming/
  *
@@ -134,7 +134,7 @@ public:
   }
 
   /**
-   * @brief Returns a tupple containig supported content format index and name
+   * @brief Returns a tuple containing supported content format index and name
    * based on a given index,
    *
    * Bool value denotes if a given index relates to a content format

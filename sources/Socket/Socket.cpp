@@ -28,8 +28,8 @@ void addContentTypes() {
 
 // For some reason, implementing a propper default ctor leads to malformated
 // FIFO buffer, which leads to seg faults when checking message hash. This is a
-// workaround and I hate it, but I do not have enought time or will to diagnoze
-// this issue. Sometimes good enought is the only viable solution...
+// workaround and I hate it, but I do not have enough time or will to diagnose
+// this issue. Sometimes good enough is the only viable solution...
 Socket::Socket()
     : socket_(make_unique<SocketServiceRunner>(inbox_)),
       logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {

@@ -85,6 +85,14 @@ public:
    */
   size_t getTokenHash() const;
 
+  /**
+   * @brief Converts Token vector into a human readable Hex String.
+   * Used for logging purposes.
+   *
+   * @return std::string
+   */
+  std::string getTokenAsHexString() const;
+
   std::string getAddressIP() const;
   unsigned int getAddressPort() const;
   std::shared_ptr<Header> getHeader() const;

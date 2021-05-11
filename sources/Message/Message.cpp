@@ -1,6 +1,7 @@
 #include "Message.hpp"
 #include "OptionBuilder.hpp"
 #include "Utilities/Hashers.hpp"
+#include "Utilities/PrimitiveConverter.hpp"
 
 #include <deque>
 #include <random>
@@ -114,6 +115,8 @@ unsigned int Message::getAddressPort() const { return address_port_; }
 HeaderPtr Message::getHeader() const { return header_; }
 
 vector<uint8_t> Message::getToken() const { return token_; }
+
+string Message::getTokenAsHexString() const { return utility::hexify(token_); }
 
 Options Message::getOptions() const { return options_; }
 

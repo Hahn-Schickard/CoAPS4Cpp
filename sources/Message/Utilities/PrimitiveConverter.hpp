@@ -7,11 +7,24 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iomanip>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 namespace utility {
+
+inline std::string hexify(std::vector<uint8_t> bytes) {
+  std::stringstream ss;
+  ss << std::hex << std::setfill('0');
+
+  for (auto it = bytes.begin(); it != bytes.end(); ++it) {
+    ss << "0x" << std::setw(2) << static_cast<unsigned>(*it) << " ";
+  }
+
+  return ss.str();
+}
 
 inline uint8_t actualSize(size_t value) {
   if (value < std::numeric_limits<uint32_t>::max()) {

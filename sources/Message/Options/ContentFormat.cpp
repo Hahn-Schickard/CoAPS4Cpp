@@ -49,7 +49,10 @@ ContentFormat::ContentFormat(uint16_t value)
              false, 2),
       value_(getContentFormatType(value)) {}
 
-vector<uint8_t> ContentFormat::getValue() { return toBytes(value_.first); }
+vector<uint8_t> ContentFormat::getValue() {
+  auto result = toBytes(value_.first);
+  return result;
+}
 
 string ContentFormat::getAsString() { return value_.second; }
 

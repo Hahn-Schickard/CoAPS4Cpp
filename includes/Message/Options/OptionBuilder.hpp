@@ -22,8 +22,12 @@ struct OptionIsNotImplemented : public std::domain_error {
 std::vector<uint8_t> encode(Options options);
 
 OptionPtr build(OptionNumber option, std::string value);
+OptionPtr build(OptionNumber option, uint16_t value);
+OptionPtr build(OptionNumber option, uint64_t value);
 
 OptionPtr build(OptionPtr previous, std::deque<uint8_t> &options);
+
+Options &operator+=(Options &buffer, const OptionPtr &option);
 } // namespace CoAP
 
 #endif //__COAP_OPTION_BUILDER_HPP

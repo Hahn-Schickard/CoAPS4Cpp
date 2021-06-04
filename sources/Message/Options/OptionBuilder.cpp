@@ -64,146 +64,114 @@ vector<uint8_t> makeAsInt(deque<uint8_t> bytes, unsigned short length) {
 }
 
 OptionNumber makeOptionNumber(unsigned int number) {
-  OptionNumber option_number = OptionNumber::RESERVED;
   switch (number) {
   case 1: {
-    option_number = OptionNumber::IF_MATCH;
-    break;
+    return = OptionNumber::IF_MATCH;
   }
   case 3: {
-    option_number = OptionNumber::URI_HOST;
-    break;
+    return = OptionNumber::URI_HOST;
   }
   case 4: {
     option_number = OptionNumber::ETAG;
     break;
   }
   case 5: {
-    option_number = OptionNumber::IF_NONE_MATCH;
-    break;
+    return = OptionNumber::IF_NONE_MATCH;
   }
   case 6: {
-    option_number = OptionNumber::OBSERVE;
-    break;
+    return = OptionNumber::OBSERVE;
   }
   case 7: {
-    option_number = OptionNumber::URI_PORT;
-    break;
+    return = OptionNumber::URI_PORT;
   }
   case 8: {
     option_number = OptionNumber::LOCATION_PATH;
     break;
   }
   case 9: {
-    option_number = OptionNumber::OSCORE;
-    break;
+    return = OptionNumber::OSCORE;
   }
   case 11: {
-    option_number = OptionNumber::URI_PATH;
-    break;
+    return = OptionNumber::URI_PATH;
   }
   case 12: {
-    option_number = OptionNumber::CONTENT_FORMAT;
-    break;
+    return = OptionNumber::CONTENT_FORMAT;
   }
   case 14: {
-    option_number = OptionNumber::MAX_AGE;
-    break;
+    return = OptionNumber::MAX_AGE;
   }
   case 15: {
-    option_number = OptionNumber::URI_QUERY;
-    break;
+    return = OptionNumber::URI_QUERY;
   }
   case 17: {
-    option_number = OptionNumber::ACCEPT;
-    break;
+    return = OptionNumber::ACCEPT;
   }
   case 20: {
-    option_number = OptionNumber::LOCATION_QUERY;
-    break;
+    return = OptionNumber::LOCATION_QUERY;
   }
   case 23: {
-    option_number = OptionNumber::BLOCK_2;
-    break;
+    return = OptionNumber::BLOCK_2;
   }
   case 27: {
-    option_number = OptionNumber::BLOCK_1;
-    break;
+    return = OptionNumber::BLOCK_1;
   }
   case 28: {
-    option_number = OptionNumber::SIZE_2;
-    break;
+    return = OptionNumber::SIZE_2;
   }
   case 35: {
-    option_number = OptionNumber::PROXY_URI;
-    break;
+    return = OptionNumber::PROXY_URI;
   }
   case 39: {
-    option_number = OptionNumber::PROXY_SCHEME;
-    break;
+    return = OptionNumber::PROXY_SCHEME;
   }
   case 60: {
-    option_number = OptionNumber::SIZE_1;
-    break;
+    return = OptionNumber::SIZE_1;
   }
   case 258: {
-    option_number = OptionNumber::NO_RESPONSE;
-    break;
+    return = OptionNumber::NO_RESPONSE;
   }
   default: {
     string error_msg = "Received an unhandled CoAP option: " + number;
     throw domain_error(move(error_msg));
   }
   }
-  return option_number;
 }
 
 OptionPtr build(OptionNumber option, string value) {
   OptionPtr result;
   switch (option) {
   case OptionNumber::IF_MATCH: {
-    result = make_shared<IfMatch>(move(value));
-    break;
+    return make_shared<IfMatch>(move(value));
   }
   case OptionNumber::URI_HOST: {
-    result = make_shared<UriHost>(move(value));
-    break;
+    return make_shared<UriHost>(move(value));
   }
   case OptionNumber::ETAG: {
-    result = make_shared<ETag>(move(value));
-    break;
+    return make_shared<ETag>(move(value));
   }
   case OptionNumber::IF_NONE_MATCH: {
-    result = make_shared<IfNoneMatch>();
-    break;
+    return make_shared<IfNoneMatch>();
   }
   case OptionNumber::OBSERVE: {
     throw OptionIsNotImplemented("Observe");
   }
   case OptionNumber::URI_PATH: {
-    result = make_shared<UriPath>(move(value));
-    break;
+    return make_shared<UriPath>(move(value));
   }
   case OptionNumber::CONTENT_FORMAT: {
-    result = make_shared<ContentFormat>(stoi(move(value)));
-    break;
+    return make_shared<ContentFormat>((uint16_t)stoi(move(value)));
   }
   case OptionNumber::MAX_AGE: {
-    result = make_shared<MaxAge>((uint64_t)stoi(value));
-    break;
+    return make_shared<MaxAge>((uint64_t)stoi(value));
   }
   case OptionNumber::URI_QUERY: {
-    result = make_shared<UriQuery>(move(value));
-    break;
+    return make_shared<UriQuery>(move(value));
   }
   case OptionNumber::ACCEPT: {
-    auto int_value = stoi(move(value));
-    result = make_shared<Accept>(int_value);
-    break;
+    return make_shared<Accept>((uint16_t)stoi(move(value)));
   }
   case OptionNumber::LOCATION_QUERY: {
-    result = make_shared<LocationQuery>(move(value));
-    break;
+    return make_shared<LocationQuery>(move(value));
   }
   case OptionNumber::BLOCK_2: {
     throw OptionIsNotImplemented("Block 2");
@@ -215,16 +183,13 @@ OptionPtr build(OptionNumber option, string value) {
     throw OptionIsNotImplemented("Size 2");
   }
   case OptionNumber::PROXY_URI: {
-    result = make_shared<ProxyUri>(move(value));
-    break;
+    return make_shared<ProxyUri>(move(value));
   }
   case OptionNumber::PROXY_SCHEME: {
-    result = make_shared<ProxyScheme>(move(value));
-    break;
+    return make_shared<ProxyScheme>(move(value));
   }
   case OptionNumber::SIZE_1: {
-    result = make_shared<Size1>((uint64_t)stoi(value));
-    break;
+    return make_shared<Size1>((uint64_t)stoi(value));
   }
   case OptionNumber::NO_RESPONSE: {
     throw OptionIsNotImplemented("No Response");
@@ -233,12 +198,10 @@ OptionPtr build(OptionNumber option, string value) {
     throw OptionIsNotImplemented("Oscore");
   }
   case OptionNumber::URI_PORT: {
-    result = make_shared<UriPort>((uint16_t)stoi(value));
-    break;
+    return make_shared<UriPort>((uint16_t)stoi(value));
   }
   case OptionNumber::LOCATION_PATH: {
-    result = make_shared<LocationPath>(move(value));
-    break;
+    return make_shared<LocationPath>(move(value));
   }
   case OptionNumber::RESERVED:
   default: {
@@ -246,7 +209,38 @@ OptionPtr build(OptionNumber option, string value) {
     throw domain_error(error_msg);
   }
   }
-  return move(result);
+}
+
+OptionPtr build(OptionNumber option, uint16_t value) {
+  switch (option) {
+  case OptionNumber::CONTENT_FORMAT: {
+    return make_shared<ContentFormat>(value);
+  }
+  case OptionNumber::ACCEPT: {
+    return make_shared<Accept>(value);
+  }
+  case OptionNumber::URI_PORT: {
+    return make_shared<UriPort>(value);
+  }
+  default: {
+    string error_msg =
+        toString(option) + " does not accept uint16_t as a value!";
+    throw domain_error(error_msg);
+  }
+  }
+}
+
+OptionPtr build(OptionNumber option, uint64_t value) {
+  switch (option) {
+  case OptionNumber::SIZE_1: {
+    return make_shared<Size1>(value);
+  }
+  default: {
+    string error_msg =
+        toString(option) + " does not accept uint64_t as a value!";
+    throw domain_error(error_msg);
+  }
+  }
 }
 
 vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
@@ -469,5 +463,10 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
   } else {
     return OptionPtr();
   }
+}
+
+Options &operator+=(Options &buffer, const OptionPtr &option) {
+  buffer.emplace(option->getOptionNumber(), option);
+  return buffer;
 }
 } // namespace CoAP

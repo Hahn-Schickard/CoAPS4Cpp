@@ -10,6 +10,7 @@
 #include "SupportedContentFormats.hpp"
 
 #include <asio.hpp>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -23,6 +24,8 @@ using namespace asio;
 using asio::ip::udp;
 
 namespace CoAP {
+
+using ReceptionHandler = function<void(MessagePtr)>;
 
 vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
                                  size_t start_index = 0) {
@@ -84,9 +87,11 @@ PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
 }
 
 struct SocketService {
-  SocketService(shared_ptr<udp::socket> socket, FIFOBufferPtr incoming_messages)
-      : socket_(socket), incoming_messages_(incoming_messages),
-        logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
+  SocketService(shared_ptr<udp::socket> socket,
+                ReceptionHandler reception_handler)
+      : socket_(socket), reception_handler_(reception_handler),
+        logger_(LoggerRepository::getInstance().registerLoger(
+            "CoAP Socket " + to_string(socket_->local_endpoint().port()))) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
                  socket_->local_endpoint().port(),
                  socket_->local_endpoint().address().to_string());
@@ -107,11 +112,15 @@ struct SocketService {
                  sender_endpoint_.port());
 
     auto outgoing_datagram_ = message->toPacket();
-    return socket_->async_send_to(
+    auto bytes_sent = socket_->async_send_to(
         asio::buffer(outgoing_datagram_),
         udp::endpoint(asio::ip::address::from_string(message->getAddressIP()),
                       message->getAddressPort()),
         asio::use_future);
+
+    // tryReceive();
+
+    return move(bytes_sent);
   }
 
 private:
@@ -148,27 +157,12 @@ private:
           sender_endpoint_.address().to_string(), sender_endpoint_.port(),
           fromPacket(header_datagram));
 
-      if (!incoming_messages_->exists(message)) {
-        *message +=
-            processToken(udp_datagram, message->getHeader()->getTokenLength());
-        *message += processOptions(udp_datagram);
-        *message += processPayload(udp_datagram, message->getOptions());
-        if (incoming_messages_->push(message)) {
-          logger_->log(SeverityLevel::TRACE,
-                       "Adding {} Message with ID {} from {}:{} to the inbox.",
-                       toString(message->getHeader()->getCodeType()),
-                       message->getHeader()->getMessageID(),
-                       sender_endpoint_.address().to_string(),
-                       sender_endpoint_.port());
-        } else {
-          logger_->log(SeverityLevel::TRACE,
-                       "Received a duplicate {} Message with ID {} from {}:{}",
-                       toString(message->getHeader()->getCodeType()),
-                       message->getHeader()->getMessageID(),
-                       sender_endpoint_.address().to_string(),
-                       sender_endpoint_.port());
-        }
-      }
+      *message +=
+          processToken(udp_datagram, message->getHeader()->getTokenLength());
+      *message += processOptions(udp_datagram);
+      *message += processPayload(udp_datagram, message->getOptions());
+
+      reception_handler_(move(message));
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,
                    "Failled to copy incoming datagram into local buffer: {}",
@@ -188,7 +182,7 @@ private:
   }
 
   shared_ptr<udp::socket> socket_;
-  FIFOBufferPtr incoming_messages_;
+  ReceptionHandler reception_handler_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;

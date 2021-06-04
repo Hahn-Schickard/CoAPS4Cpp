@@ -1,10 +1,9 @@
 #ifndef __COAP_SERVER_HPP
 #define __COAP_SERVER_HPP
 
-#include "InboxWrapper.hpp"
-#include "Logger.hpp"
 #include "Message.hpp"
 
+#include <functional>
 #include <future>
 #include <memory>
 #include <queue>
@@ -12,21 +11,32 @@
 
 namespace CoAP {
 
-using InboxPtr = std::shared_ptr<Inbox>;
+struct MessageAlreadyDispatched : std::runtime_error {
+  MessageAlreadyDispatched(MessagePtr message);
+
+  MessagePtr message_;
+};
 
 /**
  * @brief SocketServiceInterface declares the public functionality that
  * CoAP::Socket will use, abstracts away network management services
  *
  */
-class SocketServiceInterface {
-public:
+struct SocketServiceInterface {
+  using ReceptionHandler = std::function<void(MessagePtr)>;
+
+  SocketServiceInterface(ReceptionHandler handler) : handler_(handler) {}
+
   virtual ~SocketServiceInterface() = default;
 
   virtual void start() = 0;
   virtual void stop() = 0;
 
-  virtual std::future<size_t> send(MessagePtr message) = 0;
+  virtual std::future<MessagePtr> request(MessagePtr message) = 0;
+  virtual void respond(MessagePtr message) = 0;
+
+protected:
+  ReceptionHandler handler_;
 };
 
 /**
@@ -35,15 +45,7 @@ public:
  * application layer.
  *
  */
-class Socket {
-  using SocketInterfacePtr = std::unique_ptr<SocketServiceInterface>;
-
-  FIFOBufferPtr inbox_ = std::make_shared<FIFOBuffer>();
-  InboxPtr inbox_ptr_ = std::make_shared<Inbox>(inbox_);
-  SocketInterfacePtr socket_;
-  std::shared_ptr<HaSLL::Logger> logger_;
-
-public:
+struct Socket {
   /**
    * @brief Opens a local IPv4 socket at 5683 port
    *
@@ -79,20 +81,23 @@ public:
   void stop();
 
   /**
-   * @brief Returns the internal Inbox buffer
+   * @brief
    *
-   * @return InboxPtr
-   */
-  InboxPtr getInbox();
-
-  /**
-   * @brief Set and outgoing message with a promised future value when message
-   * has been sent
+   * @throws MessageAlreadyDispatched
    *
    * @param message
-   * @return std::future<size> - promised future, set when message was sent out
+   * @return std::future<MessagePtr>
    */
-  std::future<size_t> send(MessagePtr message);
+  std::future<MessagePtr> request(MessagePtr message);
+
+  void respond(MessagePtr message);
+
+  virtual void handleReceived(MessagePtr message);
+
+private:
+  using SocketInterfacePtr = std::unique_ptr<SocketServiceInterface>;
+
+  SocketInterfacePtr socket_;
 };
 
 using SocketPtr = std::shared_ptr<Socket>;

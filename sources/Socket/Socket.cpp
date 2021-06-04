@@ -1,5 +1,4 @@
 #include "Socket.hpp"
-#include "LoggerRepository.hpp"
 #include "Message.hpp"
 #include "SocketServiceRunner.hpp"
 #include "SupportedContentFormats.hpp"
@@ -17,6 +16,9 @@ using asio::ip::udp;
 
 namespace CoAP {
 
+MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
+    : runtime_error("Message was already dispatched"), message_(message) {}
+
 void addContentTypes() {
   SupportedContentFormats::addNewContentFormatType<
       ContentFormatEncodings::PlainText>();
@@ -26,26 +28,23 @@ void addContentTypes() {
       ContentFormatEncodings::Octet_Stream>();
 }
 
-// For some reason, implementing a propper default ctor leads to malformated
-// FIFO buffer, which leads to seg faults when checking message hash. This is a
-// workaround and I hate it, but I do not have enough time or will to diagnose
-// this issue. Sometimes good enough is the only viable solution...
 Socket::Socket()
-    : socket_(make_unique<SocketServiceRunner>(inbox_)),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
+    : socket_(make_unique<SocketServiceRunner>(
+          bind(&Socket::handleReceived, this, std::placeholders::_1))) {
   addContentTypes();
 }
 
 Socket::Socket(const string &ip_address, unsigned int port_id)
-    : socket_(make_unique<SocketServiceRunner>(ip_address, port_id, inbox_)),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
+    : socket_(make_unique<SocketServiceRunner>(
+          bind(&Socket::handleReceived, this, std::placeholders::_1),
+          ip_address, port_id)) {
   addContentTypes();
 }
 
 Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
-    : socket_(
-          make_unique<SocketServiceRunner>(is_IPv6_socket, port_id, inbox_)),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {
+    : socket_(make_unique<SocketServiceRunner>(
+          bind(&Socket::handleReceived, this, std::placeholders::_1),
+          is_IPv6_socket, port_id)) {
   addContentTypes();
 };
 
@@ -53,9 +52,15 @@ void Socket::start() { socket_->start(); }
 
 void Socket::stop() { socket_->stop(); }
 
-InboxPtr Socket::getInbox() { return inbox_ptr_; }
-
-future<size_t> Socket::send(MessagePtr message) {
-  return move(socket_->send(message));
+std::future<MessagePtr> Socket::request(MessagePtr message) {
+  return socket_->request(message);
 }
+
+void Socket::respond(MessagePtr message) { socket_->respond(message); }
+
+void Socket::handleReceived(MessagePtr /*message*/) {
+  throw runtime_error(
+      "void CoAP::Socket::handleReceived(MessagePtr) is not implemented!");
+}
+
 } // namespace CoAP

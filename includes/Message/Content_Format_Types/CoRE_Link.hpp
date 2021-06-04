@@ -28,6 +28,8 @@ public:
   std::unordered_map<CoRELinkAttribute, std::string> getAttributes();
   std::string getAttributeValue(CoRELinkAttribute attribute);
   std::string toString();
+
+  std::vector<std::string> splitTarget(char delimiter);
 };
 
 class CoRE_Links : public ContentFormatType {
@@ -36,6 +38,9 @@ class CoRE_Links : public ContentFormatType {
 public:
   CoRE_Links();
   CoRE_Links(std::string utf_8_string);
+  CoRE_Links(std::vector<CoRE_Link> links);
+
+  bool operator+=(CoRE_Link link);
 
   std::vector<CoRE_Link> getLinks();
   std::string toString();

@@ -95,13 +95,23 @@ string CoRE_Link::toString() {
   return result;
 }
 
+vector<string> CoRE_Link::splitTarget(char delimiter) {
+  return utility::split(getTarget(), delimiter);
+}
+
 CoRE_Links::CoRE_Links() : ContentFormatType(40) {}
+
 CoRE_Links::CoRE_Links(string utf_8_string) : CoRE_Links() {
   vector<string> core_link_strings = utility::split(utf_8_string, ',');
   for (auto core_link_string : core_link_strings) {
     links_.push_back(CoRE_Link(core_link_string));
   }
 }
+
+CoRE_Links::CoRE_Links(vector<CoRE_Link> links)
+    : ContentFormatType(40), links_(links) {}
+
+bool CoRE_Links::operator+=(CoRE_Link link) { links_.push_back(link); }
 
 vector<CoRE_Link> CoRE_Links::getLinks() { return links_; }
 

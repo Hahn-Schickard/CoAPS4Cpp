@@ -66,69 +66,67 @@ vector<uint8_t> makeAsInt(deque<uint8_t> bytes, unsigned short length) {
 OptionNumber makeOptionNumber(unsigned int number) {
   switch (number) {
   case 1: {
-    return = OptionNumber::IF_MATCH;
+    return OptionNumber::IF_MATCH;
   }
   case 3: {
-    return = OptionNumber::URI_HOST;
+    return OptionNumber::URI_HOST;
   }
   case 4: {
-    option_number = OptionNumber::ETAG;
-    break;
+    return OptionNumber::ETAG;
   }
   case 5: {
-    return = OptionNumber::IF_NONE_MATCH;
+    return OptionNumber::IF_NONE_MATCH;
   }
   case 6: {
-    return = OptionNumber::OBSERVE;
+    return OptionNumber::OBSERVE;
   }
   case 7: {
-    return = OptionNumber::URI_PORT;
+    return OptionNumber::URI_PORT;
   }
   case 8: {
-    option_number = OptionNumber::LOCATION_PATH;
-    break;
+    return OptionNumber::LOCATION_PATH;
   }
   case 9: {
-    return = OptionNumber::OSCORE;
+    return OptionNumber::OSCORE;
   }
   case 11: {
-    return = OptionNumber::URI_PATH;
+    return OptionNumber::URI_PATH;
   }
   case 12: {
-    return = OptionNumber::CONTENT_FORMAT;
+    return OptionNumber::CONTENT_FORMAT;
   }
   case 14: {
-    return = OptionNumber::MAX_AGE;
+    return OptionNumber::MAX_AGE;
   }
   case 15: {
-    return = OptionNumber::URI_QUERY;
+    return OptionNumber::URI_QUERY;
   }
   case 17: {
-    return = OptionNumber::ACCEPT;
+    return OptionNumber::ACCEPT;
   }
   case 20: {
-    return = OptionNumber::LOCATION_QUERY;
+    return OptionNumber::LOCATION_QUERY;
   }
   case 23: {
-    return = OptionNumber::BLOCK_2;
+    return OptionNumber::BLOCK_2;
   }
   case 27: {
-    return = OptionNumber::BLOCK_1;
+    return OptionNumber::BLOCK_1;
   }
   case 28: {
-    return = OptionNumber::SIZE_2;
+    return OptionNumber::SIZE_2;
   }
   case 35: {
-    return = OptionNumber::PROXY_URI;
+    return OptionNumber::PROXY_URI;
   }
   case 39: {
-    return = OptionNumber::PROXY_SCHEME;
+    return OptionNumber::PROXY_SCHEME;
   }
   case 60: {
-    return = OptionNumber::SIZE_1;
+    return OptionNumber::SIZE_1;
   }
   case 258: {
-    return = OptionNumber::NO_RESPONSE;
+    return OptionNumber::NO_RESPONSE;
   }
   default: {
     string error_msg = "Received an unhandled CoAP option: " + number;

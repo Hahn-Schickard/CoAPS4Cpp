@@ -108,6 +108,11 @@ vector<uint8_t> Message::toPacket() {
   return result;
 }
 
+string Message::toHexString() {
+  auto datagram = toPacket();
+  return utility::hexify(datagram);
+}
+
 string Message::getAddressIP() const { return address_ip_; }
 
 unsigned int Message::getAddressPort() const { return address_port_; }
@@ -121,6 +126,8 @@ string Message::getTokenAsHexString() const { return utility::hexify(token_); }
 Options Message::getOptions() const { return options_; }
 
 PayloadPtr Message::getPayload() const { return payload_; }
+
+string hexify(vector<uint8_t> data) { return utility::hexify(data); }
 
 } // namespace CoAP
 

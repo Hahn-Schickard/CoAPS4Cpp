@@ -65,6 +65,13 @@ public:
   std::vector<uint8_t> toPacket();
 
   /**
+   * @brief Converts udp datagram into a hex string
+   *
+   * @return std::string
+   */
+  std::string toHexString();
+
+  /**
    * @brief Generates a randomized Token ID based on a given size
    *
    * @param token_size
@@ -105,6 +112,14 @@ public:
 };
 
 using MessagePtr = std::shared_ptr<Message>;
+
+/**
+ * @brief Converts given data buffer into a hex string
+ *
+ * @param data
+ * @return std::string
+ */
+std::string hexify(std::vector<uint8_t> data);
 } // namespace CoAP
 
 namespace std {

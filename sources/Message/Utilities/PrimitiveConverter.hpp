@@ -26,7 +26,7 @@ inline std::string hexify(std::vector<uint8_t> bytes) {
   return ss.str();
 }
 
-inline uint8_t actualSize(size_t value) {
+inline size_t actualSize(size_t value) {
   if (value < std::numeric_limits<uint32_t>::max()) {
     if (value < std::numeric_limits<uint16_t>::max()) {
       if (value < std::numeric_limits<uint8_t>::max()) {
@@ -96,13 +96,13 @@ inline std::vector<uint8_t> toBytes(bool value) {
   return toBytes((size_t)value, sizeof(bool));
 }
 inline std::vector<uint8_t> toBytes(uint16_t value) {
-  return toBytes((size_t)value, sizeof(uint16_t));
+  return toBytes((size_t)value, actualSize(value));
 }
 inline std::vector<uint8_t> toBytes(uint32_t value) {
-  return toBytes((size_t)value, sizeof(uint32_t));
+  return toBytes((size_t)value, actualSize(value));
 }
 inline std::vector<uint8_t> toBytes(int64_t value) {
-  return toBytes((size_t)value);
+  return toBytes((size_t)value, actualSize(value));
 }
 } // namespace utility
 

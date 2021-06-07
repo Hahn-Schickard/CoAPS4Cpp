@@ -24,10 +24,16 @@ udp selectProtocol(bool ip_v6) {
 }
 
 class SocketServiceRunner : public SocketServiceInterface {
-  io_context io_context_;
+  using WorkGuard = asio::executor_work_guard<asio::io_context::executor_type>;
+
+  io_context socket_context_;
+  io_context application_context_;
   shared_ptr<udp::socket> socket_;
   unique_ptr<SocketService> service_;
-  unique_ptr<std::thread> task_runner_thread_;
+  unique_ptr<std::thread> socket_thread_;
+  unique_ptr<std::thread> application_thread_;
+  WorkGuard application_work_guard_; // stops application_thread_ from returning
+                                     // prematurely
   unordered_map<size_t, promise<MessagePtr>> requests_;
   std::shared_ptr<HaSLL::Logger> logger_;
 
@@ -47,9 +53,10 @@ class SocketServiceRunner : public SocketServiceInterface {
   }
 
   struct RequestHandler {
-    RequestHandler(SocketServiceInterface::ReceptionHandler handler,
-                   std::shared_ptr<HaSLL::Logger> logger, MessagePtr message)
-        : handler_(handler), logger_(logger), message_(message) {}
+    RequestHandler(
+        SocketServiceInterface::ApplicationCallback application_handler,
+        std::shared_ptr<HaSLL::Logger> logger, MessagePtr message)
+        : handler_(application_handler), logger_(logger), message_(message) {}
 
     void operator()() {
       try {
@@ -63,14 +70,14 @@ class SocketServiceRunner : public SocketServiceInterface {
     }
 
   private:
-    SocketServiceInterface::ReceptionHandler handler_;
+    SocketServiceInterface::ApplicationCallback handler_;
     std::shared_ptr<HaSLL::Logger> logger_;
     MessagePtr message_;
   };
 
   void handleRequest(MessagePtr message) {
-    // we could run out of available threads like this...
-    std::thread(RequestHandler(handler_, logger_, move(message))).detach();
+    asio::post(application_context_,
+               RequestHandler(handler_, logger_, move(message)));
   }
 
   void handleIncoming(MessagePtr message) {
@@ -84,43 +91,56 @@ class SocketServiceRunner : public SocketServiceInterface {
   }
 
 public:
-  SocketServiceRunner(ReceptionHandler handler)
-      : SocketServiceRunner(handler, udp::endpoint(udp::v4(), 5683)) {}
+  SocketServiceRunner(ApplicationCallback handler,
+                      std::chrono::milliseconds send_timeout)
+      : SocketServiceRunner(handler, send_timeout,
+                            udp::endpoint(udp::v4(), 5683)) {}
 
-  SocketServiceRunner(ReceptionHandler handler, udp::endpoint socket_endpoint)
-      : SocketServiceInterface(handler), io_context_(),
-        socket_(make_shared<udp::socket>(io_context_, socket_endpoint)),
+  SocketServiceRunner(ApplicationCallback handler,
+                      std::chrono::milliseconds send_timeout,
+                      udp::endpoint socket_endpoint)
+      : SocketServiceInterface(handler, send_timeout), socket_context_(),
+        application_context_(),
+        socket_(make_shared<udp::socket>(socket_context_, socket_endpoint)),
         service_(make_unique<SocketService>(
             socket_, bind(&SocketServiceRunner::handleIncoming, this,
                           std::placeholders::_1))),
+        application_work_guard_(application_context_.get_executor()),
         logger_(LoggerRepository::getInstance().registerLoger(
             "CoAP Socket " + to_string(socket_->local_endpoint().port()) +
             " Runner")) {}
 
-  SocketServiceRunner(ReceptionHandler handler, const string &address,
-                      unsigned int port_id)
-      : SocketServiceRunner(handler,
+  SocketServiceRunner(ApplicationCallback handler,
+                      std::chrono::milliseconds send_timeout,
+                      const string &address, unsigned int port_id)
+      : SocketServiceRunner(handler, send_timeout,
                             udp::endpoint(ip::make_address(address), port_id)) {
   }
 
-  SocketServiceRunner(ReceptionHandler handler, bool ip_v6_handler,
-                      unsigned int port_id)
+  SocketServiceRunner(ApplicationCallback handler,
+                      std::chrono::milliseconds send_timeout,
+                      bool ip_v6_handler, unsigned int port_id)
       : SocketServiceRunner(
-            handler, udp::endpoint(selectProtocol(ip_v6_handler), port_id)) {}
+            handler, send_timeout,
+            udp::endpoint(selectProtocol(ip_v6_handler), port_id)) {}
 
   void start() override {
-    task_runner_thread_ = make_unique<std::thread>([this]() {
-      // run() method can throw an exception, let it propogate to application
-      // layer
-      io_context_.run();
-    });
+    socket_thread_ =
+        make_unique<std::thread>([this]() { socket_context_.run(); });
+
+    // this thread has potential to become a zombie if application callback
+    // hangs
+    application_thread_ =
+        make_unique<std::thread>([this]() { application_context_.run(); });
   }
 
   void stop() override {
-    io_context_.stop();
+    socket_context_.stop();
     socket_->cancel();
-    task_runner_thread_->join();
+    socket_thread_->join();
     socket_->close();
+    application_context_.stop();
+    application_thread_->join();
   }
 
   future<MessagePtr> request(MessagePtr message) {
@@ -136,7 +156,7 @@ public:
 
       requests_.emplace(token, move(response_promise));
 
-      service_->send(message).get();
+      respond(message);
 
       return move(response_future);
     } else {
@@ -144,7 +164,16 @@ public:
     }
   }
 
-  void respond(MessagePtr message) override { service_->send(message); }
+  void respond(MessagePtr message) override {
+
+    auto bytes_sent = service_->send(message);
+
+    if (bytes_sent.wait_for(delay_) == std::future_status::timeout) {
+      throw FailedToDespatchMessage(message);
+    } else {
+      bytes_sent.get();
+    }
+  }
 };
 } // namespace CoAP
 

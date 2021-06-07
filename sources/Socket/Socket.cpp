@@ -17,7 +17,23 @@ using asio::ip::udp;
 namespace CoAP {
 
 MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
-    : runtime_error("Message was already dispatched"), message_(message) {}
+    : runtime_error(
+          "Message with token: " + message->getTokenAsHexString() +
+          " and id: " + to_string(message->getHeader()->getMessageID()) +
+          " was already dispatched"),
+      message_(message) {}
+
+FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
+    : runtime_error("Failed to dispatch message with token: " +
+                    message->getTokenAsHexString() + " and id: " +
+                    to_string(message->getHeader()->getMessageID())),
+      message_(message) {}
+
+NotARequest::NotARequest(MessagePtr message)
+    : logic_error("Given message is not a request"), message_(message) {}
+
+NotAResponse::NotAResponse(MessagePtr message)
+    : logic_error("Given message is not a response"), message_(message) {}
 
 void addContentTypes() {
   SupportedContentFormats::addNewContentFormatType<
@@ -30,33 +46,87 @@ void addContentTypes() {
 
 Socket::Socket()
     : socket_(make_unique<SocketServiceRunner>(
-          bind(&Socket::handleReceived, this, std::placeholders::_1))) {
+          bind(&Socket::handleReceived, this, std::placeholders::_1),
+          std::chrono::milliseconds(300))) {
   addContentTypes();
 }
+
+Socket::Socket(ApplicationCallbackPtr application_callback)
+    : socket_(make_unique<SocketServiceRunner>(*application_callback.get(),
+                                               std::chrono::milliseconds(300))),
+      application_cb_(move(application_callback)) {
+  addContentTypes();
+}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               std::chrono::milliseconds send_timeout, const string &ip_address,
+               unsigned int port_id)
+    : socket_(make_unique<SocketServiceRunner>(
+          *application_callback.get(), send_timeout, ip_address, port_id)),
+      application_cb_(move(application_callback)) {
+  addContentTypes();
+}
+
+Socket::Socket(std::chrono::milliseconds send_timeout, const string &ip_address,
+               unsigned int port_id)
+    : socket_(make_unique<SocketServiceRunner>(
+          bind(&Socket::handleReceived, this, std::placeholders::_1),
+          send_timeout, ip_address, port_id)) {
+  addContentTypes();
+}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               const string &ip_address, unsigned int port_id)
+    : Socket(move(application_callback), std::chrono::milliseconds(300),
+             ip_address, port_id) {}
 
 Socket::Socket(const string &ip_address, unsigned int port_id)
+    : Socket(std::chrono::milliseconds(300), ip_address, port_id) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
+               unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
-          bind(&Socket::handleReceived, this, std::placeholders::_1),
-          ip_address, port_id)) {
+          *application_callback.get(), send_timeout, is_IPv6_socket, port_id)),
+      application_cb_(move(application_callback)) {
   addContentTypes();
 }
 
-Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
+Socket::Socket(std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
+               unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           bind(&Socket::handleReceived, this, std::placeholders::_1),
-          is_IPv6_socket, port_id)) {
+          send_timeout, is_IPv6_socket, port_id)) {
   addContentTypes();
-};
+}
+
+Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
+               unsigned int port_id)
+    : Socket(move(application_callback), std::chrono::milliseconds(300),
+             is_IPv6_socket, port_id) {}
+
+Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
+    : Socket(std::chrono::milliseconds(300), is_IPv6_socket, port_id) {}
 
 void Socket::start() { socket_->start(); }
 
 void Socket::stop() { socket_->stop(); }
 
 std::future<MessagePtr> Socket::request(MessagePtr message) {
-  return socket_->request(message);
+  if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
+    return socket_->request(message);
+  } else {
+    throw NotARequest(message);
+  }
 }
 
-void Socket::respond(MessagePtr message) { socket_->respond(message); }
+void Socket::respond(MessagePtr message) {
+  if (message->getHeader()->getMesageType() != MessageType::CONFIRMABLE) {
+    socket_->respond(message);
+  } else {
+    throw NotAResponse(message);
+  }
+}
 
 void Socket::handleReceived(MessagePtr /*message*/) {
   throw runtime_error(

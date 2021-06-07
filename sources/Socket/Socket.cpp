@@ -14,6 +14,12 @@ using namespace HaSLL;
 using namespace asio;
 using asio::ip::udp;
 
+#ifndef ACK_TIMEOUT
+// Default Transimssion Timeout as defined by RFC7252 section 4.8, see
+// https://datatracker.ietf.org/doc/html/rfc7252#section-4.8
+#define ACK_TIMEOUT 2000 // in miliseconds
+#endif
+
 namespace CoAP {
 
 MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
@@ -47,13 +53,13 @@ void addContentTypes() {
 Socket::Socket()
     : socket_(make_unique<SocketServiceRunner>(
           bind(&Socket::handleReceived, this, std::placeholders::_1),
-          std::chrono::milliseconds(300))) {
+          std::chrono::milliseconds(ACK_TIMEOUT))) {
   addContentTypes();
 }
 
 Socket::Socket(ApplicationCallbackPtr application_callback)
-    : socket_(make_unique<SocketServiceRunner>(*application_callback.get(),
-                                               std::chrono::milliseconds(300))),
+    : socket_(make_unique<SocketServiceRunner>(
+          *application_callback.get(), std::chrono::milliseconds(ACK_TIMEOUT))),
       application_cb_(move(application_callback)) {
   addContentTypes();
 }
@@ -77,11 +83,11 @@ Socket::Socket(std::chrono::milliseconds send_timeout, const string &ip_address,
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
                const string &ip_address, unsigned int port_id)
-    : Socket(move(application_callback), std::chrono::milliseconds(300),
+    : Socket(move(application_callback), std::chrono::milliseconds(ACK_TIMEOUT),
              ip_address, port_id) {}
 
 Socket::Socket(const string &ip_address, unsigned int port_id)
-    : Socket(std::chrono::milliseconds(300), ip_address, port_id) {}
+    : Socket(std::chrono::milliseconds(ACK_TIMEOUT), ip_address, port_id) {}
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
                std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
@@ -102,11 +108,11 @@ Socket::Socket(std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
 
 Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
                unsigned int port_id)
-    : Socket(move(application_callback), std::chrono::milliseconds(300),
+    : Socket(move(application_callback), std::chrono::milliseconds(ACK_TIMEOUT),
              is_IPv6_socket, port_id) {}
 
 Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
-    : Socket(std::chrono::milliseconds(300), is_IPv6_socket, port_id) {}
+    : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_IPv6_socket, port_id) {}
 
 void Socket::start() { socket_->start(); }
 

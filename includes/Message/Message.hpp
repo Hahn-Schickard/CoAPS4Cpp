@@ -43,7 +43,7 @@ public:
    * @return true - token was added to the message
    * @return false - token was not added, since one already exists
    */
-  bool operator+=(std::vector<uint8_t> token);
+  Message &operator+=(std::vector<uint8_t> token);
 
   /**
    * @brief Adds a given CoAP Option pack to the message if none exists.
@@ -52,7 +52,7 @@ public:
    * @return true - option pack was added to the message
    * @return false - option pack was not added, since one already exists
    */
-  bool operator+=(Options options);
+  Message &operator+=(Options options);
 
   /**
    * @brief Adds a given Payload to the message if none exists
@@ -61,7 +61,7 @@ public:
    * @return true - payload was added to the message
    * @return false - payload was not added, since one already exists
    */
-  bool operator+=(PayloadPtr payload);
+  Message &operator+=(PayloadPtr payload);
 
   /**
    * @brief Creates a udp datagram from the current message

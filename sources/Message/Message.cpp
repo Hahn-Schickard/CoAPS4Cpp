@@ -29,31 +29,25 @@ Message::Message(string address_ip, unsigned int address_port, HeaderPtr header)
     : address_ip_(address_ip), address_port_(address_port),
       header_(move(header)) {}
 
-bool Message::operator+=(std::vector<uint8_t> token) {
+Message &Message::operator+=(std::vector<uint8_t> token) {
   if (token_.empty()) {
     token_ = token;
-    return true;
-  } else {
-    return false;
   }
+  return *this;
 }
 
-bool Message::operator+=(Options options) {
+Message &Message::operator+=(Options options) {
   if (options_.empty()) {
     options_ = options;
-    return true;
-  } else {
-    return false;
   }
+  return *this;
 }
 
-bool Message::operator+=(PayloadPtr payload) {
+Message &Message::operator+=(PayloadPtr payload) {
   if (!payload_) {
     payload_ = payload;
-    return true;
-  } else {
-    return false;
   }
+  return *this;
 }
 
 bool operator==(const Message &lhs, const Message &rhs) {

@@ -111,7 +111,11 @@ CoRE_Links::CoRE_Links(string utf_8_string) : CoRE_Links() {
 CoRE_Links::CoRE_Links(vector<CoRE_Link> links)
     : ContentFormatType(40), links_(links) {}
 
-bool CoRE_Links::operator+=(CoRE_Link link) { links_.push_back(link); }
+CoRE_Links &CoRE_Links::operator+=(CoRE_Link link) {
+  links_.push_back(link);
+
+  return *this;
+}
 
 vector<CoRE_Link> CoRE_Links::getLinks() { return links_; }
 

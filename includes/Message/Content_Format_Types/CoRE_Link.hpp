@@ -40,7 +40,7 @@ public:
   CoRE_Links(std::string utf_8_string);
   CoRE_Links(std::vector<CoRE_Link> links);
 
-  bool operator+=(CoRE_Link link);
+  CoRE_Links &operator+=(CoRE_Link link);
 
   std::vector<CoRE_Link> getLinks();
   std::string toString();

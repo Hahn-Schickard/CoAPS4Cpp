@@ -32,6 +32,7 @@ list(APPEND DEPENDENCIES_LIST
 FIND_INSTALLED_DEPENDENCIES("${DEPENDENCIES_LIST}")
 
 option(LSB_NBO "Set the Network Byte Order to be Least Significant Bit first" OFF)
+set(TRX_TIMEOUT 2000 CACHE STRING "Set the default timeout value in miliseconds for send commands.")
 
 add_subdirectory(sources)
 add_subdirectory(unit_tests)

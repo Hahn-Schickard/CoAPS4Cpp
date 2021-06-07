@@ -31,6 +31,15 @@ target_include_directories(${THIS} INTERFACE
                            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/CoAP>
 )
 
+if(TRX_TIMEOUT)
+    if(TRX_TIMEOUT MATCHES "^[0-9]+$")
+        target_compile_definitions(${THIS} PUBLIC ACK_TIMEOUT=${TRX_TIMEOUT})
+        message(INFO "Transmission Timeout is set to ${TRX_TIMEOUT}")
+    else()
+        message(WARNING "Provided Transmission Timeout Preprocessor Definition: ${TRX_TIMEOUT} is not recognized as a number!")
+    endif()
+endif()
+
 target_compile_features(${THIS} PUBLIC cxx_std_17)
 
 PRINT_TARGET_PROPERTIES(${THIS})

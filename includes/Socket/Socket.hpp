@@ -84,8 +84,8 @@ struct Socket {
 
   /**
    * @brief Used as a stand-alone class. Opens a local IPv4 socket at 5683 port
-   * and uses provided application callback as void handleReceived(MessagePtr)
-   * impelemtnation
+   * and uses provided application callback instead of void
+   * handleReceived(MessagePtr) impelemtnation
    *
    * @param application_callback
    */

@@ -18,6 +18,12 @@ namespace CoAP {
  */
 enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
 
+/**
+ * @brief Models CoAP Datagram as defined in RFC7252.
+ *
+ * @see https://datatracker.ietf.org/doc/html/rfc7252#section-3
+ *
+ */
 class Message {
   std::string address_ip_ = std::string();
   unsigned int address_port_ = 0;
@@ -99,6 +105,13 @@ public:
    * @return std::string
    */
   std::string getTokenAsHexString() const;
+
+  /**
+   * @brief Returns the current size of message in bytes
+   *
+   * @return size_t
+   */
+  size_t size();
 
   std::string getAddressIP() const;
   unsigned int getAddressPort() const;

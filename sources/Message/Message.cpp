@@ -82,6 +82,23 @@ bool operator<(const Message &lhs, const Message &rhs) {
   return lhs.hash() < rhs.hash();
 }
 
+size_t Message::size() {
+  auto result = header_->size();
+  for (auto option : options_) {
+    result += option.second->size();
+  }
+
+  auto payload = payload_->getBytes();
+  if (!payload.empty()) {
+    if (!options_.empty()) {
+      result += 1; // count payload marker
+    }
+    result += payload.size();
+  }
+
+  return result;
+}
+
 void Message::generateToken(TokenSize token_size) {
   token_ = generateRandomToken(static_cast<uint8_t>(token_size));
 }

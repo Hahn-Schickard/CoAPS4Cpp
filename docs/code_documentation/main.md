@@ -8,7 +8,18 @@ The whole communication process is logged by [HaSLL](https://git.hahn-schickard.
 
 Logging can be configured via [loggerConfig.json](loggerConfig.json) file or at runtime via the common [HaSLL Logger Repository Interface](https://git.hahn-schickard.de/hahn-schickard/software-sollutions/application-engineering/internal/cpp-projects/hasll/-/blob/master/includes/LoggerRepository.hpp)
 
-## How does it work?
-### From *UDP datagrams* to *CoAP messages*
+# How does it work?
+## From *UDP datagrams* to *CoAP messages*
 
-The socket is continuously listening for incoming *UDP datagrams* and processes them into *CoAP messages* upon reception. Once a valid message has been processed, it is pushed into a **First In First Out** (**FIFO**) thread-safe buffer of unique entries. If *UDP datagram* could not be properly processed into a *CoAP message* an appropriate error will be logged without stopping the socket.
+### Receiving messages
+The socket is continuously listening for incoming *UDP datagrams* and processes them into *CoAP messages* upon reception. Once a valid message has been processed, either a provided `ApplicationCallback`, or if inheritance is used, the real implementation of `CoAP::Socket::handleReceive(MessagePtr)` is called. This call is executed in a separate thread, so as not to block the handling of incoming/outgoing messages on the actual socket, thus allowing the user to request for more data with `CoAP::Socket::request(MessagePtr)` method. 
+
+### Sending messages
+The user of `CoAP::Socket` class is also able to dispatch **Requests** and **Responses** outside of `CoAP::Socket::handleReceive(MessagePtr)` scope via the appropriate `CoAP::Socket::request(MessagePtr)` and `CoAP::Socket::respond(MessagePtr) ` methods, both of which *block* until a message has been sent, or *throw* `FailedToDispatchMessage` exception if **send** operation exceeds **Transmission Timeout** value. By default this value is set to 2 seconds, but the user is able to change this value via Preprocessor Macro, or when constructing `CoAP::Socket` object. **Transmission Timeout** is measured in milliseconds, for finer control of the timeout, however it is recommended to leave this value as is.
+
+### Starting the socket
+To start listening for incoming messages as well as dispatch **Requests/Responses** the user needs to first start the socket via `CoAP::Socket::start()` method. This method spawns two separate threads, one for the internal `CoAP::SocketService` implementation and one for the provided `ApplicationHandler`, any `std::exception` that occur while running the threads are handled and logged by the internal logger, however it is still recommended to implement `ApplicationHandler` callback with **try-catch** block as well as wrap `CoAP::Socket::start()` with a separate **try-catch** block, since exceptions can be thrown by the internal `CoAP::SocketService` itself. 
+
+### Stopping the socket
+To facilitate graceful shutdown, or restart, stop functionality is provided to the `CoAP::Socket`. To stop an already running socket, the user needs to call `CoAP::Socket::stop()` method. This method cancels any not in progress operations, waits for all of the current operations to finish and then closes the internal `CoAP::SocketService` implementation. Stopping the `CoAP::Socket` will join the spawned  `CoAP::SocketService` and `ApplicationHandler` threads as well. Once stopped all of the queued up, not in progress operations will be canceled and thus not executed once `CoAP::Socket::start()` is called again. **TAKE HEED OF YOUR `ApplicationHandler` IMPLEMENTATION**. If it is implemented in such a way as to get stuck on a blocking operation or an endless cycle, `CoAP::Socket::stop()`  will never exit!
+

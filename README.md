@@ -35,3 +35,41 @@ This will generate an html like documentation at `[PROJECT_ROOT]/docs/code_docum
 ## Required dependencies
 * [Python 3.7](https://www.python.org/downloads/release/python-370/)
 * [conan](https://docs.conan.io/en/latest/installation.html)
+
+## Building the project
+
+To build the project [CMake](https://cmake.org/) project makefile generation as well as integrated testing and linting tools. 
+
+We recommend to create a directory for project makefiles and binaries: 
+
+```bash
+mkdir build && cd build
+```
+
+Once in this new **build** directory, generate the project makefiles:
+
+```bash
+cmake ..
+```
+
+Once makefiles have been generated, build the project either in **Debug** configuration: 
+
+```bash
+cmake --build . --target all --config Debug --
+```
+
+or **Release** configuration: 
+
+```bash
+cmake --build . --target all --config Release --
+```
+
+Once the project is built, it is also possible to use the integrated tests runner to run the provided tests: 
+
+```bash
+ctest --verbose
+```
+
+## Project utility tools
+
+This project comes with integrated utility scripts written in python3 to check code coverage with **gcov** and **lcov**, check for memory leaks with **valgrind** and generate documentation with **Doxygen** 

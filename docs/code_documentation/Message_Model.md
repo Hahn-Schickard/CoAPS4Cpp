@@ -1,9 +1,7 @@
-# CoAP Message
-
+# Message Model
 `CoAP::Socket` defines an internal `CoAP::Message` model, which is used to generate **CoAP Datagrams**. Any **CoAP Message** consists of sender/receiver IP address and port information, **Header** and **Token**, with potential to have **Options** pack and a **Payload**. 
 
-## CoAP Header
-
+## Header
 Each `CoAP::Message` contains a 4 byte long header, which is modeled as a separate class - `CoAP::Header`.  It is split into 4 fields: 
 
 1. Message Type
@@ -73,14 +71,12 @@ The final part of `CoAP::Header` is a 16 bit unsigned integer, which specifies t
 
 When generating a request, this integer can be left for the message constructor to assign, when writing a response, message id from the request should be used.
 
-## CoAP Message Token 
-
+## Message Token 
 As previously stated, Token follows the `CoAP::Header` and it's length is defined within it. 
 
 Token is used to identify **Request/Response** and should be set with `Message &operator+=(std::vector<uint8_t>)` method only when building a **Response**, by taking the original Token from **Request** via `getToken()` method. Otherwise `generateToken(TokenSize)` should be used, however this method is optional for the user, since it is called during `toPacket()` execution, if no Token is available.
 
-## CoAP Options
-
+## Options
 Each Message can also include various options which further specify the purpose of the message. 
 
 This library provides the following CoAP options: 
@@ -108,12 +104,10 @@ CoAP::Options options;
 options += CoAP::build(CoAP::OptionNumber::URI_PATH, "rd");
 ```
 
-## CoAP Payload
-
+## Payload
 Each Message may carry a payload. Payload types are further discussed in [Custom ContentFormat types](Custom_ContentFormat_Types.md) and payload encoding/decoding in [Message Payload and Decoders](Payload_Decoders.md)
 
 ## Message Building
-
 To build a valid `CoAP::Message` three things are needed: 
 
 1. Address IP in string format, to indicate receiver/sender address
@@ -138,7 +132,6 @@ message += make_shared<PlainText>("Apple, Orange");
 ```
 
 # UML Class Diagram
-
 The following diagram showcases the previously explained CoAP Message Model:
 
 ![Message model](Message_Model.png)

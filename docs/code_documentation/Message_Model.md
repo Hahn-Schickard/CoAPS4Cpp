@@ -81,21 +81,21 @@ Each Message can also include various options which further specify the purpose 
 
 This library provides the following CoAP options: 
 
-1. Accept
-2. Content Format
-3. ETag
-4. If Match
-5. If None Match
-6. Location Path
-7. Location Query
-8. Max Age
-9. Proxy Scheme
-10. Proxy URI
-11. Size1
-12. URI Host
-13. URI Path
-14. URI Port
-15. URI Query
+1. `CoAP::Accept`
+2. `CoAP::ContentFormat`
+3. `CoAP::ETag`
+4. `CoAP::IfMatch`
+5. `CoAP::IfNoneMatch`
+6. `CoAP::LocationPath`
+7. `CoAP::LocationQuery`
+8. `CoAP::MaxAge`
+9. `CoAP::ProxyScheme`
+10. `CoAP::ProxyUri`
+11. `CoAP::Size1`
+12. `CoAP::UriHost`
+13. `CoAP::UriPath`
+14. `CoAP::UriPort`
+15. `CoAP::UriQuery`
 
 Each option can be built separately via their constructors or with the provided `OptionBuilder.hpp` unit, which allows the user to build the option and expand the option map in a single line. For example: 
 
@@ -119,16 +119,16 @@ To build a valid `CoAP::Message` three things are needed:
 An example message would be built as follows: 
 
 ```cpp
-auto header = make_shared<Header>(
-              MessageType::CONFIRMABLE, (uint8_t)TokenSize::_8, CodeType::PUT); 
-auto message = make_shared<Message>("0.0.0.0", 5683, move(header));
+auto header = make_shared<CoAP::Header>(
+              CoAP::MessageType::CONFIRMABLE, CoAP::TokenSize::_8, CoAP::CodeType::PUT); 
+auto message = make_shared<CoAP::Message>("0.0.0.0", 5683, move(header));
 
-Options options;
-options += build(OptionNumber::URI_PATH, "fruits");
+CoAP::Options options;
+options += CoAP::build(CoAP::OptionNumber::URI_PATH, "fruits");
 
 message += options;
 
-message += make_shared<PlainText>("Apple, Orange"); 
+message += make_shared<CoAP::PlainText>("Apple, Orange"); 
 ```
 
 # UML Class Diagram

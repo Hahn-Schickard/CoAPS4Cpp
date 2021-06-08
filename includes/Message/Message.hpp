@@ -13,12 +13,6 @@
 namespace CoAP {
 
 /**
- * @brief Specifies all viable Token Sizes in bytes
- *
- */
-enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
-
-/**
  * @brief Models CoAP Datagram as defined in RFC7252.
  *
  * @see https://datatracker.ietf.org/doc/html/rfc7252#section-3
@@ -105,6 +99,8 @@ public:
    * @return std::string
    */
   std::string getTokenAsHexString() const;
+
+  TokenSize getTokensize() const;
 
   /**
    * @brief Returns the current size of message in bytes

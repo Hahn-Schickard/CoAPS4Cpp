@@ -123,13 +123,13 @@ uint16_t generateMessageID() {
   return random_number_pool_(generator);
 }
 
-Header::Header(MessageType type, uint8_t message_length, CodeType code_type)
-    : Header(type, message_length, code_type, generateMessageID()) {}
+Header::Header(MessageType type, TokenSize token_length, CodeType code_type)
+    : Header(type, token_length, code_type, generateMessageID()) {}
 
-Header::Header(MessageType type, uint8_t message_length, CodeType code_type,
+Header::Header(MessageType type, TokenSize token_length, CodeType code_type,
                uint16_t message_id)
-    : type_(type), token_length_(message_length), code_(code_type),
-      message_id_(message_id) {}
+    : type_(type), token_length_(static_cast<uint8_t>(token_length)),
+      code_(code_type), message_id_(message_id) {}
 
 uint64_t Header::hash() const {
   uint64_t result = 0;
@@ -191,7 +191,8 @@ HeaderPtr fromPacket(vector<uint8_t> header_datagram) {
     auto code = static_cast<CodeType>(header_datagram[1]);
     auto message_id = (header_datagram[2] << 8) | (header_datagram[3]);
 
-    return make_shared<Header>(type, token_length, code, message_id);
+    return make_shared<Header>(type, static_cast<TokenSize>(token_length), code,
+                               message_id);
   }
   return move(result);
 }

@@ -129,6 +129,12 @@ enum class CodeType : uint8_t {
 std::string toString(CodeType type);
 
 /**
+ * @brief Specifies all viable Token Sizes in bytes
+ *
+ */
+enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
+
+/**
  * @brief Models the first 4 bytes of a standard CoAP datagram as described in
  * RFC7252.
  *
@@ -143,8 +149,8 @@ class Header {
 
 public:
   Header() = default;
-  Header(MessageType type, uint8_t message_length, CodeType code_type);
-  Header(MessageType type, uint8_t message_length, CodeType code_type,
+  Header(MessageType type, TokenSize token_length, CodeType code_type);
+  Header(MessageType type, TokenSize token_length, CodeType code_type,
          uint16_t message_id);
 
   friend bool operator==(const Header &lhs, const Header &rhs);

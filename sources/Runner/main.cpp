@@ -78,7 +78,7 @@ private:
                  message->getHeader()->getMessageID());
 
     auto header = make_unique<Header>(
-        MessageType::ACKNOWLEDGMENT, message->getToken().size(),
+        MessageType::ACKNOWLEDGMENT, message->getTokensize(),
         CodeType::FORBIDDEN, message->getHeader()->getMessageID());
     auto response = make_shared<Message>(
         message->getAddressIP(), message->getAddressPort(), move(header));
@@ -121,8 +121,8 @@ private:
           auto content_format_index = ContentFormatEncodings::CoRE_Link::index;
           options += build(OptionNumber::ACCEPT, content_format_index);
 
-          auto header = make_shared<Header>(
-              MessageType::CONFIRMABLE, (uint8_t)TokenSize::_8, CodeType::GET);
+          auto header = make_shared<Header>(MessageType::CONFIRMABLE,
+                                            TokenSize::_8, CodeType::GET);
           auto discover = make_shared<Message>(
               message->getAddressIP(), message->getAddressPort(), move(header));
           *discover += options;

@@ -134,6 +134,10 @@ vector<uint8_t> Message::getToken() const { return token_; }
 
 string Message::getTokenAsHexString() const { return utility::hexify(token_); }
 
+TokenSize Message::getTokensize() const {
+  return static_cast<TokenSize>(token_.size());
+}
+
 Options Message::getOptions() const { return options_; }
 
 PayloadPtr Message::getPayload() const { return payload_; }

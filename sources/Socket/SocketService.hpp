@@ -8,6 +8,7 @@
 #include "Payload.hpp"
 #include "SocketService.hpp"
 #include "SupportedContentFormats.hpp"
+#include "Threadsafe_Containers/HashSet.hpp"
 
 #include <asio.hpp>
 #include <functional>
@@ -26,6 +27,8 @@ using asio::ip::udp;
 namespace CoAP {
 
 using ReceptionHandler = function<void(MessagePtr)>;
+using Inbox = Threadsafe::HashSet<CoAP::Message>;
+using InboxPtr = shared_ptr<Inbox>;
 
 vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
                                  size_t start_index = 0) {
@@ -88,8 +91,8 @@ PayloadPtr processPayload(vector<uint8_t> &udp_datagram, Options options) {
 
 struct SocketService {
   SocketService(shared_ptr<udp::socket> socket,
-                ReceptionHandler reception_handler)
-      : socket_(socket), reception_handler_(reception_handler),
+                ReceptionHandler reception_handler, InboxPtr inbox)
+      : socket_(socket), reception_handler_(reception_handler), inbox_(inbox),
         logger_(LoggerRepository::getInstance().registerLoger(
             "CoAP Socket " + to_string(socket_->local_endpoint().port()))) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
@@ -157,12 +160,23 @@ private:
           sender_endpoint_.address().to_string(), sender_endpoint_.port(),
           fromPacket(header_datagram));
 
-      *message +=
-          processToken(udp_datagram, message->getHeader()->getTokenLength());
-      *message += processOptions(udp_datagram);
-      *message += processPayload(udp_datagram, message->getOptions());
+      if (!inbox_->exists(*message.get())) {
+        *message +=
+            processToken(udp_datagram, message->getHeader()->getTokenLength());
+        *message += processOptions(udp_datagram);
+        *message += processPayload(udp_datagram, message->getOptions());
 
-      reception_handler_(move(message));
+        inbox_->push(message);
+        reception_handler_(move(message));
+      } else {
+        logger_->log(
+            SeverityLevel::TRACE,
+            "Received a duplicate datagram {} {} with Message ID {} from {}:{}",
+            toString(message->getHeader()->getMesageType()),
+            toString(message->getHeader()->getCodeType()),
+            message->getHeader()->getMessageID(),
+            sender_endpoint_.address().to_string(), sender_endpoint_.port());
+      }
     } catch (bad_alloc &ex) {
       logger_->log(SeverityLevel::ERROR,
                    "Failled to copy incoming datagram into local buffer: {}",
@@ -183,6 +197,7 @@ private:
 
   shared_ptr<udp::socket> socket_;
   ReceptionHandler reception_handler_;
+  InboxPtr inbox_;
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;

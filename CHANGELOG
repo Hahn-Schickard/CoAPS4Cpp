@@ -1,3 +1,37 @@
+## [0.3.0] - NOT RELEASED
+### Added 
+ - CoAP::hexify(std::vector<uint8_t> data); to a byte stream to hex string for debugging/logging
+ - CoAP::Message::getTokenAsHexString() method to convert Token as a hex string for debugging/logging
+ - CoAP::Message::toHexString() method to convert the UDP datagram of the message to a hex string for debugging/logging
+ - CoAP::CoRE_Link::splitTarget() method to allow the user custom content splitting 
+ - CoAP::build(OptionNumber option, uint16_t value) for Options with 16 bit values
+ - CoAP::build(OptionNumber option, uint64_t value) for Options with 32 bit values
+ - overloaded assignment operator Options &operator+=(Options &buffer, const OptionPtr &option) for easier Options building
+ - CoAP::SocketServiceInterface::request(MessagePtr message) method
+ - CoAP::SocketServiceInterface::respond(MessagePtr message) method
+ - ReceptionHandler to SocketServiceInterface 
+ - MessageAlreadyDispatched exception 
+ - FailedToDespatchMessage exception
+ - NotARequest exception
+ - NotAResponse exception
+ - CoAP::Socket::request(MessagePtr message) method
+ - CoAP::Socket::respond(MessagePtr message) method
+ - Message send timeout value
+ - functionality to request for more data while responding to an incoming message
+
+### Changed
+ - internal PrimitiveConverter utility to use actual size of a given integer instead of a maximum defined integer size
+ - CoAP::Header ctor to use CoAP::TokenSize enum instead of naked uint8_t value
+ - HaSLL::Logger to be managed by CoAP::SocketServiceRunner instead of CoAP::Socket
+ - internal socket implementation, from buffer based push-pull message transaction to event like callback call
+ - public documentation to reflect the changes
+
+### Removed 
+ - CoAP::Socket::send(MessagePtr message) method
+ - COAP::Socket::getInbox() method 
+ - HaSLL::Logger from CoAP::Socket
+ - CoAP::SocketServiceInterface::send(MessagePtr message) method
+
 ## [0.2.4] - 2021.04.27
 ### Fixed
  - CMakeLists.txt typo for Message Network Byte Order option

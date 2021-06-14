@@ -29,19 +29,21 @@ class SocketServiceRunner : public SocketServiceInterface {
   io_context socket_context_;
   io_context application_context_;
   shared_ptr<udp::socket> socket_;
+  InboxPtr inbox_ = make_shared<Inbox>();
   unique_ptr<SocketService> service_;
   unique_ptr<std::thread> socket_thread_;
   unique_ptr<std::thread> application_thread_;
   WorkGuard application_work_guard_; // stops application_thread_ from returning
                                      // prematurely
   unordered_map<size_t, promise<MessagePtr>> requests_;
-  std::shared_ptr<HaSLL::Logger> logger_;
+  shared_ptr<HaSLL::Logger> logger_;
 
   void handleResponse(MessagePtr message) {
     auto request = requests_.find(message->getTokenHash());
     if (request != requests_.end()) {
       request->second.set_value(message);
       requests_.erase(request);
+      inbox_->pop(message);
     } else {
       logger_->log(SeverityLevel::WARNNING,
                    "Received an orphan upstream response: {} from {}:{}",
@@ -55,12 +57,19 @@ class SocketServiceRunner : public SocketServiceInterface {
   struct RequestHandler {
     RequestHandler(
         SocketServiceInterface::ApplicationCallback application_handler,
-        std::shared_ptr<HaSLL::Logger> logger, MessagePtr message)
-        : handler_(application_handler), logger_(logger), message_(message) {}
+        InboxPtr inbox, shared_ptr<HaSLL::Logger> logger, MessagePtr message)
+        : handler_(application_handler), inbox_(inbox), logger_(logger),
+          message_(message) {
+      // asio::post takes complete ownership of this object, so we need to set
+      // copies to global resources.
+      // I see no way of this object NOT being constructed and destroyed for
+      // each handleRequest call
+    }
 
     void operator()() {
       try {
-        handler_(move(message_));
+        handler_(message_);
+        inbox_->pop(message_);
       } catch (exception &ex) {
         logger_->log(SeverityLevel::ERROR,
                      "An exception was thrown while dispatching a request to "
@@ -71,13 +80,14 @@ class SocketServiceRunner : public SocketServiceInterface {
 
   private:
     SocketServiceInterface::ApplicationCallback handler_;
-    std::shared_ptr<HaSLL::Logger> logger_;
+    InboxPtr inbox_;
+    shared_ptr<HaSLL::Logger> logger_;
     MessagePtr message_;
   };
 
   void handleRequest(MessagePtr message) {
     asio::post(application_context_,
-               RequestHandler(handler_, logger_, move(message)));
+               RequestHandler(handler_, inbox_, logger_, move(message)));
   }
 
   void handleIncoming(MessagePtr message) {
@@ -103,8 +113,10 @@ public:
         application_context_(),
         socket_(make_shared<udp::socket>(socket_context_, socket_endpoint)),
         service_(make_unique<SocketService>(
-            socket_, bind(&SocketServiceRunner::handleIncoming, this,
-                          std::placeholders::_1))),
+            socket_,
+            bind(&SocketServiceRunner::handleIncoming, this,
+                 std::placeholders::_1),
+            inbox_)),
         application_work_guard_(application_context_.get_executor()),
         logger_(LoggerRepository::getInstance().registerLoger(
             "CoAP Socket " + to_string(socket_->local_endpoint().port()) +
@@ -168,7 +180,7 @@ public:
 
     auto bytes_sent = service_->send(message);
 
-    if (bytes_sent.wait_for(delay_) == std::future_status::timeout) {
+    if (bytes_sent.wait_for(delay_) == future_status::timeout) {
       throw FailedToDespatchMessage(message);
     } else {
       bytes_sent.get();

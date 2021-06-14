@@ -25,6 +25,7 @@
  - HaSLL::Logger to be managed by CoAP::SocketServiceRunner instead of CoAP::Socket
  - internal socket implementation, from buffer based push-pull message transaction to event like callback call
  - public documentation to reflect the changes
+ - ASIO library dependencies to v1.18.2
 
 ### Removed 
  - CoAP::Socket::send(MessagePtr message) method

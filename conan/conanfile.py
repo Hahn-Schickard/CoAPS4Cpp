@@ -10,7 +10,7 @@ class PackageConan(ConanFile):
     topics = ("lwm2m", "server", "coap")
     build_requires = "gtest/1.10.0"
     requires = [
-        "asio/1.16.0",
+        "asio/1.18.2",
         "HaSLL/0.2.2@hahn-schickard/stable",
         "Threadsafe_Containers/0.2.2@hahn-schickard/stable"
     ]

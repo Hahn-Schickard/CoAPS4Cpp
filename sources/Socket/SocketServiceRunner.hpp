@@ -43,6 +43,7 @@ class SocketServiceRunner : public SocketServiceInterface {
     if (request != requests_.end()) {
       request->second.set_value(message);
       requests_.erase(request);
+      inbox_->pop(message);
     } else {
       logger_->log(SeverityLevel::WARNNING,
                    "Received an orphan upstream response: {} from {}:{}",

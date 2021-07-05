@@ -156,6 +156,8 @@ public:
     socket_->close();
     application_context_.stop();
     application_thread_->join();
+    socket_thread_.reset();
+    application_thread_.reset();
   }
 
   future<MessagePtr> request(MessagePtr message) {

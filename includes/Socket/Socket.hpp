@@ -57,6 +57,9 @@ struct SocketServiceInterface {
   virtual std::future<MessagePtr> request(MessagePtr message) = 0;
   virtual void respond(MessagePtr message) = 0;
 
+  virtual std::string getAddress() = 0;
+  virtual std::size_t getPort() = 0;
+
 protected:
   ApplicationCallback handler_;
   std::chrono::milliseconds delay_;
@@ -176,6 +179,8 @@ struct Socket {
    */
   Socket(bool is_IPv6_socket, unsigned int port_id);
 
+  ~Socket();
+
   /**
    * @brief Starts executing assigned tasks (listening to incoming messages,
    * sending messages, calling the application layer to handle messages)
@@ -221,6 +226,20 @@ struct Socket {
    * @param message
    */
   void respond(MessagePtr message);
+
+  /**
+   * @brief Return the assigned IP address of the internal socket
+   *
+   * @return std::string
+   */
+  std::string getAddress();
+
+  /**
+   * @brief Returns the assigned Port number of the internal socket
+   *
+   * @return std::size_t
+   */
+  std::size_t getPort();
 
   /**
    * @brief Implemented by the Application. This method is used by the

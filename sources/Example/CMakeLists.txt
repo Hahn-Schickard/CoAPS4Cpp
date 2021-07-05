@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.6) 
 
-set(THIS Runner)
+set(THIS Example)
 
-file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.cpp")
+file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.?pp")
 
 add_executable(${THIS})
 
@@ -13,6 +13,7 @@ target_sources(${THIS} PRIVATE
 target_link_libraries(${THIS} PRIVATE
                               HaSLL::HaSLL
                               Threads::Threads
+                              stdc++fs
                               CoAP_Socket
 )
 

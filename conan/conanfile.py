@@ -12,7 +12,7 @@ class PackageConan(ConanFile):
     requires = [
         "asio/1.18.2",
         "HaSLL/0.2.2@hahn-schickard/stable",
-        "Threadsafe_Containers/0.2.2@hahn-schickard/stable"
+        "Threadsafe_Containers/0.3.1@hahn-schickard/stable"
     ]
     settings = "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],

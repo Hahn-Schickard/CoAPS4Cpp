@@ -114,6 +114,11 @@ Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
 Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_IPv6_socket, port_id) {}
 
+Socket::~Socket() {
+  socket_.reset();
+  application_cb_.reset();
+}
+
 void Socket::start() { socket_->start(); }
 
 void Socket::stop() { socket_->stop(); }
@@ -133,6 +138,10 @@ void Socket::respond(MessagePtr message) {
     throw NotAResponse(message);
   }
 }
+
+string Socket::getAddress() { return socket_->getAddress(); }
+
+size_t Socket::getPort() { return socket_->getPort(); }
 
 void Socket::handleReceived(MessagePtr /*message*/) {
   throw runtime_error(

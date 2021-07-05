@@ -179,6 +179,8 @@ struct Socket {
    */
   Socket(bool is_IPv6_socket, unsigned int port_id);
 
+  ~Socket();
+
   /**
    * @brief Starts executing assigned tasks (listening to incoming messages,
    * sending messages, calling the application layer to handle messages)

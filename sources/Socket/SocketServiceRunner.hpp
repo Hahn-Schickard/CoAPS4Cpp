@@ -136,6 +136,10 @@ public:
             handler, send_timeout,
             udp::endpoint(selectProtocol(ip_v6_handler), port_id)) {}
 
+  ~SocketServiceRunner() {
+    LoggerRepository::getInstance().deregisterLoger(logger_->getName());
+  }
+
   void start() override {
     socket_thread_ =
         make_unique<std::thread>([this]() { socket_context_.run(); });
@@ -186,6 +190,9 @@ public:
       bytes_sent.get();
     }
   }
+  string getAddress() override final { return service_->getAddress(); }
+
+  size_t getPort() override final { return service_->getPort(); }
 };
 } // namespace CoAP
 

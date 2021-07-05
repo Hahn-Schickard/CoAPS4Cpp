@@ -126,6 +126,12 @@ struct SocketService {
     return move(bytes_sent);
   }
 
+  string getAddress() {
+    return socket_->local_endpoint().address().to_string();
+  }
+
+  size_t getPort() { return socket_->local_endpoint().port(); }
+
 private:
   void tryReceive() {
     socket_->async_receive_from(

@@ -134,6 +134,10 @@ void Socket::respond(MessagePtr message) {
   }
 }
 
+string Socket::getAddress() { return socket_->getAddress(); }
+
+size_t Socket::getPort() { return socket_->getPort(); }
+
 void Socket::handleReceived(MessagePtr /*message*/) {
   throw runtime_error(
       "void CoAP::Socket::handleReceived(MessagePtr) is not implemented!");

@@ -141,12 +141,13 @@ public:
   }
 
   void start() override {
-    socket_thread_ = make_unique<std::thread>([&]() { socket_context_.run(); });
+    socket_thread_ = make_unique<std::thread>(
+        [&context = socket_context_]() { context.run(); });
 
     // this thread has potential to become a zombie if application callback
     // hangs
-    application_thread_ =
-        make_unique<std::thread>([&]() { application_context_.run(); });
+    application_thread_ = make_unique<std::thread>(
+        [&context = application_context_]() { context.run(); });
   }
 
   void stop() override {
@@ -156,8 +157,6 @@ public:
     socket_->close();
     application_context_.stop();
     application_thread_->join();
-    socket_thread_.reset();
-    application_thread_.reset();
   }
 
   future<MessagePtr> request(MessagePtr message) {

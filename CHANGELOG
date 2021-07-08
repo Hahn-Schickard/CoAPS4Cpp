@@ -1,5 +1,12 @@
-## [0.3.0] - NOT RELEASED
+## [0.3.0] - 2021.07.06
 ### Added 
+ - CoAP_Example::Server
+ - CoAP_Example::Client
+ - CoAP_Example::Printer 
+ - CoAP_Example::MessageObjectType 
+ - Ping-Pong example with CoAP_Example::Client and CoAP_Example::Server
+ - CoAP::Socket::getPort()
+ - CoAP::Socket::getAddress() 
  - CoAP::hexify(std::vector<uint8_t> data); to a byte stream to hex string for debugging/logging
  - CoAP::Message::getTokenAsHexString() method to convert Token as a hex string for debugging/logging
  - CoAP::Message::toHexString() method to convert the UDP datagram of the message to a hex string for debugging/logging
@@ -18,6 +25,8 @@
  - CoAP::Socket::respond(MessagePtr message) method
  - Message send timeout value
  - functionality to request for more data while responding to an incoming message
+ - run-clang-tidy.py utility
+ - run-clang-format.py utility
 
 ### Changed
  - internal PrimitiveConverter utility to use actual size of a given integer instead of a maximum defined integer size

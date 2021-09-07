@@ -1,0 +1,6 @@
+{
+    "server_address": "127.0.0.1",
+    "ipv6": true,
+    "send_timeout_ms": 3000,
+    "server_port": 6666
+}

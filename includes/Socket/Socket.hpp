@@ -1,6 +1,7 @@
 #ifndef __COAP_SERVER_HPP
 #define __COAP_SERVER_HPP
 
+#include "Config.hpp"
 #include "Message.hpp"
 
 #include <chrono>
@@ -178,6 +179,46 @@ struct Socket {
    * @param port_id
    */
   Socket(bool is_IPv6_socket, unsigned int port_id);
+
+  /**
+   * @brief Used when implementing a parametrized ctor for inheriting child
+   * class. Uses a given filepath to create a CoAP::Configuration class and then
+   * call Socket(const Configuration &config) ctor. If filepath does not point
+   * to a valid configuration file, uses default CoAP::Configuration
+   *
+   * @param filepath
+   */
+  Socket(const std::string &filepath);
+
+  /**
+   * @brief Used as a stand-alone class. Uses a given filepath to create a
+   * CoAP::Configuration class and then call Socket(const Configuration &config)
+   * ctor. If filepath does not point to a valid configuration file, uses
+   * default CoAP::Configuration
+   *
+   * @param application_callback
+   * @param filepath
+   */
+  Socket(ApplicationCallbackPtr application_callback,
+         const std::string &filepath);
+
+  /**
+   * @brief Used when implementing a parametrized ctor for inheriting child
+   * class. Uses a given configuration file to choose the correct ctor
+   *
+   * @param config
+   */
+  Socket(const Configuration &config);
+
+  /**
+   * @brief Used as a stand-alone class. Uses a given configuration file to
+   * choose the correct ctor
+   *
+   * @param application_callback
+   * @param config
+   */
+  Socket(ApplicationCallbackPtr application_callback,
+         const Configuration &config);
 
   ~Socket();
 

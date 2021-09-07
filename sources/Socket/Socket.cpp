@@ -114,6 +114,40 @@ Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
 Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_IPv6_socket, port_id) {}
 
+Socket::Socket(const std::string &filepath)
+    : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
+                 bind(&Socket::handleReceived, this, std::placeholders::_1)),
+             filepath) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               const std::string &filepath)
+    : Socket(move(application_callback), getConfig(filepath)) {}
+
+Socket::Socket(const Configuration &config)
+    : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
+                 bind(&Socket::handleReceived, this, std::placeholders::_1)),
+             config) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               const Configuration &config) {
+  std::chrono::milliseconds send_timeout;
+  if (config.send_timeout_) {
+    send_timeout = std::chrono::milliseconds(config.send_timeout_.value());
+  } else {
+    send_timeout = std::chrono::milliseconds(ACK_TIMEOUT);
+  }
+  if (config.address_) {
+    socket_ =
+        make_unique<SocketServiceRunner>(*application_callback, send_timeout,
+                                         config.address_.value(), config.port_);
+  } else {
+    socket_ = make_unique<SocketServiceRunner>(
+        *application_callback, send_timeout, config.ipv6_, config.port_);
+  }
+
+  addContentTypes();
+}
+
 Socket::~Socket() {
   socket_.reset();
   application_cb_.reset();

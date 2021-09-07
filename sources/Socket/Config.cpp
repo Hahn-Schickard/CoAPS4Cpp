@@ -11,8 +11,9 @@ namespace nlohmann {
 void from_json(const json &j, CoAP::Configuration &config) {
   if (j.contains("server_address")) {
     config.address_ = j.at("server_address").get<string>();
-  } else if (j.contains("ipv6")) {
-    config.ipv6_ = j.at("ipv6").get<bool>();
+  }
+  if (j.contains("ipv6")) {
+    config.ipv6_ = j.at("ipv6");
   }
   if (j.contains("send_timeout_ms")) {
     config.send_timeout_ = j.at("send_timeout_ms").get<int>();

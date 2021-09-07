@@ -11,6 +11,7 @@ class PackageConan(ConanFile):
     build_requires = "gtest/1.10.0"
     requires = [
         "asio/1.18.2",
+        "nlohmann_json/3.7.3",
         "HaSLL/0.2.2@hahn-schickard/stable",
         "Threadsafe_Containers/0.3.1@hahn-schickard/stable"
     ]

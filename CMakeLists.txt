@@ -23,6 +23,7 @@ execute_conan_install()
 #@+ ======================== User PACKAGES configuration ===========================
 list(APPEND DEPENDENCIES_LIST 
             asio
+            nlohmann_json
             HaSLL
             Threadsafe_Containers
             Threads

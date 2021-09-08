@@ -159,7 +159,7 @@ public:
     application_thread_->join();
   }
 
-  future<MessagePtr> request(MessagePtr message) {
+  future<MessagePtr> request(MessagePtr message) override {
     if (message->getToken().empty()) {
       message->generateToken();
     }
@@ -177,6 +177,26 @@ public:
       return move(response_future);
     } else {
       throw MessageAlreadyDispatched(message);
+    }
+  }
+
+  void cancelRequest(MessagePtr message) override {
+    if (message->getToken().empty()) {
+      message->generateToken();
+    }
+    auto token = message->getTokenHash();
+
+    auto request = requests_.find(token);
+    if (request != requests_.end()) {
+      // silently drop this request from the request queue
+      // if a response to this request is received after it was dropped, the
+      // response will be logged as an orphaned response as a WARNING message in
+      // the log
+      request->second.set_exception(
+          make_exception_ptr(RequestCanceled(message)));
+      requests_.erase(request);
+    } else {
+      throw RequestNotFound(message);
     }
   }
 

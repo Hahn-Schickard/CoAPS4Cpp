@@ -19,6 +19,18 @@ struct MessageAlreadyDispatched : std::runtime_error {
   MessagePtr message_;
 };
 
+struct RequestNotFound : std::runtime_error {
+  RequestNotFound(MessagePtr message);
+
+  MessagePtr message_;
+};
+
+struct RequestCanceled : std::runtime_error {
+  RequestCanceled(MessagePtr message);
+
+  MessagePtr message_;
+};
+
 struct FailedToDespatchMessage : std::runtime_error {
   FailedToDespatchMessage(MessagePtr message);
 
@@ -56,6 +68,7 @@ struct SocketServiceInterface {
   virtual void stop() = 0;
 
   virtual std::future<MessagePtr> request(MessagePtr message) = 0;
+  virtual void cancelRequest(MessagePtr message) = 0;
   virtual void respond(MessagePtr message) = 0;
 
   virtual std::string getAddress() = 0;
@@ -253,6 +266,20 @@ struct Socket {
    * @return std::future<MessagePtr> response
    */
   std::future<MessagePtr> request(MessagePtr message);
+
+  /**
+   * @brief Used by the application to cancel an already issued request that has
+   * not been yet handeled. The linked future will receive RequestCanceled
+   * exception to indicate this to the original caller.
+   *
+   * @throws RequestNotFound if a given message could not be found in the
+   * request queue.
+   * @throws NotARequest if a given message is not of MessageType::CONFIRMABLE
+   * type
+   *
+   * @param message issued request
+   */
+  void cancelRequest(MessagePtr message);
 
   /**
    * @brief Used by the Application to respond (send Acknowledgment, Reset or

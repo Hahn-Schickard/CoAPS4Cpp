@@ -14,6 +14,14 @@ MessageObjectType makeStdUpstreamRequest() {
   return request;
 }
 
+MessageObjectType makeCancelableDownstreamRequest() {
+  MessageObjectType request;
+  request.method_type = CodeType::FETCH;
+  request.options += build(OptionNumber::URI_PATH, "Animals");
+
+  return request;
+}
+
 MessageObjectType makeStdDownstreamRequest() {
   MessageObjectType request;
   request.method_type = CodeType::GET;

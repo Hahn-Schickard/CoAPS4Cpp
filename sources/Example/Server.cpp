@@ -56,6 +56,7 @@ void Server::handleReceived(MessagePtr message) {
     auto request = buildRequest(message->getAddressIP(),
                                 message->getAddressPort(), request_type_);
     writeRequest(request);
+    writeCancelableRequest(message->getAddressIP(), message->getAddressPort());
     auto response = writeResponse(message);
     if (response) {
       try {
@@ -87,6 +88,44 @@ void Server::writeRequest(MessagePtr request) {
                response->getAddressIP(), response->getAddressPort(),
                response->getHeader()->getMessageID());
   printer_->printMessage(response);
+}
+
+void Server::writeCancelableRequest(std::string receiver_ip,
+                                    unsigned int receiver_port) {
+  auto request = buildRequest(receiver_ip, receiver_port,
+                              makeCancelableDownstreamRequest());
+
+  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} Message {}",
+               toString(request->getHeader()->getMesageType()),
+               toString(request->getHeader()->getCodeType()),
+               request->getAddressIP(), request->getAddressPort(),
+               request->getHeader()->getMessageID());
+
+  auto response_future = this->request(request);
+  this_thread::sleep_for(10us);
+  try {
+    this->cancelRequest(request);
+  } catch (exception &ex) {
+    logger_->log(SeverityLevel::ERROR, "Failed to cancel a request: {}",
+                 ex.what());
+  }
+
+  try {
+    auto response = response_future.get();
+  } catch (RequestCanceled &canceled) {
+    logger_->log(SeverityLevel::INFO, "{} {} to {}:{} Message {} was canceled",
+                 toString(request->getHeader()->getMesageType()),
+                 toString(request->getHeader()->getCodeType()),
+                 request->getAddressIP(), request->getAddressPort(),
+                 request->getHeader()->getMessageID());
+  } catch (exception &ex) {
+    logger_->log(SeverityLevel::ERROR,
+                 "Encountered an error while handling {} {} response from "
+                 "{}:{}. Exception: {}",
+                 toString(request->getHeader()->getMesageType()),
+                 toString(request->getHeader()->getCodeType()),
+                 request->getAddressIP(), request->getAddressPort(), ex.what());
+  }
 }
 
 MessagePtr Server::writeResponse(MessagePtr message) {

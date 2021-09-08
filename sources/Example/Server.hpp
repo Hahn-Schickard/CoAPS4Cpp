@@ -59,6 +59,15 @@ private:
   void writeRequest(MessagePtr message);
 
   /**
+   * @brief Writes a dummy request to a given receiver and then cancels it
+   *
+   * @param receiver_ip
+   * @param receiver_port
+   */
+  void writeCancelableRequest(std::string receiver_ip,
+                              unsigned int receiver_port);
+
+  /**
    * @see CoAP::Socket::handleReceived(MessagePtr)
    *
    * @param message

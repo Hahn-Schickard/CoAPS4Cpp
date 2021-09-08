@@ -59,6 +59,11 @@ MessagePtr Client::writeResponse(MessagePtr message) {
                message->getAddressIP(), message->getAddressPort(),
                message->getHeader()->getMessageID());
 
+  if (message->getHeader()->getCodeType() == CodeType::FETCH) {
+    // simulate long message processing
+    this_thread::sleep_for(10ms);
+  }
+
   auto header = make_unique<Header>(
       MessageType::ACKNOWLEDGMENT, message->getTokensize(),
       response_type_.method_type, message->getHeader()->getMessageID());

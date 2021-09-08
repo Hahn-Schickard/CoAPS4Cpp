@@ -4,6 +4,8 @@
  - getConfig(string filepath) to deserialize a json file into CoAP::Configuration
  - CoAP::Socket ctors that use CoAP::Configuration class
  - unit tests to test config deserialization 
+ - a way to cancel issued requests that have not been handled yet
+ - an example of how cancel requests mechanism works
 
 ## [0.3.0] - 2021.07.06
 ### Added 

@@ -14,6 +14,7 @@ struct MessageObjectType {
 
 MessageObjectType makeStdUpstreamRequest();
 MessageObjectType makeStdDownstreamRequest();
+MessageObjectType makeCancelableDownstreamRequest();
 MessageObjectType makeStdUpstreamResponse();
 MessageObjectType makeStdDownstreamResponse();
 

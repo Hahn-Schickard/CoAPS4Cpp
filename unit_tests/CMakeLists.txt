@@ -2,17 +2,19 @@ cmake_minimum_required(VERSION 3.6)
 
 set(THIS Unit_Tests_Runner)
 
-file(GLOB XML_Parser_Test_Suite "${CMAKE_CURRENT_LIST_DIR}/*")
+file(GLOB Socket_Config_Test_Suite "${CMAKE_CURRENT_LIST_DIR}/config_tests/*")
 
 find_package(GTest REQUIRED)
 
 add_executable(${THIS})
 target_sources(${THIS} PRIVATE 
                        "testRunner.cpp"
+                       ${Socket_Config_Test_Suite}
 )
 
 target_link_libraries(${THIS} PUBLIC
                               GTest::GTest
+                              CoAP_Socket
 )
 
 add_test(
@@ -23,3 +25,7 @@ add_test(
 set_target_properties(${THIS} PROPERTIES
                               CXX_STANDARD 17
 )
+
+add_custom_command(TARGET ${THIS} PRE_BUILD
+                   COMMAND ${CMAKE_COMMAND} -E copy_directory
+                       ${CMAKE_CURRENT_LIST_DIR}/config_tests/configs $<TARGET_FILE_DIR:${THIS}>/configs)

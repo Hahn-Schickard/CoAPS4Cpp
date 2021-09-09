@@ -21,6 +21,7 @@ target_link_libraries(${THIS} PUBLIC
                               CoAP_Message
                               HaSLL::HaSLL
                               Threadsafe_Containers::Threadsafe_Containers
+                              nlohmann_json::nlohmann_json
                               PRIVATE 
                               asio::asio
 )

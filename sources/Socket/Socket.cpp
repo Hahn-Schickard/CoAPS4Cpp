@@ -29,6 +29,20 @@ MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
           " was already dispatched"),
       message_(message) {}
 
+RequestNotFound::RequestNotFound(MessagePtr message)
+    : runtime_error(
+          "Request with token: " + message->getTokenAsHexString() +
+          " and id: " + to_string(message->getHeader()->getMessageID()) +
+          " could not be found in the current request queue"),
+      message_(message) {}
+
+RequestCanceled::RequestCanceled(MessagePtr message)
+    : runtime_error(
+          "Request with token: " + message->getTokenAsHexString() +
+          " and id: " + to_string(message->getHeader()->getMessageID()) +
+          " was canceled by the caller"),
+      message_(message) {}
+
 FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
     : runtime_error("Failed to dispatch message with token: " +
                     message->getTokenAsHexString() + " and id: " +
@@ -114,6 +128,40 @@ Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
 Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_IPv6_socket, port_id) {}
 
+Socket::Socket(const std::string &filepath)
+    : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
+                 bind(&Socket::handleReceived, this, std::placeholders::_1)),
+             filepath) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               const std::string &filepath)
+    : Socket(move(application_callback), getConfig(filepath)) {}
+
+Socket::Socket(const Configuration &config)
+    : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
+                 bind(&Socket::handleReceived, this, std::placeholders::_1)),
+             config) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               const Configuration &config) {
+  std::chrono::milliseconds send_timeout;
+  if (config.send_timeout_) {
+    send_timeout = std::chrono::milliseconds(config.send_timeout_.value());
+  } else {
+    send_timeout = std::chrono::milliseconds(ACK_TIMEOUT);
+  }
+  if (config.address_) {
+    socket_ =
+        make_unique<SocketServiceRunner>(*application_callback, send_timeout,
+                                         config.address_.value(), config.port_);
+  } else {
+    socket_ = make_unique<SocketServiceRunner>(
+        *application_callback, send_timeout, config.ipv6_, config.port_);
+  }
+
+  addContentTypes();
+}
+
 Socket::~Socket() {
   socket_.reset();
   application_cb_.reset();
@@ -126,6 +174,14 @@ void Socket::stop() { socket_->stop(); }
 std::future<MessagePtr> Socket::request(MessagePtr message) {
   if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
     return socket_->request(message);
+  } else {
+    throw NotARequest(message);
+  }
+}
+
+void Socket::cancelRequest(MessagePtr message) {
+  if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
+    socket_->cancelRequest(message);
   } else {
     throw NotARequest(message);
   }

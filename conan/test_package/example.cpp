@@ -17,7 +17,7 @@ int main() {
     unique_ptr<Socket> socket;
     try {
       logger->log(SeverityLevel::INFO, "Instantiating CoAP Socket!");
-      socket = make_unique<Socket>();
+      socket = make_unique<Socket>("SocketConfig.json");
       socket->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Socket!");
       this_thread::sleep_for(chrono::seconds(1));

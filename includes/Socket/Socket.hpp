@@ -1,6 +1,7 @@
 #ifndef __COAP_SERVER_HPP
 #define __COAP_SERVER_HPP
 
+#include "Config.hpp"
 #include "Message.hpp"
 
 #include <chrono>
@@ -14,6 +15,18 @@ namespace CoAP {
 
 struct MessageAlreadyDispatched : std::runtime_error {
   MessageAlreadyDispatched(MessagePtr message);
+
+  MessagePtr message_;
+};
+
+struct RequestNotFound : std::runtime_error {
+  RequestNotFound(MessagePtr message);
+
+  MessagePtr message_;
+};
+
+struct RequestCanceled : std::runtime_error {
+  RequestCanceled(MessagePtr message);
 
   MessagePtr message_;
 };
@@ -55,6 +68,7 @@ struct SocketServiceInterface {
   virtual void stop() = 0;
 
   virtual std::future<MessagePtr> request(MessagePtr message) = 0;
+  virtual void cancelRequest(MessagePtr message) = 0;
   virtual void respond(MessagePtr message) = 0;
 
   virtual std::string getAddress() = 0;
@@ -179,6 +193,46 @@ struct Socket {
    */
   Socket(bool is_IPv6_socket, unsigned int port_id);
 
+  /**
+   * @brief Used when implementing a parametrized ctor for inheriting child
+   * class. Uses a given filepath to create a CoAP::Configuration class and then
+   * call Socket(const Configuration &config) ctor. If filepath does not point
+   * to a valid configuration file, uses default CoAP::Configuration
+   *
+   * @param filepath
+   */
+  Socket(const std::string &filepath);
+
+  /**
+   * @brief Used as a stand-alone class. Uses a given filepath to create a
+   * CoAP::Configuration class and then call Socket(const Configuration &config)
+   * ctor. If filepath does not point to a valid configuration file, uses
+   * default CoAP::Configuration
+   *
+   * @param application_callback
+   * @param filepath
+   */
+  Socket(ApplicationCallbackPtr application_callback,
+         const std::string &filepath);
+
+  /**
+   * @brief Used when implementing a parametrized ctor for inheriting child
+   * class. Uses a given configuration file to choose the correct ctor
+   *
+   * @param config
+   */
+  Socket(const Configuration &config);
+
+  /**
+   * @brief Used as a stand-alone class. Uses a given configuration file to
+   * choose the correct ctor
+   *
+   * @param application_callback
+   * @param config
+   */
+  Socket(ApplicationCallbackPtr application_callback,
+         const Configuration &config);
+
   ~Socket();
 
   /**
@@ -212,6 +266,20 @@ struct Socket {
    * @return std::future<MessagePtr> response
    */
   std::future<MessagePtr> request(MessagePtr message);
+
+  /**
+   * @brief Used by the application to cancel an already issued request that has
+   * not been yet handeled. The linked future will receive RequestCanceled
+   * exception to indicate this to the original caller.
+   *
+   * @throws RequestNotFound if a given message could not be found in the
+   * request queue.
+   * @throws NotARequest if a given message is not of MessageType::CONFIRMABLE
+   * type
+   *
+   * @param message issued request
+   */
+  void cancelRequest(MessagePtr message);
 
   /**
    * @brief Used by the Application to respond (send Acknowledgment, Reset or

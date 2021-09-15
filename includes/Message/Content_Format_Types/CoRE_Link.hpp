@@ -13,6 +13,7 @@ enum class CoRELinkAttribute {
   INTERFACE_DESCRIPTION,
   MAXIMUM_SIZE,
   CONTENT_TYPE,
+  VERSION,
   UNDEFINED
 };
 

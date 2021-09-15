@@ -44,10 +44,10 @@ CoRE_Link::CoRE_Link(string utf_8_string) {
       link_values.erase(it);
     }
 
-    size_t content_type_index = value.find("ver=");
-    if (content_type_index != string::npos) {
-      string content_type = value.substr(content_type_index + 3);
-      attributes_.emplace(CoRELinkAttribute::VERSION, content_type);
+    size_t version_index = value.find("ver=");
+    if (version_index != string::npos) {
+      string version = value.substr(version_index + 4);
+      attributes_.emplace(CoRELinkAttribute::VERSION, version);
       link_values.erase(it);
     }
 

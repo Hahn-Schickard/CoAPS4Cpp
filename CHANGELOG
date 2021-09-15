@@ -1,4 +1,4 @@
-## [0.3.1] - 2021.09.07
+## [0.3.1] - 2021.09.15
 ### Added
  - CoAP::Configuration class
  - getConfig(string filepath) to deserialize a json file into CoAP::Configuration
@@ -6,6 +6,7 @@
  - unit tests to test config deserialization 
  - a way to cancel issued requests that have not been handled yet
  - an example of how cancel requests mechanism works
+ - version attribute to CoRE_Link
 
 ## [0.3.0] - 2021.07.06
 ### Added 

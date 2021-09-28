@@ -1,4 +1,4 @@
-## [0.3.1] - 2021.09.15
+## [0.3.1] - NOT RELEASED
 ### Added
  - CoAP::Configuration class
  - getConfig(string filepath) to deserialize a json file into CoAP::Configuration
@@ -7,6 +7,9 @@
  - a way to cancel issued requests that have not been handled yet
  - an example of how cancel requests mechanism works
  - version attribute to CoRE_Link
+
+### Changed
+ - WrongContentFormatTypeDecoder to save actual ContentFormatPtr for later use
 
 ## [0.3.0] - 2021.07.06
 ### Added 

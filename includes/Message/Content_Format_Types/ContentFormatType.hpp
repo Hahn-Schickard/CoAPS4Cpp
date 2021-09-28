@@ -20,7 +20,10 @@ struct WrongContentFormatTypeDecoder : public std::domain_error {
       : std::domain_error("Expected " + expected_format_type +
                           " as content format, but payload is in " +
                           actual_format_type->getAsString() +
-                          " content format") {}
+                          " content format"),
+        format_type_(actual_format_type) {}
+
+  ContentFormatPtr format_type_;
 };
 
 struct UnsupportedContentFormatTypeDecoder : public std::runtime_error {

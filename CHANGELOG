@@ -5,11 +5,15 @@
  - CoAP::Socket ctors that use CoAP::Configuration class
  - unit tests to test config deserialization 
  - a way to cancel issued requests that have not been handled yet
- - an example of how cancel requests mechanism works
- - version attribute to CoRE_Link
+ - an example of how cancel requests mechanism work
+ - CoRE_LinkTargetNotFound expectation
+ - CoRE_LinkTargetNotTerminated expectation
+ - CoRE_LinkAttributeNotTerminated expectation
+ - CoRE_LinkAttribute class
 
 ### Changed
  - WrongContentFormatTypeDecoder to save actual ContentFormatPtr for later use
+ - CoRE Link Format encoding/decoding
 
 ## [0.3.0] - 2021.07.06
 ### Added 

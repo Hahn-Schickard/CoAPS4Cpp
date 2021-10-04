@@ -72,7 +72,7 @@ void Printer::printBody(PayloadPtr body) {
     switch (content_format->getIndex()) {
     case ContentFormatEncodings::CoRE_Link::index: {
       CoRE_Links payload = decode<CoRE_Links>(body);
-      stream_ << " Payload contains: " << payload.toString() << endl;
+      stream_ << " Payload contains: " << payload.encode() << endl;
       break;
     }
     default: {

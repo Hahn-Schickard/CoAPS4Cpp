@@ -10,10 +10,12 @@
  - CoRE_LinkTargetNotTerminated expectation
  - CoRE_LinkAttributeNotTerminated expectation
  - CoRE_LinkAttribute class
+ - toTokenSize conversion function for safe conversion from uint8_t to TokenSize enum
 
 ### Changed
  - WrongContentFormatTypeDecoder to save actual ContentFormatPtr for later use
  - CoRE Link Format encoding/decoding
+ - Token encoding for 0 sized tokens
 
 ## [0.3.0] - 2021.07.06
 ### Added 

@@ -100,11 +100,12 @@ void Message::generateToken(TokenSize token_size) {
 vector<uint8_t> Message::toPacket() {
   auto result = header_->toPacket();
 
-  if (token_.empty()) {
-    generateToken();
+  if ((header_->getTokenLength() != 0)) {
+    if (token_.empty()) {
+      generateToken(toTokenSize(header_->getTokenLength()));
+    }
+    result.insert(result.end(), token_.begin(), token_.end());
   }
-
-  result.insert(result.end(), token_.begin(), token_.end());
 
   vector<uint8_t> option_pack = encode(options_);
   result.insert(result.end(), option_pack.begin(), option_pack.end());

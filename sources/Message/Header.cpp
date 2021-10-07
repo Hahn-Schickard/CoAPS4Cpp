@@ -115,6 +115,14 @@ string toString(CodeType type) {
   }
 }
 
+TokenSize toTokenSize(uint8_t token_size) {
+  if (token_size > 8) {
+    throw logic_error("Tokens longer than a byte are not supported!");
+  } else {
+    return static_cast<TokenSize>(token_size);
+  }
+}
+
 uint16_t generateMessageID() {
   random_device randomization_device;
   mt19937 generator(randomization_device());

@@ -134,6 +134,8 @@ std::string toString(CodeType type);
  */
 enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
 
+TokenSize toTokenSize(uint8_t token_size);
+
 /**
  * @brief Models the first 4 bytes of a standard CoAP datagram as described in
  * RFC7252.

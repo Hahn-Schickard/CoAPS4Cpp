@@ -16,6 +16,7 @@
  - WrongContentFormatTypeDecoder to save actual ContentFormatPtr for later use
  - CoRE Link Format encoding/decoding
  - Token encoding for 0 sized tokens
+ - Threadsafe_Containers to v0.4.0
 
 ## [0.3.0] - 2021.07.06
 ### Added 

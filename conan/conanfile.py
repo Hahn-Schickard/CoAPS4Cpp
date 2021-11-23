@@ -13,7 +13,7 @@ class PackageConan(ConanFile):
         "asio/1.18.2",
         "nlohmann_json/3.7.3",
         "HaSLL/0.2.2@hahn-schickard/stable",
-        "Threadsafe_Containers/0.3.1@hahn-schickard/stable"
+        "Threadsafe_Containers/0.4.0@hahn-schickard/stable"
     ]
     settings = "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],

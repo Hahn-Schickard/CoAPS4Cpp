@@ -11,6 +11,7 @@
  - CoRE_LinkAttributeNotTerminated expectation
  - CoRE_LinkAttribute class
  - toTokenSize conversion function for safe conversion from uint8_t to TokenSize enum
+ - build(OptionNumber option, OptionPtr value) function to OptionBuilder
 
 ### Changed
  - WrongContentFormatTypeDecoder to save actual ContentFormatPtr for later use

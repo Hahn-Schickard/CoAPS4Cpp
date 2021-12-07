@@ -241,6 +241,30 @@ OptionPtr build(OptionNumber option, uint64_t value) {
   }
 }
 
+OptionPtr build(OptionNumber option, OptionPtr value) {
+  if (value) {
+    switch (option) {
+    case OptionNumber::ACCEPT: {
+      if (value->getOptionNumber() == OptionNumber::CONTENT_FORMAT) {
+        auto content_format = dynamic_pointer_cast<ContentFormat>(value);
+        return make_shared<Accept>(content_format->getIndex());
+      } else {
+        throw domain_error("Accept Option can only be built with ContentFormat "
+                           "Option as it's value");
+      }
+    }
+    default: {
+      string error_msg =
+          toString(option) + " does not accept OptionPtr as a value!";
+      throw domain_error(error_msg);
+    }
+    }
+  } else {
+    throw runtime_error("OptionPtr value can not be empty when building an "
+                        "option with OptionPtr value!");
+  }
+}
+
 vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
   uint8_t first_byte = 0;
   vector<uint8_t> extentions;

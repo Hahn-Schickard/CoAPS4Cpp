@@ -50,6 +50,18 @@ TEST_P(CoRE_Link_Passing_Tests, canBuild) {
 // provided utf8 string, expected output
 unordered_map<string, CoRE_Links> test_parameters_;
 
+TestParameter weirdTarget() {
+  SupportedContentFormats::addNewContentFormatType<
+      ContentFormatEncodings::CoRE_Link>();
+
+  string raw_core_link = "</3304>,<3304/0>";
+  CoRE_Links links = CoRE_Links();
+  links += CoRE_Link("/3304", CoRE_Link::Attributes());
+  links += CoRE_Link("3304/0", CoRE_Link::Attributes());
+
+  return make_pair(raw_core_link, links);
+}
+
 TestParameter attributless_targets() {
   SupportedContentFormats::addNewContentFormatType<
       ContentFormatEncodings::CoRE_Link>();
@@ -112,4 +124,4 @@ TestParameter lwm2m_anjay() {
 
 INSTANTIATE_TEST_SUITE_P(Buildable, CoRE_Link_Passing_Tests,
                          testing::Values(attributless_targets(), lwm2m_leshan(),
-                                         lwm2m_anjay()));
+                                         lwm2m_anjay(), weirdTarget()));

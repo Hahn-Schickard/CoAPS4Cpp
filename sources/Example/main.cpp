@@ -17,7 +17,7 @@ using namespace std;
 
 int main() {
   try {
-    auto hasll_config = deserializeConfig("loggerConfig.json");
+    auto hasll_config = deserializeConfig("config/loggerConfig.json");
     LoggerRepository::initialise(hasll_config);
     auto logger =
         LoggerRepository::getInstance().registerLoger("Example_Runner");

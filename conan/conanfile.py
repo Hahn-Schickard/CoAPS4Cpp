@@ -25,6 +25,7 @@ class PackageConan(ConanFile):
     default_user = "Hahn-Schickard"
     exports_sources = [
         "../cmake*",
+        "../config*",
         "../includes*",
         "../sources*",
         "../unit_tests*",

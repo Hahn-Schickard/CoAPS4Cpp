@@ -1,8 +1,9 @@
 #include "Accept.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
+
+#include "HSCUL/System.hpp"
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 
 Accept::Accept() : Option(OptionNumber::ACCEPT, 2, true, false, false, 2) {}
@@ -30,8 +31,8 @@ Accept::Accept(vector<uint8_t> bytes)
 }
 
 Accept::Accept(uint16_t content_format_index)
-    : Option(OptionNumber::ACCEPT, actualSize(content_format_index), true,
-             false, false, 2),
+    : Option(OptionNumber::ACCEPT, actualSize((size_t)content_format_index),
+             true, false, false, 2),
       value_(make_shared<ContentFormat>(content_format_index)) {}
 
 vector<uint8_t> Accept::getValue() { return value_->getValue(); }

@@ -25,6 +25,7 @@ list(APPEND DEPENDENCIES_LIST
             asio
             nlohmann_json
             HaSLL
+            HSCUL
             Threadsafe_Containers
             Threads
 )

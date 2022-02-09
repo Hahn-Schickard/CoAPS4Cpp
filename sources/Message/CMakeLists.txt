@@ -25,9 +25,12 @@ target_sources(${THIS} PRIVATE
                        ${contnet_format_sources}
 )
 
+target_link_libraries(${THIS} PUBLIC 
+                              HSCUL::HSCUL
+)
+
 target_include_directories(${THIS} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message>
-                           $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Utilities>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Options>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Content_Format_Types>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>

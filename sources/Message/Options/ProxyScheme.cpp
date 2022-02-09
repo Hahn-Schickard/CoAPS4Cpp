@@ -1,10 +1,10 @@
 #include "ProxyScheme.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
+#include "HSCUL/ByteArray.hpp"
 
 #include <stdexcept>
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 ProxyScheme::ProxyScheme() : ProxyScheme(string("0")) {}
 
@@ -17,7 +17,9 @@ ProxyScheme::ProxyScheme(string value)
   }
 }
 
-vector<uint8_t> ProxyScheme::getValue() { return toBytes(value_); }
+vector<uint8_t> ProxyScheme::getValue() {
+  return toBytes(value_, ByteOrder::NetworkByteOrder);
+}
 
 string ProxyScheme::getAsString() { return value_; }
 } // namespace CoAP

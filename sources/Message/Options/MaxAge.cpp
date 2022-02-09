@@ -1,10 +1,10 @@
 #include "MaxAge.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
+#include "HSCUL/ByteArray.hpp"
 
 #include <stdexcept>
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 MaxAge::MaxAge() : MaxAge((uint8_t)60) {}
 
@@ -25,7 +25,9 @@ MaxAge::MaxAge(vector<uint8_t> value)
   }
 } // namespace CoAP
 
-vector<uint8_t> MaxAge::getValue() { return toBytes(value_); }
+vector<uint8_t> MaxAge::getValue() {
+  return toBytes(value_, ByteOrder::NetworkByteOrder);
+}
 
 string MaxAge::getAsString() { return to_string(value_); }
 

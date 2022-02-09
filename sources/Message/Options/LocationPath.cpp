@@ -1,8 +1,8 @@
 #include "LocationPath.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
+#include "HSCUL/ByteArray.hpp"
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 LocationPath::LocationPath() : LocationPath(string()) {}
 
@@ -11,7 +11,9 @@ LocationPath::LocationPath(string value)
              255),
       value_(move(value)) {}
 
-vector<uint8_t> LocationPath::getValue() { return toBytes(value_); }
+vector<uint8_t> LocationPath::getValue() {
+  return toBytes(value_, ByteOrder::NetworkByteOrder);
+}
 
 string LocationPath::getAsString() { return value_; }
 } // namespace CoAP

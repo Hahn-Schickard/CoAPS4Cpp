@@ -1,7 +1,8 @@
 #include "Message.hpp"
+#include "Hashers.hpp"
 #include "OptionBuilder.hpp"
-#include "Utilities/Hashers.hpp"
-#include "Utilities/PrimitiveConverter.hpp"
+
+#include "HSCUL/String.hpp"
 
 #include <deque>
 #include <random>
@@ -11,6 +12,7 @@
 #define MAX_TOKEN_SIZE 8
 
 using namespace std;
+using namespace HSCUL;
 namespace CoAP {
 
 vector<uint8_t> generateRandomToken(uint8_t token_size) {
@@ -122,7 +124,7 @@ vector<uint8_t> Message::toPacket() {
 
 string Message::toHexString() {
   auto datagram = toPacket();
-  return utility::hexify(datagram);
+  return hexify(datagram);
 }
 
 string Message::getAddressIP() const { return address_ip_; }
@@ -133,7 +135,7 @@ HeaderPtr Message::getHeader() const { return header_; }
 
 vector<uint8_t> Message::getToken() const { return token_; }
 
-string Message::getTokenAsHexString() const { return utility::hexify(token_); }
+string Message::getTokenAsHexString() const { return hexify(token_); }
 
 TokenSize Message::getTokensize() const {
   return static_cast<TokenSize>(token_.size());
@@ -143,7 +145,7 @@ Options Message::getOptions() const { return options_; }
 
 PayloadPtr Message::getPayload() const { return payload_; }
 
-string hexify(vector<uint8_t> data) { return utility::hexify(data); }
+string hexify(vector<uint8_t> data) { return hexify(data); }
 
 } // namespace CoAP
 

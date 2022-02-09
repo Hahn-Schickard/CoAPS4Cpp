@@ -1,13 +1,14 @@
 #include "UriPort.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
+#include "HSCUL/ByteArray.hpp"
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 UriPort::UriPort() : UriPort(0) {}
 
 UriPort::UriPort(uint16_t value)
-    : Option(OptionNumber::URI_PORT, actualSize(value), true, false, true, 2),
+    : Option(OptionNumber::URI_PORT, actualSize((size_t)value), true, false,
+             true, 2),
       value_(value) {}
 
 UriPort::UriPort(std::vector<uint8_t> value)
@@ -23,7 +24,9 @@ UriPort::UriPort(std::vector<uint8_t> value)
   }
 }
 
-vector<uint8_t> UriPort::getValue() { return toBytes(value_); }
+vector<uint8_t> UriPort::getValue() {
+  return toBytes(value_, ByteOrder::NetworkByteOrder);
+}
 
 string UriPort::getAsString() { return to_string(value_); }
 

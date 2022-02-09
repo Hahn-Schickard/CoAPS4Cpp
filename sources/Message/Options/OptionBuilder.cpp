@@ -1,6 +1,5 @@
 
 #include "OptionBuilder.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
 #include "Accept.hpp"
 #include "ContentFormat.hpp"
 #include "ETag.hpp"
@@ -17,6 +16,10 @@
 #include "UriPort.hpp"
 #include "UriQuery.hpp"
 
+#include "HSCUL/ByteArray.hpp"
+#include "HSCUL/Integer.hpp"
+#include "HSCUL/String.hpp"
+
 #include <algorithm>
 #include <netinet/in.h>
 #include <stdexcept>
@@ -31,36 +34,11 @@
 #define PAYLOAD_MARKER 0xFF
 
 using namespace std;
+using namespace HSCUL;
+
 namespace CoAP {
-string toHexString(deque<uint8_t> bytes, size_t amount) {
-  char const hex_chars[16] = {'0', '1', '2', '3', '4', '5', '6', '7',
-                              '8', '9', 'A', 'B', 'C', 'D', 'F'};
-  string hex;
-  for (size_t i = 0; i < amount; i++) {
-    hex += hex_chars[(bytes[i] & BYTE_MSB_MASK) >> 4];
-    hex += hex_chars[(bytes[i] & BYTE_LSB_MASK)];
-  }
-  return hex;
-}
-
-string makeAsString(deque<uint8_t> bytes, unsigned short length) {
-  string tmp;
-  for (unsigned short i = 0; i < length; i++) {
-    tmp += (char)bytes[i];
-  }
-  return tmp;
-}
-
 string makeAsOpaque(deque<uint8_t> bytes, unsigned short length) {
   return string(bytes.begin(), bytes.begin() + length);
-}
-
-vector<uint8_t> makeAsInt(deque<uint8_t> bytes, unsigned short length) {
-  vector<uint8_t> tmp;
-  for (int i = 0; i < length; i++) {
-    tmp.push_back(bytes[i]);
-  }
-  return tmp;
 }
 
 OptionNumber makeOptionNumber(unsigned int number) {
@@ -266,30 +244,65 @@ OptionPtr build(OptionNumber option, OptionPtr value) {
 }
 
 vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
+  // option header is always atleast 1 byte long
+  // first byte is always split into 2 parts, each 4 bits long
   uint8_t first_byte = 0;
+  // option header may have extionsions to delta and length fields
+  // extenstions start with delta extensions, if there are any then are followed
+  // by length extensions
   vector<uint8_t> extentions;
-  if (delta < BYTE_LONG)
+
+  // check if delta fits into first half
+  // even thought max_value of 4 bits number is (2^4) - 1 = 15
+  // values 13, 14 and 15 are reserved
+  if (delta < 13) {
+    // set option delta
+    // shift option delta by 4 bits for option length
     first_byte += delta << 4;
-  else if (delta < 255) {
-    first_byte += BYTE_LONG << 4;
-    extentions.push_back(delta - BYTE_LONG_OFFSET);
+  } else if (delta < 255) {
+    // indicate that option delta is 8 bits long
+    // shift option delta by 4 bits for option length
+    first_byte += 13 << 4;
+    // this WILL always be less than std::numeric_limits<uint8_t>::max
+    uint8_t delta_extension = delta - 13;
+    // add a byte of delta extension
+    extentions.push_back(delta_extension);
   } else {
-    first_byte += SHORT_LONG << 4;
-    vector<uint8_t> short_pack =
-        utility::toBytes((uint16_t)(delta - SHORT_LONG_OFFSET));
-    extentions.insert(extentions.end(), short_pack.begin(), short_pack.end());
+    // indicate that option delta is 16 bits long
+    // shift option delta by 4 bits for option length
+    first_byte += 14 << 4;
+    // this WILL always be more than std::numeric_limits<uint8_t>::max but less
+    // than std::numeric_limits<uint16_t>::max
+    uint16_t delta_extension = delta - 269;
+    // convert delta extension into an NBO byte array
+    auto bytes = HSCUL::toBytes(delta_extension, ByteOrder::NetworkByteOrder);
+    // append the bytes
+    extentions.insert(extentions.end(), bytes.begin(), bytes.end());
   }
 
-  if (length <= BYTE_LONG)
+  // check if option length fits into second half
+  // same limitations as for option delta, values 13, 14 and 15 are reserved
+  if (length < 13) {
+    // add the remaining 4 bits
     first_byte += length;
-  else if (length < 255) {
-    first_byte += BYTE_LONG;
-    extentions.push_back(length - BYTE_LONG_OFFSET);
+  } else if (length < 255) {
+    // indicate that option length is 8 bits long
+    first_byte += 13;
+    // this WILL always be less than std::numeric_limits<uint8_t>::max
+    uint8_t length_extension = length - 13;
+    // add a byte of length extension
+    extentions.push_back(length_extension);
   } else {
-    first_byte += SHORT_LONG << 4;
-    vector<uint8_t> short_pack =
-        utility::toBytes((uint16_t)(length - SHORT_LONG_OFFSET));
-    extentions.insert(extentions.end(), short_pack.begin(), short_pack.end());
+    // indicate that option length is 16 bits long
+    // shift option delta by 4 bits for option length
+    first_byte += 14 << 4;
+    // this WILL always be more than std::numeric_limits<uint8_t>::max but less
+    // than std::numeric_limits<uint16_t>::max
+    uint16_t length_extension = delta - 269;
+    // convert delta extension into an NBO byte array
+    auto bytes = HSCUL::toBytes(length_extension, ByteOrder::NetworkByteOrder);
+    // append the bytes
+    extentions.insert(extentions.end(), bytes.begin(), bytes.end());
   }
 
   vector<uint8_t> result;
@@ -343,7 +356,8 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       case PAYLOAD_DELTA: {
         string error_msg =
             "Malformated CoAP option: Delta set to 0xF, but the byte " +
-            toHexString(option, 2) + " is not equal to 0xFF";
+            HSCUL::hexify(vector<uint8_t>{option[0], option[1]}) +
+            " is not equal to 0xFF";
         throw domain_error(move(error_msg));
       }
       default: {
@@ -367,7 +381,8 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       case PAYLOAD_DELTA: {
         string error_msg =
             "Malformated CoAP option: Length is set to 0xF, but the byte " +
-            toHexString(option, 2) + " is not equal to 0xFF";
+            HSCUL::hexify(vector<uint8_t>{option[0], option[1]}) +
+            " is not equal to 0xFF";
         throw domain_error(move(error_msg));
       }
       default: {

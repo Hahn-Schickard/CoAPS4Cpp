@@ -1,9 +1,10 @@
 #include "CoRE_Link.hpp"
-#include "../Utilities/StringSpliter.hpp"
+#include "HSCUL/String.hpp"
 
 #include <stdexcept>
 
 using namespace std;
+using namespace HSCUL;
 
 namespace CoAP {
 
@@ -104,13 +105,13 @@ string CoRE_Link::encode() {
 }
 
 vector<string> CoRE_Link::splitTarget(char delimiter) {
-  return utility::split(getTarget(), delimiter);
+  return split(getTarget(), delimiter);
 }
 
 CoRE_Links::CoRE_Links() : ContentFormatType(40) {}
 
 CoRE_Links::CoRE_Links(string utf_8_string) : CoRE_Links() {
-  vector<string> core_link_strings = utility::split(utf_8_string, ',');
+  vector<string> core_link_strings = split(utf_8_string, ',');
   for (auto core_link_string : core_link_strings) {
     links_.emplace_back(core_link_string);
   }

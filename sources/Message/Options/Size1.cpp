@@ -1,8 +1,8 @@
 #include "Size1.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
+#include "HSCUL/ByteArray.hpp"
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 Size1::Size1() : Size1(0) {}
 
@@ -23,7 +23,9 @@ Size1::Size1(vector<uint8_t> value)
   }
 }
 
-vector<uint8_t> Size1::getValue() { return toBytes(value_); }
+vector<uint8_t> Size1::getValue() {
+  return toBytes(value_, ByteOrder::NetworkByteOrder);
+}
 
 string Size1::getAsString() { return to_string(value_); }
 

@@ -1,12 +1,13 @@
 #include "ContentFormat.hpp"
-#include "../Utilities/PrimitiveConverter.hpp"
 #include "SupportedContentFormats.hpp"
+
+#include "HSCUL/ByteArray.hpp"
 
 #include <limits>
 #include <stdexcept>
 
 using namespace std;
-using namespace utility;
+using namespace HSCUL;
 namespace CoAP {
 
 pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
@@ -45,12 +46,12 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
 }
 
 ContentFormat::ContentFormat(uint16_t value)
-    : Option(OptionNumber::CONTENT_FORMAT, actualSize(value), false, false,
-             false, 2),
+    : Option(OptionNumber::CONTENT_FORMAT, actualSize((size_t)value), false,
+             false, false, 2),
       value_(getContentFormatType(value)) {}
 
 vector<uint8_t> ContentFormat::getValue() {
-  auto result = toBytes(value_.first);
+  auto result = HSCUL::toBytes(value_.first, ByteOrder::NetworkByteOrder);
   return result;
 }
 

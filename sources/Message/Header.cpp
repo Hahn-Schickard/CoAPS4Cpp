@@ -2,10 +2,11 @@
 
 #include <random>
 
-#define MAX_MESSAGE_ID 65535
-
 using namespace std;
 namespace CoAP {
+
+static constexpr auto MAX_MESSAGE_ID = 65535;
+static constexpr uint8_t MAX_TOKEN_SIZE = 8;
 
 Network_IO_Exception::Network_IO_Exception(string const &message)
     : runtime_error(message) {}
@@ -115,14 +116,6 @@ string toString(CodeType type) {
   }
 }
 
-TokenSize toTokenSize(uint8_t token_size) {
-  if (token_size > 8) {
-    throw logic_error("Tokens longer than a byte are not supported!");
-  } else {
-    return static_cast<TokenSize>(token_size);
-  }
-}
-
 uint16_t generateMessageID() {
   random_device randomization_device;
   mt19937 generator(randomization_device());
@@ -131,13 +124,19 @@ uint16_t generateMessageID() {
   return random_number_pool_(generator);
 }
 
-Header::Header(MessageType type, TokenSize token_length, CodeType code_type)
+Header::Header(MessageType type, uint8_t token_length, CodeType code_type)
     : Header(type, token_length, code_type, generateMessageID()) {}
 
-Header::Header(MessageType type, TokenSize token_length, CodeType code_type,
+Header::Header(MessageType type, uint8_t token_length, CodeType code_type,
                uint16_t message_id)
-    : type_(type), token_length_(static_cast<uint8_t>(token_length)),
-      code_(code_type), message_id_(message_id) {}
+    : type_(type), token_length_(token_length), code_(code_type),
+      message_id_(message_id) {
+  if (token_length > MAX_TOKEN_SIZE) {
+    string error_msg = "Given token length of " + to_string(token_length) +
+                       " bytes exceeds maximum token size of 8 bytes";
+    throw overflow_error(error_msg);
+  }
+}
 
 uint64_t Header::hash() const {
   uint64_t result = 0;
@@ -178,32 +177,6 @@ uint8_t Header::getTokenLength() const { return token_length_; }
 CodeType Header::getCodeType() const { return code_; }
 
 uint16_t Header::getMessageID() const { return message_id_; }
-
-HeaderPtr fromPacket(vector<uint8_t> header_datagram) {
-  HeaderPtr result;
-  if (!header_datagram.empty()) {
-    int coap_ver = (0xC0 & header_datagram[0]) >> 6;
-    if ((coap_ver != 1)) {
-      string error_msg = "Malformated header: CoAP version " +
-                         to_string(coap_ver) + " is not supported.";
-      throw Network_IO_Exception(error_msg);
-    } else if (header_datagram.size() != 4) {
-      string error_msg =
-          "Malformated header: Expected a 4 byte header, received: " +
-          to_string(header_datagram.size());
-      throw Network_IO_Exception(error_msg);
-    }
-
-    auto type = static_cast<MessageType>((0x30 & header_datagram[0]) >> 4);
-    auto token_length = 0x0F & header_datagram[0];
-    auto code = static_cast<CodeType>(header_datagram[1]);
-    auto message_id = (header_datagram[2] << 8) | (header_datagram[3]);
-
-    return make_shared<Header>(type, static_cast<TokenSize>(token_length), code,
-                               message_id);
-  }
-  return move(result);
-}
 
 } // namespace CoAP
 

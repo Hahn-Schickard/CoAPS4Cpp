@@ -39,7 +39,7 @@ void Printer::printMessage(MessagePtr message) {
           << message->getAddressPort() << endl;
 
   printHeader(message->getHeader());
-  stream_ << " Token: " << message->getTokenAsHexString() << endl;
+  stream_ << " Token: " << message->getToken()->hexify() << endl;
   printOptions(message->getOptions());
   printBody(message->getPayload());
 }

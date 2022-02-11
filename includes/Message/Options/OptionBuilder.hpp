@@ -9,9 +9,6 @@
 #include <memory>
 
 namespace CoAP {
-struct PayloadMarkerDetected : public std::exception {
-  const char *what() const throw() { return "Payload Marker Detected"; }
-};
 
 struct OptionIsNotImplemented : public std::domain_error {
   OptionIsNotImplemented(std::string const &option_name)
@@ -19,14 +16,19 @@ struct OptionIsNotImplemented : public std::domain_error {
                                       " building is not implemented!")) {}
 };
 
+/**
+ * @brief Encodes a given option as a byte array. Resulting array will be set to
+ * Network Byte Order
+ *
+ * @param options
+ * @return std::vector<uint8_t>
+ */
 std::vector<uint8_t> encode(Options options);
 
 OptionPtr build(OptionNumber option, std::string value);
 OptionPtr build(OptionNumber option, uint16_t value);
 OptionPtr build(OptionNumber option, uint64_t value);
 OptionPtr build(OptionNumber option, OptionPtr value);
-
-OptionPtr build(OptionPtr previous, std::deque<uint8_t> &options);
 
 Options &operator+=(Options &buffer, const OptionPtr &option);
 } // namespace CoAP

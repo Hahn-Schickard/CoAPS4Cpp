@@ -1,0 +1,61 @@
+#ifndef __COAP_TOKEN_DEFINITION_HPP
+#define __COAP_TOKEN_DEFINITION_HPP
+
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+namespace CoAP {
+
+struct Token {
+  /**
+   * @brief Specifies all viable Token Sizes in bytes
+   *
+   */
+  enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
+
+  /**
+   * @brief Generates a randomized Message Token, based on a given token size
+   *
+   * @param token_size
+   */
+  Token(TokenSize token_size = TokenSize::_8);
+
+  /**
+   * @brief Creates a Message Token, based on a given byte array
+   *
+   * @attention Given byte array order will be set internally to Network Byte
+   * Order (MSB First) when set_byte_order is set to true
+   *
+   * @throws std::overflow_error if given byte array is larger than 8
+   *
+   * @param bytes
+   * @param set_byte_order
+   */
+  Token(std::vector<uint8_t> bytes, bool set_byte_order = true);
+
+  /**
+   * @brief Get Message Token as a byte array
+   *
+   * @attention if set_byte_order is set to true, resulting byte array will be
+   * converted from Network Byte Order (MSB First) into Host Byte Order, which
+   * might be LSB or MSB first, depending on the host machine architecture
+   *
+   * @param set_byte_order - if true, converts byte array from Network Byte
+   * Order into Host Byte Order
+   * @return std::vector<uint8_t>
+   */
+  std::vector<uint8_t> getBytes(bool set_byte_order = true) const;
+
+  std::string hexify() const;
+  size_t hash() const;
+  uint8_t size() const;
+
+private:
+  std::vector<uint8_t> bytes_;
+};
+
+using TokenPtr = std::shared_ptr<Token>;
+
+} // namespace CoAP
+#endif //__COAP_TOKEN_DEFINITION_HPP

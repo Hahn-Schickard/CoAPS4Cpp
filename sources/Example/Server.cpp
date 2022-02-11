@@ -1,6 +1,6 @@
 #include "Server.hpp"
 #include "LoggerRepository.hpp"
-#include "OptionBuilder.hpp"
+#include "MessageBuilder.hpp"
 
 #include <thread>
 
@@ -8,21 +8,18 @@ using namespace std;
 using namespace CoAP_Example;
 using namespace HaSLL;
 
-MessagePtr buildRequest(string addres, size_t port, MessageObjectType type) {
-  auto header = make_unique<Header>(MessageType::CONFIRMABLE,
-                                    CoAP::TokenSize::_8, type.method_type);
-  auto request = make_shared<Message>(addres, port, move(header));
-  request->generateToken();
+MessagePtr buildRequest(string address, size_t port, MessageObjectType type) {
+  auto builder = make_unique<MessageBuilder>(address, port);
 
   if (!type.options.empty()) {
-    *request += type.options;
+    builder->addOptions(type.options);
   }
 
   if (!type.payload) {
-    *request += type.payload;
+    builder->addPayload(MessageBuilder::NonemptyPayloadPtr(type.payload));
   }
 
-  return move(request);
+  return builder->getResult();
 }
 
 Server::Server(const string &name, chrono::milliseconds handle_delay)
@@ -133,22 +130,22 @@ MessagePtr Server::writeResponse(MessagePtr message) {
                message->getAddressIP(), message->getAddressPort(),
                message->getHeader()->getMessageID());
 
-  auto header = make_unique<Header>(
-      MessageType::ACKNOWLEDGMENT, message->getTokensize(),
-      response_type_.method_type, message->getHeader()->getMessageID());
-  auto response = make_shared<Message>(message->getAddressIP(),
-                                       message->getAddressPort(), move(header));
-  *response += message->getToken();
+  auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
+                                             message->getAddressPort());
+  builder->addHeader(MessageType::ACKNOWLEDGMENT, message->getToken()->size(),
+                     response_type_.method_type,
+                     message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {
-    *response += response_type_.options;
+    builder->addOptions(response_type_.options);
   }
 
   if (!response_type_.payload) {
-    *response += response_type_.payload;
+    builder->addPayload(
+        MessageBuilder::NonemptyPayloadPtr(response_type_.payload));
   }
 
-  return move(response);
+  return builder->getResult();
 }
 
 string Server::getAddress() { return Socket::getAddress(); }

@@ -27,6 +27,7 @@ target_sources(${THIS} PRIVATE
 
 target_link_libraries(${THIS} PUBLIC 
                               HSCUL::HSCUL
+                              Nonempty_Pointer::Nonempty_Pointer
 )
 
 target_include_directories(${THIS} INTERFACE

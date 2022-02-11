@@ -26,6 +26,7 @@ list(APPEND DEPENDENCIES_LIST
             nlohmann_json
             HaSLL
             HSCUL
+            Nonempty_Pointer
             Threadsafe_Containers
             Threads
 )

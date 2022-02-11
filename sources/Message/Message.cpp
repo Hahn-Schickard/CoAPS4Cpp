@@ -1,68 +1,58 @@
 #include "Message.hpp"
-#include "Hashers.hpp"
 #include "OptionBuilder.hpp"
 
 #include "HSCUL/String.hpp"
 
 #include <deque>
-#include <random>
-
-#define PAYLOAD_MARKER 0xFF
-#define MAX_BYTE_VALUE 255
-#define MAX_TOKEN_SIZE 8
 
 using namespace std;
 using namespace HSCUL;
 namespace CoAP {
+static constexpr uint8_t PAYLOAD_MARKER = 0xFF;
 
-vector<uint8_t> generateRandomToken(uint8_t token_size) {
-  random_device randomization_device;
-  mt19937 generator(randomization_device());
+Message::Message(std::string address_ip, unsigned int address_port,
+                 HeaderPtr header)
+    : address_ip_(address_ip), address_port_(address_port), header_(header) {}
 
-  uniform_int_distribution<> token_part_value(0, MAX_BYTE_VALUE);
-  vector<uint8_t> token(token_size);
-  for (int i = 0; i < token_size; i++) {
-    token[i] = token_part_value(generator);
+Message::Message(std::string address_ip, unsigned int address_port,
+                 TokenPtr token, HeaderPtr header, Options options,
+                 PayloadPtr payload)
+    : address_ip_(address_ip), address_port_(address_port), token_(token),
+      header_(header), options_(options), payload_(payload) {}
+
+vector<uint8_t> Message::toPacket() {
+  auto result = header_->toPacket();
+
+  if ((header_->getTokenLength() != 0)) {
+    // get token bytes in Network Byte Order
+    auto token_bytes = token_->getBytes(false);
+    result.insert(result.end(), token_bytes.begin(), token_bytes.end());
   }
-  return token;
+
+  vector<uint8_t> option_pack = encode(options_);
+  result.insert(result.end(), option_pack.begin(), option_pack.end());
+
+  if (payload_) {
+    // get payload bytes in Network Byte Order
+    vector<uint8_t> payload = payload_->getBytes(false);
+    if (!options_.empty())
+      result.push_back(PAYLOAD_MARKER);
+    result.insert(result.end(), payload.begin(), payload.end());
+  }
+
+  return result;
 }
 
-Message::Message(string address_ip, unsigned int address_port, HeaderPtr header)
-    : address_ip_(address_ip), address_port_(address_port),
-      header_(move(header)) {}
-
-Message &Message::operator+=(std::vector<uint8_t> token) {
-  if (token_.empty()) {
-    token_ = token;
-  }
-  return *this;
-}
-
-Message &Message::operator+=(Options options) {
-  if (options_.empty()) {
-    options_ = options;
-  }
-  return *this;
-}
-
-Message &Message::operator+=(PayloadPtr payload) {
-  if (!payload_) {
-    payload_ = payload;
-  }
-  return *this;
-}
-
-bool operator==(const Message &lhs, const Message &rhs) {
-  return (lhs.address_ip_ == rhs.address_ip_) &&
-         (lhs.address_port_ == rhs.address_port_) &&
-         (lhs.header_ == rhs.header_);
+string Message::toHexString() {
+  auto datagram = toPacket();
+  return HSCUL::hexify(datagram);
 }
 
 size_t Message::hash() const {
   size_t header_hash = header_->hash();
-  size_t token_hash = getTokenHash();
+  size_t token_hash = token_->hash();
   size_t token_offset = header_->size();
-  size_t port_offset = token_offset + token_.size();
+  size_t port_offset = token_offset + token_->size();
   size_t address_hash = std::hash<string>{}(address_ip_);
   size_t address_offset = sizeof(address_port_) + port_offset;
 
@@ -70,15 +60,19 @@ size_t Message::hash() const {
          token_hash << token_offset | header_hash;
 }
 
-size_t Message::getTokenHash() const {
-  return std::hash<vector<uint8_t>>{}(token_);
-}
+string Message::getAddressIP() const { return address_ip_; }
 
-bool operator<(const Message &lhs, const Message &rhs) {
-  return lhs.hash() < rhs.hash();
-}
+unsigned int Message::getAddressPort() const { return address_port_; }
 
-size_t Message::size() {
+HeaderPtr Message::getHeader() const { return header_; }
+
+TokenPtr Message::getToken() const { return token_; }
+
+Options Message::getOptions() const { return options_; }
+
+PayloadPtr Message::getPayload() const { return payload_; }
+
+size_t Message::size() const {
   auto result = header_->size();
   for (auto option : options_) {
     result += option.second->size();
@@ -95,57 +89,15 @@ size_t Message::size() {
   return result;
 }
 
-void Message::generateToken(TokenSize token_size) {
-  token_ = generateRandomToken(static_cast<uint8_t>(token_size));
+bool operator==(const Message &lhs, const Message &rhs) {
+  return (lhs.address_ip_ == rhs.address_ip_) &&
+         (lhs.address_port_ == rhs.address_port_) &&
+         (lhs.header_ == rhs.header_);
 }
 
-vector<uint8_t> Message::toPacket() {
-  auto result = header_->toPacket();
-
-  if ((header_->getTokenLength() != 0)) {
-    if (token_.empty()) {
-      generateToken(toTokenSize(header_->getTokenLength()));
-    }
-    result.insert(result.end(), token_.begin(), token_.end());
-  }
-
-  vector<uint8_t> option_pack = encode(options_);
-  result.insert(result.end(), option_pack.begin(), option_pack.end());
-
-  if (payload_) {
-    vector<uint8_t> payload = payload_->getBytes();
-    if (!options_.empty())
-      result.push_back(PAYLOAD_MARKER);
-    result.insert(result.end(), payload.begin(), payload.end());
-  }
-
-  return result;
+bool operator<(const Message &lhs, const Message &rhs) {
+  return lhs.hash() < rhs.hash();
 }
-
-string Message::toHexString() {
-  auto datagram = toPacket();
-  return hexify(datagram);
-}
-
-string Message::getAddressIP() const { return address_ip_; }
-
-unsigned int Message::getAddressPort() const { return address_port_; }
-
-HeaderPtr Message::getHeader() const { return header_; }
-
-vector<uint8_t> Message::getToken() const { return token_; }
-
-string Message::getTokenAsHexString() const { return hexify(token_); }
-
-TokenSize Message::getTokensize() const {
-  return static_cast<TokenSize>(token_.size());
-}
-
-Options Message::getOptions() const { return options_; }
-
-PayloadPtr Message::getPayload() const { return payload_; }
-
-string hexify(vector<uint8_t> data) { return hexify(data); }
 
 } // namespace CoAP
 

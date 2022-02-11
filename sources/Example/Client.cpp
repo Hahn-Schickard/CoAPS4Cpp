@@ -1,6 +1,6 @@
 #include "Client.hpp"
 #include "LoggerRepository.hpp"
-#include "OptionBuilder.hpp"
+#include "MessageBuilder.hpp"
 
 using namespace std;
 using namespace HaSLL;
@@ -64,40 +64,43 @@ MessagePtr Client::writeResponse(MessagePtr message) {
     this_thread::sleep_for(10ms);
   }
 
-  auto header = make_unique<Header>(
-      MessageType::ACKNOWLEDGMENT, message->getTokensize(),
-      response_type_.method_type, message->getHeader()->getMessageID());
-  auto response = make_shared<Message>(message->getAddressIP(),
-                                       message->getAddressPort(), move(header));
-  *response += message->getToken();
+  auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
+                                             message->getAddressPort());
+  builder->addHeader(MessageType::ACKNOWLEDGMENT, message->getToken()->size(),
+                     response_type_.method_type,
+                     message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {
-    *response += response_type_.options;
+    builder->addOptions(response_type_.options);
   }
 
   if (!response_type_.payload) {
-    *response += response_type_.payload;
+    builder->addPayload(
+        MessageBuilder::NonemptyPayloadPtr(response_type_.payload));
   }
 
-  return move(response);
+  return builder->getResult();
 }
 
 void Client::writeRequest(std::string address, std::size_t port) {
-  auto request_header =
-      make_shared<CoAP::Header>(CoAP::MessageType::CONFIRMABLE,
-                                CoAP::TokenSize::_8, request_type_.method_type);
-  auto request =
-      make_shared<CoAP::Message>(address, port, move(request_header));
-  request->generateToken();
+  MessagePtr request;
+  {
+    auto builder = make_unique<MessageBuilder>(address, port);
 
-  if (!request_type_.options.empty()) {
-    *request += request_type_.options;
+    builder->addHeader(CoAP::MessageType::CONFIRMABLE, 8,
+                       request_type_.method_type);
+
+    if (!request_type_.options.empty()) {
+      builder->addOptions(request_type_.options);
+    }
+
+    if (request_type_.payload) {
+      builder->addPayload(
+          MessageBuilder::NonemptyPayloadPtr(request_type_.payload));
+    }
+
+    request = builder->getResult();
   }
-
-  if (!request_type_.payload) {
-    *request += request_type_.payload;
-  }
-
   auto response_future = this->request(request);
 
   auto response = response_future.get();

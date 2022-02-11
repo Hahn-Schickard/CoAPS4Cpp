@@ -1,0 +1,202 @@
+#ifndef __COAP_MESSAGE_BUILDER_HPP
+#define __COAP_MESSAGE_BUILDER_HPP
+
+#include "Message.hpp"
+#include "Nonempty_Pointer/NonemptyPtr.hpp"
+
+namespace CoAP {
+
+/**
+ * @brief CoAP Message Builder
+ *
+ * Simplifies CoAP Message creation from user values as well as ensures that
+ * resulting message has all of the necessary values.
+ *
+ */
+struct MessageBuilder {
+  using NonemptyTokenPtr = NonemptyPointer::NonemptyPtr<TokenPtr>;
+  using NonemptyHeaderPtr = NonemptyPointer::NonemptyPtr<HeaderPtr>;
+  using NonemptyPayloadPtr = NonemptyPointer::NonemptyPtr<PayloadPtr>;
+
+  /**
+   * @brief Assigns the bare minimum CoAP Message information
+   *
+   * @param address_ip
+   * @param address_port
+   */
+  MessageBuilder(std::string address_ip, unsigned int address_port);
+
+  /**
+   * @brief Assigns a given CoAP Token to the message. Overrides any previous
+   * Token, that might have been assigned
+   *
+   * @param token
+   */
+  void addToken(NonemptyTokenPtr token);
+
+  /**
+   * @brief Creates and assigns a CoAP Token to the message. Overrides any
+   * previous Token, that might have been assigned
+   *
+   * @see Token(std::vector<uint8_t>,bool)
+   *
+   * @param bytes
+   * @param set_byte_order
+   */
+  void addToken(std::vector<uint8_t> bytes, bool set_byte_order = true);
+
+  /**
+   * @brief Assigns a given CoAP Header to the message. Overrides any previous
+   * Header, that might have been assigned
+   *
+   * @param header
+   */
+  void addHeader(NonemptyHeaderPtr header);
+
+  /**
+   * @brief Creates and assigns a CoAP Header to the message based on a
+   * previously assigned CoAP Token. Overrides any previous Header, that might
+   * have been assigned
+   *
+   * @see Header(MessageType, uint8_t, CodeType)
+   * @throws std::runtime_error if no CoAP Token has been assigned
+   *
+   * @param type
+   * @param code_type
+   */
+  void addHeader(MessageType type, CodeType code_type);
+
+  /**
+   * @brief Creates and assigns a CoAP Header to the message. Overrides any
+   * previous Header, that might have been assigned
+   *
+   * @see Header(MessageType, uint8_t, CodeType)
+   *
+   * @param type
+   * @param token_length
+   * @param code_type
+   */
+  void addHeader(MessageType type, uint8_t token_length, CodeType code_type);
+
+  /**
+   * @brief Creates and assigns a CoAP Header to the message. Overrides any
+   * previous Header, that might have been assigned
+   *
+   * @see Header(MessageType, uint8_t, CodeType, uint16_t)
+   *
+   * @param type
+   * @param token_length
+   * @param code_type
+   * @param message_id
+   */
+  void addHeader(MessageType type, uint8_t token_length, CodeType code_type,
+                 uint16_t message_id);
+
+  /**
+   * @brief Assigns a given CoAP Option pack to the message. Does NOT overide
+   * previous assigned Options pack
+   *
+   * @param options
+   */
+  void addOptions(Options options);
+
+  /**
+   * @brief Expands current CoAP Option pack by creating a new CoAP option based
+   * on a given option number and value
+   *
+   * @param option
+   * @param value
+   */
+  void addOption(OptionNumber option, std::string value);
+
+  /**
+   * @brief Expands current CoAP Option pack by creating a new CoAP option based
+   * on a given option number and value
+   *
+   * @param option
+   * @param value
+   */
+  void addOption(OptionNumber option, uint16_t value);
+
+  /**
+   * @brief Expands current CoAP Option pack by creating a new CoAP option based
+   * on a given option number and value
+   *
+   * @param option
+   * @param value
+   */
+  void addOption(OptionNumber option, uint64_t value);
+
+  /**
+   * @brief Expands current CoAP Option pack by creating a new CoAP option based
+   * on a given option number and value
+   *
+   * @param option
+   * @param value
+   */
+  void addOption(OptionNumber option, OptionPtr value);
+
+  /**
+   * @brief Resets currently assigned CoAp Options to an empty CoAP Option pack
+   *
+   */
+  void resetOptions();
+
+  /**
+   * @brief Assigns a given CoAP Payload to the message. Overrides any previous
+   * Payload, that might have been assigned
+   *
+   * @param payload
+   */
+  void addPayload(NonemptyPayloadPtr payload);
+
+  /**
+   * @brief Creates and assigns a CoAP Payload to the message. Overrides any
+   * previous Payload, that might have been assigned
+   *
+   * @see Payload(uint16_t, std::vector<uint8_t>, bool)
+   *
+   * @param format_type_index
+   * @param bytes
+   * @param set_byte_order
+   */
+  void addPayload(uint16_t format_type_index, std::vector<uint8_t> bytes,
+                  bool set_byte_order = true);
+
+  /**
+   * @brief Creates and assigns a CoAP Payload to the message. Overrides any
+   * previous Payload, that might have been assigned
+   *
+   * @see Payload(ContentFormatPtr, std::vector<uint8_t>, bool)
+   *
+   * @param content_format
+   * @param bytes
+   * @param set_byte_order
+   */
+  void addPayload(ContentFormatPtr content_format, std::vector<uint8_t> bytes,
+                  bool set_byte_order = true);
+
+  /**
+   * @brief Creates a CoAP Message based on assigned parts from add*(...) calls
+   * and resets all of the parts. DTor should be called after this method
+   *
+   * @see Message(std::string, unsigned int, TokenPtr, HeaderPtr, Options,
+   * PayloadPtr)
+   *
+   * @throws std::runtime_error if no CoAP Header was assigned
+   *
+   * @return MessagePtr
+   */
+  MessagePtr getResult();
+
+private:
+  std::string ip_;
+  unsigned int port_;
+  TokenPtr token_;
+  HeaderPtr header_;
+  Options options_;
+  PayloadPtr payload_;
+};
+} // namespace CoAP
+
+#endif //__COAP_MESSAGE_BUILDER_HPP

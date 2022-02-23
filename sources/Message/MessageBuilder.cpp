@@ -8,9 +8,7 @@ namespace CoAP {
 MessageBuilder::MessageBuilder(string address_ip, unsigned int address_port)
     : ip_(address_ip), port_(address_port) {}
 
-void MessageBuilder::addToken(NonemptyTokenPtr token) {
-  token_ = token.base();
-}
+void MessageBuilder::addToken(NonemptyTokenPtr token) { token_ = token.base(); }
 
 void MessageBuilder::addToken(vector<uint8_t> bytes, bool set_byte_order) {
   token_ = make_shared<Token>(bytes, set_byte_order);

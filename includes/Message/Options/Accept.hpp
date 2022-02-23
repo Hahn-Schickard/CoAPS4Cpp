@@ -10,6 +10,10 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @brief Indicates a Content-Format that is acceptable to the client
+ *
+ */
 class Accept : public Option {
   ContentFormatPtr value_;
 
@@ -17,6 +21,20 @@ public:
   Accept();
   Accept(ContentFormatPtr format_type);
   Accept(uint16_t content_format_index);
+
+  /**
+   * @brief Converts an array of bytes to a uint16_t that will be uses as
+   * content format index
+   *
+   * If a given byte array is empty, defaults to Plain-Text, @see
+   * ContentFormat()
+   *
+   * @attention Given byte array is assumed to be already set in host byte order
+   *
+   * @throws std::overflow_error if byte array is empty or is more than 2 bytes
+   *
+   * @param bytes
+   */
   Accept(std::vector<uint8_t> bytes);
 
   std::vector<uint8_t> encode() final;

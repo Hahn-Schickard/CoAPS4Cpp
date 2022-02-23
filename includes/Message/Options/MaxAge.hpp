@@ -7,14 +7,39 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @brief Indicates the maximum time a response may be cached before it is
+ * considered not fresh
+ *
+ */
 class MaxAge : public Option {
   uint32_t value_;
 
 public:
+  /**
+   * @brief Sets the maximum message age to 60 seconds
+   *
+   */
   MaxAge();
+
+  /**
+   * @brief Sets the maximum message age to a given value of seconds
+   *
+   * @param value - maximum age of a message in seconds
+   */
 
   MaxAge(uint32_t value);
 
+  /**
+   * @brief Converts an array of bytes to a uint32_t that will be used as a max
+   * age value
+   *
+   * @attention Given byte array is assumed to be already set in host byte order
+   *
+   * @throws std::overflow_error if a given byte array exceeds sizeof(uint32_t)
+   *
+   * @param bytes
+   */
   MaxAge(std::vector<uint8_t> value);
 
   std::vector<uint8_t> encode() final;

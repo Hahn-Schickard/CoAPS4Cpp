@@ -6,11 +6,27 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @brief Specifies one segment of the absolute path to the resource
+ *
+ */
 class UriPath : public Option {
   std::string value_;
 
 public:
+  /**
+   * @brief Creates an empty instance
+   *
+   */
   UriPath();
+
+  /**
+   * @brief Uses a given string value as a a URI segment
+   *
+   * @throws std::overflow_error if string exceeds 255 bytes
+   *
+   * @param value
+   */
   UriPath(std::string value);
 
   std::vector<uint8_t> encode() final;

@@ -8,12 +8,37 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @brief Specifies the transport-layer port number of the resource
+ *
+ */
 class UriPort : public Option {
   uint16_t value_;
 
 public:
+  /**
+   * @brief Sets the URI port value to 5683
+   *
+   */
   UriPort();
+
+  /**
+   * @brief Uses a given uint16_t as a URI port
+   *
+   * @param value
+   */
   UriPort(uint16_t value);
+
+  /**
+   * @brief Converts an array of bytes to a uint16_t that will be uses as
+   * content format index
+   *
+   * @attention Given byte array is assumed to be already set in host byte order
+   *
+   * @throws std::overflow_error if byte array is empty or is more than 2 bytes
+   *
+   * @param bytes
+   */
   UriPort(std::vector<uint8_t> value);
 
   std::vector<uint8_t> encode() final;

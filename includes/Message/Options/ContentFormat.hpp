@@ -19,12 +19,42 @@ struct UnsupportedContentFormat : public std::domain_error {
                           std::to_string(format_id) + " is not supported!") {}
 };
 
+/**
+ * @brief Indicates the representation format of the message payload
+ *
+ */
 class ContentFormat : public Option {
   std::pair<uint16_t, std::string> value_;
 
 public:
+  /**
+   * @brief Sets content format as Plain-Text
+   *
+   */
   ContentFormat();
+
+  /**
+   * @brief Converts an array of bytes to a uint16_t that will be uses as
+   * content format index
+   *
+   * If given byte array is empty, defaults to Plain-Text
+   *
+   * @attention Given byte array is assumed to be already set in host byte order
+   *
+   * @throws std::overflow_error if byte array is more than 2 bytes
+   *
+   * @param bytes
+   */
   ContentFormat(std::vector<uint8_t> value);
+
+  /**
+   * @brief Sets ContentFormat based on a content-format index.
+   *
+   * @see SupportedContentFormats::getSupportedContentFormat() for supported
+   * values
+   *
+   * @param value
+   */
   ContentFormat(uint16_t value);
 
   std::vector<uint8_t> encode() final;

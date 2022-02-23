@@ -94,6 +94,6 @@ MessagePtr MessageBuilder::getResult() {
   resetOptions();
   payload_.reset();
 
-  return move(result);
+  return result;
 }
 } // namespace CoAP

@@ -177,7 +177,7 @@ public:
 
       respond(message);
 
-      return move(response_future);
+      return response_future;
     } else {
       throw MessageAlreadyDispatched(message);
     }

@@ -92,7 +92,7 @@ HeaderPtr makeHeader(vector<uint8_t> &udp_datagram) {
         (header_datagram[2] << MESSAGE_ID_LEFT_SHIFT) | (header_datagram[3]);
     return make_shared<Header>(type, token_length, code, message_id);
   }
-  return move(result);
+  return result;
 }
 
 TokenPtr processToken(vector<uint8_t> &udp_datagram, uint8_t token_length) {
@@ -424,7 +424,7 @@ struct SocketService {
         udp::endpoint(asio::ip::address::from_string(message->getAddressIP()),
                       message->getAddressPort()),
         asio::use_future);
-    return move(bytes_sent);
+    return bytes_sent;
   }
 
   string getAddress() {

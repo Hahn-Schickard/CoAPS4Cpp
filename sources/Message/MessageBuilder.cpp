@@ -9,7 +9,7 @@ MessageBuilder::MessageBuilder(string address_ip, unsigned int address_port)
     : ip_(address_ip), port_(address_port) {}
 
 void MessageBuilder::addToken(NonemptyTokenPtr token) {
-  token_ = make_shared<Token>(*token);
+  token_ = token.base();
 }
 
 void MessageBuilder::addToken(vector<uint8_t> bytes, bool set_byte_order) {
@@ -17,7 +17,7 @@ void MessageBuilder::addToken(vector<uint8_t> bytes, bool set_byte_order) {
 }
 
 void MessageBuilder::addHeader(NonemptyHeaderPtr header) {
-  header_ = make_shared<Header>(*header);
+  header_ = header.base();
 }
 
 void MessageBuilder::addHeader(MessageType type, CodeType code_type) {

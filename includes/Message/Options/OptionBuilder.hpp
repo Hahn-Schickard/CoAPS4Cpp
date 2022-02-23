@@ -5,7 +5,7 @@
 
 #include <cstdint>
 #include <deque>
-#include <exception>
+#include <stdexcept>
 #include <memory>
 
 namespace CoAP {

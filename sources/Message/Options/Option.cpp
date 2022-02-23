@@ -72,32 +72,34 @@ string toString(OptionNumber option) {
   case OptionNumber::NO_RESPONSE: {
     return "No Response";
   }
-  default: { return "Malformated"; }
+  default: {
+    return "Malformated";
+  }
   }
 }
 
-Option::Option(OptionNumber option_number, size_t option_size, bool critical,
-               bool repeatable, bool unsafe, size_t max_size)
-    : option_number_(option_number), option_size_(option_size),
-      critical_(critical), repeatable_(repeatable), unsafe_(unsafe),
+Option::Option(OptionNumber option_number, bool critical, bool repeatable,
+               bool unsafe, size_t option_size, size_t max_size)
+    : option_number_(option_number), critical_(critical),
+      repeatable_(repeatable), unsafe_(unsafe), option_size_(option_size),
       max_size_(max_size) {
   if (max_size_ < option_size_) {
     string error_msg = "Given option exceeds maximum length value of " +
                        to_string(max_size_) + " bytes";
-    throw out_of_range(error_msg);
+    throw overflow_error(error_msg);
   }
 }
 
 bool operator==(Option &lhs, Option &rhs) {
   return (lhs.getOptionNumber() == rhs.getOptionNumber() &&
-          lhs.getValue() == rhs.getValue());
+          lhs.encode() == rhs.encode());
 }
 
 OptionNumber Option::getOptionNumber() { return option_number_; }
 
-vector<uint8_t> Option::getValue() { return vector<uint8_t>(); }
+vector<uint8_t> Option::encode() { return vector<uint8_t>(); }
 
-string Option::getAsString() { return string(); }
+string Option::getValueAsString() { return string(); }
 
 size_t Option::size() { return option_size_; }
 
@@ -112,7 +114,7 @@ namespace std {
 size_t hash<CoAP::Option>::operator()(CoAP::Option &value) const {
   size_t opt_number_hash =
       hash<uint16_t>{}((static_cast<uint16_t>(value.getOptionNumber())));
-  auto bytes = value.getValue();
+  auto bytes = value.encode();
   size_t value_hash = 0;
   for (size_t i = 0; i < bytes.size(); i++) {
     auto hashed_byte = hash<uint8_t>{}(bytes[i]);

@@ -5,8 +5,8 @@
 
 #include <cstdint>
 #include <deque>
-#include <stdexcept>
 #include <memory>
+#include <stdexcept>
 
 namespace CoAP {
 
@@ -25,11 +25,84 @@ struct OptionIsNotImplemented : public std::domain_error {
  */
 std::vector<uint8_t> encode(Options options);
 
+/**
+ * @brief Creates an Options based on a given OptionNumber with a a given string
+ * as it's value
+ *
+ * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
+ * @throws std::invalid_argument if a requested Option does not support
+ * std::string as it's value
+ *
+ * @param option
+ * @param value
+ * @return OptionPtr
+ */
 OptionPtr build(OptionNumber option, std::string value);
+
+/**
+ * @brief Creates an Options based on a given OptionNumber with a a given opaque
+ * byte array as it's value
+ *
+ * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
+ * @throws std::invalid_argument if a requested Option does not support opaque
+ * as it's value
+ *
+ * @param option
+ * @param value
+ * @return OptionPtr
+ */
+OptionPtr build(OptionNumber option, std::vector<uint8_t> value);
+
+/**
+ * @brief Creates an Options based on a given OptionNumber with a a given
+ * uint16_t as it's value
+ *
+ * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
+ * @throws std::invalid_argument if a requested Option does not support uint16_t
+ * as it's value
+ *
+ * @param option
+ * @param value
+ * @return OptionPtr
+ */
 OptionPtr build(OptionNumber option, uint16_t value);
-OptionPtr build(OptionNumber option, uint64_t value);
+
+/**
+ * @brief Creates an Options based on a given OptionNumber with a a given
+ * uint32_t as it's value
+ *
+ * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
+ * @throws std::invalid_argument if a requested Option does not support uint32_t
+ * as it's value
+ *
+ * @param option
+ * @param value
+ * @return OptionPtr
+ */
+OptionPtr build(OptionNumber option, uint32_t value);
+
+/**
+ * @brief Creates an Options based on a given OptionNumber with a a given
+ * OptionPtr as it's value
+ *
+ * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
+ * @throws std::invalid_argument if a requested Option does not support
+ * OptionPtr as it's value
+ *
+ * @param option
+ * @param value
+ * @return OptionPtr
+ */
 OptionPtr build(OptionNumber option, OptionPtr value);
 
+/**
+ * @brief Utility function to expand an existing Options multimap with a given
+ * OptionPtr
+ *
+ * @param buffer
+ * @param option
+ * @return Options&
+ */
 Options &operator+=(Options &buffer, const OptionPtr &option);
 } // namespace CoAP
 

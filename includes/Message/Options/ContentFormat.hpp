@@ -27,8 +27,10 @@ public:
   ContentFormat(std::vector<uint8_t> value);
   ContentFormat(uint16_t value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  std::string getName();
   uint16_t getIndex();
 
   friend bool operator==(const ContentFormat &lhs, const ContentFormat &rhs);

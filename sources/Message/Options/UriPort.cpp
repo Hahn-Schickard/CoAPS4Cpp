@@ -1,34 +1,26 @@
 #include "UriPort.hpp"
 #include "HSCUL/ByteArray.hpp"
+#include "HSCUL/Integer.hpp"
 
 using namespace std;
 using namespace HSCUL;
 namespace CoAP {
-UriPort::UriPort() : UriPort(0) {}
+UriPort::UriPort() : UriPort(5683) {}
 
 UriPort::UriPort(uint16_t value)
-    : Option(OptionNumber::URI_PORT, actualSize((size_t)value), true, false,
-             true, 2),
+    : Option(OptionNumber::URI_PORT, true, false, true,
+             actualSize((size_t)value), 2),
       value_(value) {}
 
 UriPort::UriPort(std::vector<uint8_t> value)
-    : Option(OptionNumber::URI_PORT, value.size(), true, false, true, 2) {
-  if (!value.empty()) {
-    uint16_t concat_value = 0;
-    uint8_t offset = 0;
-    for (auto byte : value) {
-      concat_value = concat_value | byte << offset;
-      offset += 8;
-    }
-    value_ = concat_value;
-  }
-}
+    : Option(OptionNumber::URI_PORT, true, false, true, value.size(), 2),
+      value_(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
-vector<uint8_t> UriPort::getValue() {
+vector<uint8_t> UriPort::encode() {
   return toBytes(value_, ByteOrder::NetworkByteOrder);
 }
 
-string UriPort::getAsString() { return to_string(value_); }
+string UriPort::getValueAsString() { return to_string(value_); }
 
-uint16_t UriPort::getAsShort() { return value_; }
+uint16_t UriPort::getValue() { return value_; }
 } // namespace CoAP

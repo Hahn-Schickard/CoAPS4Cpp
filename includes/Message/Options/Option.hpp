@@ -44,18 +44,20 @@ class Option {
   bool unsafe_ = false;
 
 protected:
+  size_t option_size_ = 0;
   const size_t max_size_ = 0;
 
 public:
   Option() = default;
-  Option(OptionNumber option_number, size_t option_size, bool critical,
-         bool repeatable, bool unsafe, size_t max_size);
+  Option(OptionNumber option_number, bool critical, bool repeatable,
+         bool unsafe, size_t option_size, size_t max_size);
   virtual ~Option() = default;
 
   friend bool operator==(Option &lhs, Option &rhs);
 
-  virtual std::vector<uint8_t> getValue();
-  virtual std::string getAsString();
+  virtual std::vector<uint8_t> encode();
+
+  virtual std::string getValueAsString();
 
   OptionNumber getOptionNumber();
   size_t size();

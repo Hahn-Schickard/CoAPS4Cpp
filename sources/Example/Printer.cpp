@@ -52,7 +52,7 @@ void Printer::printHeader(HeaderPtr header) {
 
 void Printer::printOption(OptionPtr option) {
   stream_ << "  " << toString(option->getOptionNumber()) << "  "
-          << option->getAsString() << endl;
+          << option->getValueAsString() << endl;
 }
 
 void Printer::printOptions(Options options) {
@@ -67,7 +67,7 @@ void Printer::printOptions(Options options) {
 void Printer::printBody(PayloadPtr body) {
   if (body) {
     auto content_format = body->getContentFormat();
-    stream_ << " Payload content format type: " << content_format->getAsString()
+    stream_ << " Payload content format type: " << content_format->getName()
             << endl;
     switch (content_format->getIndex()) {
     case ContentFormatEncodings::CoRE_Link::index: {
@@ -76,7 +76,7 @@ void Printer::printBody(PayloadPtr body) {
       break;
     }
     default: {
-      stream_ << "Decoder does not exist for " << content_format->getAsString()
+      stream_ << "Decoder does not exist for " << content_format->getName()
               << " content format type" << endl;
     }
     }

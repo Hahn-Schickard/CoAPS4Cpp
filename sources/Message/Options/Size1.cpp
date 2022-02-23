@@ -1,33 +1,30 @@
 #include "Size1.hpp"
 #include "HSCUL/ByteArray.hpp"
+#include "HSCUL/Integer.hpp"
 
 using namespace std;
 using namespace HSCUL;
 namespace CoAP {
 Size1::Size1() : Size1(0) {}
 
-Size1::Size1(size_t value)
-    : Option(OptionNumber::SIZE_1, actualSize(value), false, false, false, 4),
+Size1::Size1(uint32_t value)
+    : Option(OptionNumber::SIZE_1, false, false, false,
+             actualSize((size_t)value), 4),
       value_(value) {}
 
 Size1::Size1(vector<uint8_t> value)
-    : Option(OptionNumber::SIZE_1, value.size(), false, false, false, 4) {
-  if (!value.empty()) {
-    uint64_t concat_value = 0;
-    uint8_t offset = 0;
-    for (auto byte : value) {
-      concat_value = concat_value | byte << offset;
-      offset += 8;
-    }
-    value_ = concat_value;
+    : Option(OptionNumber::SIZE_1, false, false, false, value.size(), 4),
+      value_(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
+
+vector<uint8_t> Size1::encode() {
+  if (value_ != 0) {
+    return toBytes(value_, ByteOrder::NetworkByteOrder);
+  } else {
+    return vector<uint8_t>();
   }
 }
 
-vector<uint8_t> Size1::getValue() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+string Size1::getValueAsString() { return to_string(value_); }
 
-string Size1::getAsString() { return to_string(value_); }
-
-uint64_t Size1::getAsLong() { return value_; }
+uint32_t Size1::getValue() { return value_; }
 } // namespace CoAP

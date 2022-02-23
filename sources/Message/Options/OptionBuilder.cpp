@@ -40,14 +40,8 @@ static constexpr auto PAYLOAD_MARKER = 0xFF;
 OptionPtr build(OptionNumber option, string value) {
   OptionPtr result;
   switch (option) {
-  case OptionNumber::IF_MATCH: {
-    return make_shared<IfMatch>(move(value));
-  }
   case OptionNumber::URI_HOST: {
     return make_shared<UriHost>(move(value));
-  }
-  case OptionNumber::ETAG: {
-    return make_shared<ETag>(move(value));
   }
   case OptionNumber::IF_NONE_MATCH: {
     return make_shared<IfNoneMatch>();
@@ -111,6 +105,22 @@ OptionPtr build(OptionNumber option, string value) {
   }
 }
 
+OptionPtr build(OptionNumber option, vector<uint8_t> value) {
+  switch (option) {
+  case OptionNumber::IF_MATCH: {
+    return make_shared<IfMatch>(move(value));
+  }
+  case OptionNumber::ETAG: {
+    return make_shared<ETag>(move(value));
+  }
+  default: {
+    string error_msg =
+        toString(option) + " does not accept vector<uint8_t> as a value!";
+    throw invalid_argument(error_msg);
+  }
+  }
+}
+
 OptionPtr build(OptionNumber option, uint16_t value) {
   switch (option) {
   case OptionNumber::CONTENT_FORMAT: {
@@ -125,20 +135,20 @@ OptionPtr build(OptionNumber option, uint16_t value) {
   default: {
     string error_msg =
         toString(option) + " does not accept uint16_t as a value!";
-    throw domain_error(error_msg);
+    throw invalid_argument(error_msg);
   }
   }
 }
 
-OptionPtr build(OptionNumber option, uint64_t value) {
+OptionPtr build(OptionNumber option, uint32_t value) {
   switch (option) {
   case OptionNumber::SIZE_1: {
     return make_shared<Size1>(value);
   }
   default: {
     string error_msg =
-        toString(option) + " does not accept uint64_t as a value!";
-    throw domain_error(error_msg);
+        toString(option) + " does not accept uint32_t as a value!";
+    throw invalid_argument(error_msg);
   }
   }
 }
@@ -151,14 +161,15 @@ OptionPtr build(OptionNumber option, OptionPtr value) {
         auto content_format = dynamic_pointer_cast<ContentFormat>(value);
         return make_shared<Accept>(content_format->getIndex());
       } else {
-        throw domain_error("Accept Option can only be built with ContentFormat "
-                           "Option as it's value");
+        throw invalid_argument(
+            "Accept Option can only be built with ContentFormat "
+            "Option as it's value");
       }
     }
     default: {
       string error_msg =
           toString(option) + " does not accept OptionPtr as a value!";
-      throw domain_error(error_msg);
+      throw invalid_argument(error_msg);
     }
     }
   } else {
@@ -247,7 +258,7 @@ vector<uint8_t> encode(Options options) {
                     static_cast<uint16_t>(previous_option->getOptionNumber());
       vector<uint8_t> header = makeOptionHeader(offset, option->size());
       result.insert(result.end(), header.begin(), header.end());
-      vector<uint8_t> value = option->getValue();
+      vector<uint8_t> value = option->encode();
       result.insert(result.end(), value.begin(), value.end());
       previous_option = option;
     }

@@ -8,16 +8,19 @@
 
 namespace CoAP {
 class MaxAge : public Option {
-  uint64_t value_;
+  uint32_t value_;
 
 public:
   MaxAge();
-  MaxAge(size_t value);
+
+  MaxAge(uint32_t value);
+
   MaxAge(std::vector<uint8_t> value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
-  uint64_t getAsLong();
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  uint64_t getValue();
 };
 } // namespace CoAP
 

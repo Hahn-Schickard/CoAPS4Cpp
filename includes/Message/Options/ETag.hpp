@@ -7,14 +7,17 @@
 
 namespace CoAP {
 class ETag : public Option {
-  std::string value_; // opaque type
+  std::vector<uint8_t> value_;
 
 public:
   ETag();
-  ETag(std::string value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
+  ETag(std::vector<uint8_t> value);
+
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  std::vector<uint8_t> getValue();
 };
 
 } // namespace CoAP

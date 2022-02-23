@@ -16,9 +16,10 @@ public:
   UriPort(uint16_t value);
   UriPort(std::vector<uint8_t> value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
-  uint16_t getAsShort();
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  uint16_t getValue();
 };
 } // namespace CoAP
 

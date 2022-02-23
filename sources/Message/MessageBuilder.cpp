@@ -52,7 +52,7 @@ void MessageBuilder::addOption(OptionNumber option, uint16_t value) {
   options_ += build(option, value);
 }
 
-void MessageBuilder::addOption(OptionNumber option, uint64_t value) {
+void MessageBuilder::addOption(OptionNumber option, uint32_t value) {
   options_ += build(option, value);
 }
 void MessageBuilder::addOption(OptionNumber option, OptionPtr value) {

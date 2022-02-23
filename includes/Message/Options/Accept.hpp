@@ -19,9 +19,10 @@ public:
   Accept(uint16_t content_format_index);
   Accept(std::vector<uint8_t> bytes);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
-  ContentFormatPtr getAcceptableContentFormat();
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  ContentFormatPtr getValue();
 
   friend bool operator==(const Accept &lhs, const Accept &rhs);
 };

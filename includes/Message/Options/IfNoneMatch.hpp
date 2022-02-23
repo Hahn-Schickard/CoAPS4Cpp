@@ -8,10 +8,8 @@
 namespace CoAP {
 class IfNoneMatch : public Option {
 public:
-  IfNoneMatch();
-
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
+  IfNoneMatch()
+      : Option(OptionNumber::IF_NONE_MATCH, true, false, false, 0, 0) {}
 };
 
 } // namespace CoAP

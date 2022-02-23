@@ -253,19 +253,19 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       OptionPtr result;
       switch (option_number) {
       case OptionNumber::IF_MATCH: {
-        string option_value = string(option.begin() + option_size,
+        vector<uint8_t> option_value(option.begin() + option_size,
                                      option.begin() + option_size + length);
         result = make_shared<IfMatch>(option_value);
         break;
       }
       case OptionNumber::URI_HOST: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<UriHost>(option_value);
         break;
       }
       case OptionNumber::ETAG: {
-        string option_value = string(option.begin() + option_size,
+        vector<uint8_t> option_value(option.begin() + option_size,
                                      option.begin() + option_size + length);
         result = make_shared<ETag>(option_value);
         break;
@@ -281,14 +281,14 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
         break;
       }
       case OptionNumber::LOCATION_PATH: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<LocationPath>(option_value);
         break;
       }
       case OptionNumber::URI_PATH: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<UriPath>(option_value);
         break;
       }
@@ -305,8 +305,8 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
         break;
       }
       case OptionNumber::URI_QUERY: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<UriQuery>(option_value);
         break;
       }
@@ -317,20 +317,20 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
         break;
       }
       case OptionNumber::LOCATION_QUERY: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<LocationQuery>(option_value);
         break;
       }
       case OptionNumber::PROXY_URI: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<ProxyUri>(option_value);
         break;
       }
       case OptionNumber::PROXY_SCHEME: {
-        string option_value = string(option.begin() + option_size,
-                                     option.begin() + option_size + length);
+        auto option_value = string(option.begin() + option_size,
+                                   option.begin() + option_size + length);
         result = make_shared<ProxyScheme>(option_value);
         break;
       }
@@ -341,7 +341,9 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
         break;
       }
       case OptionNumber::RESERVED:
-      default: { throw runtime_error("Option number was not set"); }
+      default: {
+        throw runtime_error("Option number was not set");
+      }
       }
       option.erase(option.begin(),
                    option.begin() + option_size + result->size());

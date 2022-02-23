@@ -6,40 +6,26 @@ using namespace std;
 using namespace HSCUL;
 namespace CoAP {
 
-Accept::Accept() : Option(OptionNumber::ACCEPT, 2, true, false, false, 2) {}
+Accept::Accept() : Option(OptionNumber::ACCEPT, true, false, false, 2, 2) {}
 
 Accept::Accept(ContentFormatPtr format_type)
-    : Option(OptionNumber::ACCEPT, 2, true, false, false, 2),
+    : Option(OptionNumber::ACCEPT, true, false, false, 2, 2),
       value_(format_type) {}
 
 Accept::Accept(vector<uint8_t> bytes)
-    : Option(OptionNumber::ACCEPT, bytes.size(), true, false, false, 2) {
-  if (!bytes.empty()) {
-    uint16_t content_format_index;
-    if (bytes.size() > 2) {
-      throw invalid_argument(
-          "Accept constructor argument can not be larger than 2 bytes!");
-    } else if (bytes.size() == 2) {
-      content_format_index = bytes[0] << 8 | bytes[1];
-    } else {
-      content_format_index = bytes[0];
-    }
-    value_ = make_shared<ContentFormat>(content_format_index);
-  } else {
-    throw invalid_argument("Accept constructor argument can not be empty");
-  }
-}
+    : Option(OptionNumber::ACCEPT, true, false, false, bytes.size(), 2),
+      value_(make_shared<ContentFormat>(bytes)) {}
 
 Accept::Accept(uint16_t content_format_index)
     : Option(OptionNumber::ACCEPT, actualSize((size_t)content_format_index),
              true, false, false, 2),
       value_(make_shared<ContentFormat>(content_format_index)) {}
 
-vector<uint8_t> Accept::getValue() { return value_->getValue(); }
+vector<uint8_t> Accept::encode() { return value_->encode(); }
 
-string Accept::getAsString() { return value_->getAsString(); }
+string Accept::getValueAsString() { return value_->getValueAsString(); }
 
-ContentFormatPtr Accept::getAcceptableContentFormat() { return value_; }
+ContentFormatPtr Accept::getValue() { return value_; }
 
 bool operator==(const Accept &lhs, const Accept &rhs) {
   return ((lhs.value_ == rhs.value_) ? true : false);

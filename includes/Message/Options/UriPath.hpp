@@ -13,8 +13,10 @@ public:
   UriPath();
   UriPath(std::string value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  std::string getValue();
 };
 
 } // namespace CoAP

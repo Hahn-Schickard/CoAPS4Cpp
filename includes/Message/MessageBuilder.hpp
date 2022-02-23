@@ -102,7 +102,9 @@ struct MessageBuilder {
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
-   * on a given option number and value
+   * on a given option number and assigns it a string value
+   *
+   * @see build(OptionNumber, std::string);
    *
    * @param option
    * @param value
@@ -111,7 +113,20 @@ struct MessageBuilder {
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
-   * on a given option number and value
+   * on a given option number and assigns it a opaque value
+   *
+   * @see build(OptionNumber, std::vector<uint8_t>);
+   *
+   * @param option
+   * @param value
+   */
+  void addOption(OptionNumber option, std::vector<uint8_t> value);
+
+  /**
+   * @brief Expands current CoAP Option pack by creating a new CoAP option based
+   * on a given option number and assigns it a uint16_t value
+   *
+   * @see build(OptionNumber, uint16_t);
    *
    * @param option
    * @param value
@@ -120,16 +135,20 @@ struct MessageBuilder {
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
-   * on a given option number and value
+   * on a given option number and assigns it a uint32_t value
+   *
+   * @see build(OptionNumber, uint32_t);
    *
    * @param option
    * @param value
    */
-  void addOption(OptionNumber option, uint64_t value);
+  void addOption(OptionNumber option, uint32_t value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
-   * on a given option number and value
+   * on a given option number and assigns it a OptionPtr value
+   *
+   * @see build(OptionNumber, OptionPtr);
    *
    * @param option
    * @param value

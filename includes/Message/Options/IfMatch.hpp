@@ -7,11 +7,15 @@
 
 namespace CoAP {
 class IfMatch : public Option {
-  std::string value_; // opaque type
+  std::vector<uint8_t> value_;
 
 public:
   IfMatch();
-  IfMatch(std::string value);
+
+  IfMatch(std::vector<uint8_t> value);
+
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
 
   std::vector<uint8_t> getValue() override;
   std::string getAsString() override;

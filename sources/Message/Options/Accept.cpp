@@ -1,4 +1,5 @@
 #include "Accept.hpp"
+#include "SupportedContentFormats.hpp"
 
 #include "HSCUL/System.hpp"
 
@@ -6,7 +7,7 @@ using namespace std;
 using namespace HSCUL;
 namespace CoAP {
 
-Accept::Accept() : Option(OptionNumber::ACCEPT, true, false, false, 2, 2) {}
+Accept::Accept() : Accept(ContentFormatEncodings::PlainText::index) {}
 
 Accept::Accept(ContentFormatPtr format_type)
     : Option(OptionNumber::ACCEPT, true, false, false, 2, 2),

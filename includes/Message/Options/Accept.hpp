@@ -18,8 +18,27 @@ class Accept : public Option {
   ContentFormatPtr value_;
 
 public:
+  /**
+   * @brief Sets acceptable content format as Plain-Text
+   *
+   */
   Accept();
+
+  /**
+   * @brief Uses given ContentFormatPtr as acceptable content format
+   *
+   * @param format_type
+   */
   Accept(ContentFormatPtr format_type);
+
+  /**
+   * @brief Sets acceptable content format based on a given index.
+   *
+   * @see SupportedContentFormats::getSupportedContentFormat() for supported
+   * values
+   *
+   * @param value
+   */
   Accept(uint16_t content_format_index);
 
   /**

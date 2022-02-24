@@ -16,6 +16,8 @@
 namespace CoAP {
 /**
  * @defgroup CoAP_Content_Format Content Format Definitions
+ * Contains all of the natively supported Payload Content Format types
+ * definitions as well as their encoders and decoders
  * @addtogroup CoAP_Content_Format
  * @{
  */

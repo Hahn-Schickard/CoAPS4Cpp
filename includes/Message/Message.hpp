@@ -14,6 +14,9 @@
 namespace CoAP {
 /**
  * @defgroup CoAP_Message Message Definitions
+ * Contains all of the definitions that model a CoAP Datagram as defined in
+ * RFC7252 and it's companion standards as well as utility functions to simplify
+ * working with modeled entities
  * @addtogroup CoAP_Message
  * @{
  */

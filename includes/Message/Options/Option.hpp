@@ -11,6 +11,9 @@
 namespace CoAP {
 /**
  * @defgroup CoAP_Options Option Definitions
+ * Contains all of the natively supported Option types as well as their
+ * encoders and various utility functions to simplify working with Option
+ * entities
  * @addtogroup CoAP_Options
  * @{
  */

@@ -14,6 +14,8 @@
 namespace CoAP {
 /**
  * @defgroup CoAP_Socket Socket Definitions
+ * Contains the main interface definition, it's configuration as well as
+ * custom exception types that may be thrown when using the interface
  * @addtogroup CoAP_Socket
  * @{
  */

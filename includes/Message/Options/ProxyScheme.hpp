@@ -7,6 +7,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Specifies URI Scheme when using forwarding proxy requests
  *
  * @see https://datatracker.ietf.org/doc/html/rfc7252/#section-5.7
@@ -38,6 +43,6 @@ public:
 
   std::string getValue();
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_PROXY_SCHEME_DEFINITION_HPP

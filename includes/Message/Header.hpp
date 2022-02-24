@@ -8,6 +8,10 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 struct Network_IO_Exception : public std::runtime_error {
   Network_IO_Exception(std::string const &message);
@@ -161,12 +165,15 @@ public:
 };
 
 using HeaderPtr = std::shared_ptr<Header>;
+/** @}*/
 } // namespace CoAP
 
 namespace std {
+/**
+ * @ingroup  CoAP_Message
+ */
 template <> struct hash<CoAP::Header> {
   size_t operator()(const CoAP::Header &value) const;
 };
 } // namespace std
-
 #endif //__COAP_HEADER_DEFINITION_HPP

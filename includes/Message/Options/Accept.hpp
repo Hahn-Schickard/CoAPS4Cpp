@@ -11,6 +11,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Indicates a Content-Format that is acceptable to the client
  *
  */
@@ -63,6 +68,6 @@ public:
 
   friend bool operator==(const Accept &lhs, const Accept &rhs);
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_ACCEPT_DEFINITION_HPP

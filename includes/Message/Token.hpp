@@ -6,6 +6,10 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 struct Token {
   /**
@@ -56,6 +60,6 @@ private:
 };
 
 using TokenPtr = std::shared_ptr<Token>;
-
+/** @}*/
 } // namespace CoAP
 #endif //__COAP_TOKEN_DEFINITION_HPP

@@ -7,6 +7,10 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 /**
  * @brief Models CoAP Message Payload
@@ -70,12 +74,15 @@ private:
 };
 
 using PayloadPtr = std::shared_ptr<Payload>;
+/** @}*/
 } // namespace CoAP
 
 namespace std {
+/**
+ * @ingroup  CoAP_Message
+ */
 template <> struct hash<CoAP::Payload> {
   size_t operator()(CoAP::Payload &value) const;
 };
 } // namespace std
-
 #endif //__COAP_MESSAGE_PAYLOAD_HPP

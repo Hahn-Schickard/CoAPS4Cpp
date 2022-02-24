@@ -9,6 +9,12 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @defgroup CoAP_Options Option Definitions
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
 enum class OptionNumber : uint16_t {
   RESERVED = 0,        /*!< RFC7252 */
   IF_MATCH = 1,        /*!< RFC7252 */
@@ -83,12 +89,15 @@ public:
 
 using OptionPtr = std::shared_ptr<Option>;
 using Options = std::multimap<OptionNumber, OptionPtr>;
+/** @}*/
 } // namespace CoAP
 
 namespace std {
+/**
+ * @ingroup  CoAP_Options
+ */
 template <> struct hash<CoAP::Option> {
   size_t operator()(CoAP::Option &value) const;
 };
 } // namespace std
-
 #endif //__COAP_OPTION_DEFINITIONS_HPP

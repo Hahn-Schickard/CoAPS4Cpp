@@ -7,6 +7,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief  Specifies one argument parameterizing the resource
  *
  */
@@ -34,7 +39,6 @@ public:
 
   std::string getValue();
 };
-
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_URI_QUERY_DEFINITION_HPP

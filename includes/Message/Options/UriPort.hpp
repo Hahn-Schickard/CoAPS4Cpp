@@ -9,6 +9,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Specifies the transport-layer port number of the resource
  *
  */
@@ -46,6 +51,6 @@ public:
 
   uint16_t getValue();
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_URI_PORT_DEFINITION_HPP

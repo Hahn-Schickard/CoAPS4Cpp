@@ -7,6 +7,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Specifies one segment of the absolute path to the resource.
  *
  */
@@ -35,6 +40,6 @@ public:
 
   std::string getValue();
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_LOCATION_PATH_DEFINITION_HPP

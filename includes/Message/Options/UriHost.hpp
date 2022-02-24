@@ -7,6 +7,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Specifies the Internet host of the resource being requested
  *
  */
@@ -35,5 +40,6 @@ public:
 
   std::string getValue();
 };
+/** @}*/
 } // namespace CoAP
 #endif //__COAP_OPTION_URI_HOST_DEFINITION_HPP

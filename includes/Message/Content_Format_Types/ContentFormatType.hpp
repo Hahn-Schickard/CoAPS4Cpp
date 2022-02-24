@@ -14,6 +14,11 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @defgroup CoAP_Content_Format Content Format Definitions
+ * @addtogroup CoAP_Content_Format
+ * @{
+ */
 struct WrongContentFormatTypeDecoder : public std::domain_error {
   WrongContentFormatTypeDecoder(const std::string &expected_format_type,
                                 ContentFormatPtr actual_format_type)
@@ -84,6 +89,6 @@ template <typename Format> Format decode(PayloadPtr payload) {
 template <typename Format> PayloadPtr encode(Format content) {
   throw UnsupportedContentFormatTypeEncoder(getTypeName(Format()));
 }
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_CONTENT_FORMAT_TYPE_HPP

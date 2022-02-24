@@ -12,6 +12,10 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Options
+ * @{
+ */
 
 struct UnsupportedContentFormat : public std::domain_error {
   UnsupportedContentFormat(uint16_t format_id)
@@ -69,6 +73,6 @@ public:
 };
 
 using ContentFormatPtr = std::shared_ptr<ContentFormat>;
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_CONTENT_FORMAT_DEFINITION_HPP

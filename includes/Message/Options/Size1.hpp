@@ -9,6 +9,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Indicates the resource representation size in a request.
  *
  */
@@ -46,7 +51,6 @@ public:
 
   uint32_t getValue();
 };
-
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_SIZE1_DEFINITION_HPP

@@ -7,6 +7,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Used to make a request to a forward-proxy.
  *
  * The option value is an absolute-URI in string fromat, @see
@@ -40,6 +45,6 @@ public:
 
   std::string getValue();
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_PROXY_URI_DEFINITION_HPP

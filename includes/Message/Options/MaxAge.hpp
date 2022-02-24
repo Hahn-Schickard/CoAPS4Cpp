@@ -8,6 +8,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Indicates the maximum time a response may be cached before it is
  * considered not fresh
  *
@@ -47,6 +52,6 @@ public:
 
   uint64_t getValue();
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_MAX_AGE_DEFINITION_HPP

@@ -5,6 +5,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
  * @brief Used to make a conditional request on the current existence or value
  * of an ETag for one or more representations of the target resource.
  *
@@ -48,5 +53,6 @@ public:
 
   std::vector<uint8_t> getValue();
 };
+/** @}*/
 } // namespace CoAP
 #endif //__COAP_OPTION_IF_MATCH_DEFINITION_HPP

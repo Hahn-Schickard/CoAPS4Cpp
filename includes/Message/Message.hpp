@@ -12,6 +12,11 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @defgroup CoAP_Message Message Definitions
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 /**
  * @brief Models CoAP Datagram as defined in RFC7252.
@@ -69,12 +74,15 @@ private:
 };
 
 using MessagePtr = std::shared_ptr<Message>;
+/** @}*/
 } // namespace CoAP
 
 namespace std {
+/**
+ * @ingroup  CoAP_Message
+ */
 template <> struct hash<CoAP::Message> {
   size_t operator()(const CoAP::Message &value) const;
 };
 } // namespace std
-
 #endif //__COAP_MESSAGE_DEFINITION_HPP

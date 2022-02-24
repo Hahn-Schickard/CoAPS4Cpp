@@ -5,6 +5,10 @@
 #include "Nonempty_Pointer/NonemptyPtr.hpp"
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 /**
  * @brief CoAP Message Builder
@@ -216,6 +220,6 @@ private:
   Options options_;
   PayloadPtr payload_;
 };
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_MESSAGE_BUILDER_HPP

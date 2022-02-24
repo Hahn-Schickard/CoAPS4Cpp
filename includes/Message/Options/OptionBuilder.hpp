@@ -9,7 +9,10 @@
 #include <stdexcept>
 
 namespace CoAP {
-
+/**
+ * @addtogroup CoAP_Options
+ * @{
+ */
 struct OptionIsNotImplemented : public std::domain_error {
   OptionIsNotImplemented(std::string const &option_name)
       : std::domain_error(std::string("Option " + option_name +
@@ -104,6 +107,6 @@ OptionPtr build(OptionNumber option, OptionPtr value);
  * @return Options&
  */
 Options &operator+=(Options &buffer, const OptionPtr &option);
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_BUILDER_HPP

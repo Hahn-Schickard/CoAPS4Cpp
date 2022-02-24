@@ -12,7 +12,11 @@
 #include <string>
 
 namespace CoAP {
-
+/**
+ * @defgroup CoAP_Socket Socket Definitions
+ * @addtogroup CoAP_Socket
+ * @{
+ */
 struct MessageAlreadyDispatched : std::runtime_error {
   MessageAlreadyDispatched(MessagePtr message);
 
@@ -329,6 +333,6 @@ private:
 };
 
 using SocketPtr = std::shared_ptr<Socket>;
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_SERVER_HPP

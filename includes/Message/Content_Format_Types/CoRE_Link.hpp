@@ -7,6 +7,10 @@
 #include <unordered_map>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Content_Format
+ * @{
+ */
 
 struct CoRE_LinkTargetNotFound : public std::runtime_error {
   CoRE_LinkTargetNotFound(std::string parsed_string);
@@ -124,6 +128,6 @@ private:
 
 template <> CoRE_Links decode(PayloadPtr payload);
 template <> PayloadPtr encode(CoRE_Links content);
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_CORE_LINK_HPP

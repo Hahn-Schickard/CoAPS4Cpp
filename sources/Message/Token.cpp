@@ -52,4 +52,9 @@ std::string Token::hexify() const { return HSCUL::hexify(bytes_); }
 size_t Token::hash() const { return std::hash<vector<uint8_t>>{}(bytes_); }
 
 uint8_t Token::size() const { return bytes_.size(); }
+
+namespace std {
+size_t hash<CoAP::Token>::operator()(CoAP::Token &value) const {
+  return value.hash();
+}
 } // namespace CoAP

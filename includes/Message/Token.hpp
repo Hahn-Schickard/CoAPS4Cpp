@@ -62,4 +62,13 @@ private:
 using TokenPtr = std::shared_ptr<Token>;
 /** @}*/
 } // namespace CoAP
+
+namespace std {
+/**
+ * @ingroup  CoAP_Message
+ */
+template <> struct hash<CoAP::Token> {
+  size_t operator()(CoAP::Token &value) const;
+};
+} // namespace std
 #endif //__COAP_TOKEN_DEFINITION_HPP

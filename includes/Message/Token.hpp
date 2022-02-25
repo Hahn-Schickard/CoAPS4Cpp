@@ -42,9 +42,6 @@ public:
   /**
    * @brief Get Message Token as a byte array
    *
-   * @attention if set_byte_order is set to true, resulting byte array will be
-   * converted from Network Byte Order (MSB First) into Host Byte Order, which
-   * might be LSB or MSB first, depending on the host machine architecture
    *
    * @param as_nbo - if true, converts byte array from Host Byte Order into
    * Network Byte Order
@@ -55,6 +52,7 @@ public:
   std::string hexify() const;
   size_t hash() const;
   uint8_t size() const;
+  TokenSize tokenSize() const;
 
 private:
   std::vector<uint8_t> bytes_; // Saved in to Host Byte Order

@@ -32,11 +32,7 @@ Token::Token(vector<uint8_t> bytes) {
                        " bytes exceeds maximum token size of 8 bytes";
     throw overflow_error(error_msg);
   }
-  if (set_byte_order) {
   bytes_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
-  } else {
-    bytes_ = bytes;
-  }
 }
 
 vector<uint8_t> Token::getBytes(bool as_nbo) const {
@@ -52,6 +48,10 @@ string Token::hexify() const { return HSCUL::hexify(bytes_); }
 size_t Token::hash() const { return std::hash<vector<uint8_t>>{}(bytes_); }
 
 uint8_t Token::size() const { return bytes_.size(); }
+
+Token::TokenSize Token::tokenSize() const {
+  return static_cast<TokenSize>(size());
+}
 
 } // namespace CoAP
 

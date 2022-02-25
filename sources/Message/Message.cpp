@@ -23,7 +23,7 @@ vector<uint8_t> Message::toPacket() {
 
   if ((header_->getTokenLength() != 0)) {
     // get token bytes in Network Byte Order
-    auto token_bytes = token_->getBytes(false);
+    auto token_bytes = token_->getBytes(true);
     result.insert(result.end(), token_bytes.begin(), token_bytes.end());
   }
 

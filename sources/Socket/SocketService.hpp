@@ -103,7 +103,7 @@ TokenPtr processToken(vector<uint8_t> &udp_datagram, uint8_t token_length) {
     if (token_length > 0) {
       auto token_datagram = extractSubvector(udp_datagram, token_length);
       // extracted datagram MUST be set to Network Byte Order
-      return make_shared<Token>(token_datagram, false);
+      return make_shared<Token>(token_datagram);
     }
   }
   return TokenPtr();

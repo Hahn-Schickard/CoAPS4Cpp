@@ -26,21 +26,21 @@ Token::Token(TokenSize token_size) {
   }
 }
 
-Token::Token(vector<uint8_t> bytes, bool set_byte_order) {
+Token::Token(vector<uint8_t> bytes) {
   if (bytes.size() > MAX_TOKEN_SIZE) {
     string error_msg = "Given byte array of " + to_string(bytes.size()) +
                        " bytes exceeds maximum token size of 8 bytes";
     throw overflow_error(error_msg);
   }
   if (set_byte_order) {
-    bytes_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
+  bytes_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
   } else {
     bytes_ = bytes;
   }
 }
 
-vector<uint8_t> Token::getBytes(bool set_byte_order) const {
-  if (set_byte_order) {
+vector<uint8_t> Token::getBytes(bool as_nbo) const {
+  if (as_nbo) {
     return setByteOrder(bytes_, ByteOrder::NetworkByteOrder);
   } else {
     return bytes_;

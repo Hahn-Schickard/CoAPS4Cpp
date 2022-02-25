@@ -12,7 +12,7 @@ UriPort::UriPort(uint16_t value)
              actualSize((size_t)value), 2),
       value_(value) {}
 
-UriPort::UriPort(std::vector<uint8_t> value)
+UriPort::UriPort(vector<uint8_t> value)
     : Option(OptionNumber::URI_PORT, true, false, true, value.size(), 2),
       value_(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 

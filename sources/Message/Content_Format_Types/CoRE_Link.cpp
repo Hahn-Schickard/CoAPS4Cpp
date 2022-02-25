@@ -88,7 +88,7 @@ CoRE_Link::CoRE_Link(string utf_8_string)
     : target_(makeTarget(utf_8_string)),
       attributes_(makeAttributes(utf_8_string)) {}
 
-CoRE_Link::CoRE_Link(std::string target, CoRE_Link::Attributes attributes)
+CoRE_Link::CoRE_Link(string target, CoRE_Link::Attributes attributes)
     : target_(target), attributes_(attributes) {}
 
 string CoRE_Link::getTarget() { return target_; }

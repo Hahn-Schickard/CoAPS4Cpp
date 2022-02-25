@@ -11,7 +11,7 @@ Payload::Payload(uint16_t format_type_index, vector<uint8_t> bytes,
     : Payload(make_shared<ContentFormat>(format_type_index), bytes,
               set_byte_order) {}
 
-Payload::Payload(ContentFormatPtr content_format, std::vector<uint8_t> bytes,
+Payload::Payload(ContentFormatPtr content_format, vector<uint8_t> bytes,
                  bool set_byte_order)
     : format_type_(content_format) {
   if (set_byte_order) {

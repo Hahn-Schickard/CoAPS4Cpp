@@ -52,7 +52,7 @@ using ReceptionHandler = function<void(MessagePtr)>;
 using Inbox = Threadsafe::HashSet<CoAP::Message>;
 using InboxPtr = shared_ptr<Inbox>;
 
-struct PayloadMarkerDetected : public std::exception {
+struct PayloadMarkerDetected : public exception {
   const char *what() const throw() { return "Payload Marker Detected"; }
 };
 

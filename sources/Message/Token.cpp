@@ -26,7 +26,7 @@ Token::Token(TokenSize token_size) {
   }
 }
 
-Token::Token(std::vector<uint8_t> bytes, bool set_byte_order) {
+Token::Token(vector<uint8_t> bytes, bool set_byte_order) {
   if (bytes.size() > MAX_TOKEN_SIZE) {
     string error_msg = "Given byte array of " + to_string(bytes.size()) +
                        " bytes exceeds maximum token size of 8 bytes";
@@ -39,7 +39,7 @@ Token::Token(std::vector<uint8_t> bytes, bool set_byte_order) {
   }
 }
 
-std::vector<uint8_t> Token::getBytes(bool set_byte_order) const {
+vector<uint8_t> Token::getBytes(bool set_byte_order) const {
   if (set_byte_order) {
     return setByteOrder(bytes_, ByteOrder::NetworkByteOrder);
   } else {
@@ -47,7 +47,7 @@ std::vector<uint8_t> Token::getBytes(bool set_byte_order) const {
   }
 }
 
-std::string Token::hexify() const { return HSCUL::hexify(bytes_); }
+string Token::hexify() const { return HSCUL::hexify(bytes_); }
 
 size_t Token::hash() const { return std::hash<vector<uint8_t>>{}(bytes_); }
 

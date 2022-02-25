@@ -171,7 +171,7 @@ void Socket::start() { socket_->start(); }
 
 void Socket::stop() { socket_->stop(); }
 
-std::future<MessagePtr> Socket::request(MessagePtr message) {
+future<MessagePtr> Socket::request(MessagePtr message) {
   if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
     return socket_->request(message);
   } else {

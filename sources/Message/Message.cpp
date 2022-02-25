@@ -10,13 +10,11 @@ using namespace HSCUL;
 namespace CoAP {
 static constexpr uint8_t PAYLOAD_MARKER = 0xFF;
 
-Message::Message(std::string address_ip, unsigned int address_port,
-                 HeaderPtr header)
+Message::Message(string address_ip, unsigned int address_port, HeaderPtr header)
     : address_ip_(address_ip), address_port_(address_port), header_(header) {}
 
-Message::Message(std::string address_ip, unsigned int address_port,
-                 TokenPtr token, HeaderPtr header, Options options,
-                 PayloadPtr payload)
+Message::Message(string address_ip, unsigned int address_port, TokenPtr token,
+                 HeaderPtr header, Options options, PayloadPtr payload)
     : address_ip_(address_ip), address_port_(address_port), token_(token),
       header_(header), options_(options), payload_(payload) {}
 

@@ -31,6 +31,14 @@ struct MessageBuilder {
   MessageBuilder(std::string address_ip, unsigned int address_port);
 
   /**
+   * @brief Generates and asssings a random CoAP Token based on a given token
+   * size value. Overrides any previous Token, that might have been assigned
+   *
+   * @param token_size
+   */
+  void addToken(Token::TokenSize token_size);
+
+  /**
    * @brief Assigns a given CoAP Token to the message. Overrides any previous
    * Token, that might have been assigned
    *
@@ -42,12 +50,14 @@ struct MessageBuilder {
    * @brief Creates and assigns a CoAP Token to the message. Overrides any
    * previous Token, that might have been assigned
    *
-   * @see Token(std::vector<uint8_t>,bool)
+   *
+   * @attention Given byte array is assumed to be in Network Byte Order, and
+   * thus is internally converted into Host Byte Order by the constructor,
+   * @see Token(std::vector<uint8_t>)
    *
    * @param bytes
-   * @param set_byte_order
    */
-  void addToken(std::vector<uint8_t> bytes, bool set_byte_order = true);
+  void addToken(std::vector<uint8_t> bytes);
 
   /**
    * @brief Assigns a given CoAP Header to the message. Overrides any previous
@@ -71,30 +81,48 @@ struct MessageBuilder {
   void addHeader(MessageType type, CodeType code_type);
 
   /**
-   * @brief Creates and assigns a CoAP Header to the message. Overrides any
-   * previous Header, that might have been assigned
+   * @brief Creates and assigns a CoAP Header with a given token size to to
+   * the message. Overrides any previous Header, that might have been assigned.
+   * Generates and overides any existing Token with a new Token based on a given
+   * token size
    *
    * @see Header(MessageType, uint8_t, CodeType)
    *
    * @param type
-   * @param token_length
    * @param code_type
+   * @param token_size
    */
-  void addHeader(MessageType type, uint8_t token_length, CodeType code_type);
+  void addHeader(MessageType type, CodeType code_type,
+                 Token::TokenSize token_size);
 
   /**
-   * @brief Creates and assigns a CoAP Header to the message. Overrides any
-   * previous Header, that might have been assigned
+   * @brief Creates and assigns a CoAP Header with a given message id. Overrides
+   * any previous Header, that might have been assigned.
+   *
+   * @see Header(MessageType, uint8_t, CodeType, uint16_t);
+   * @throws std::runtime_error if no CoAP Token has been assigned
+   *
+   * @param type
+   * @param code_type
+   * @param message_id
+   */
+  void addHeader(MessageType type, CodeType code_type, uint16_t message_id);
+
+  /**
+   * @brief Creates and assigns a CoAP Header with a given message id and token
+   * size to the message. Overrides any previous Header, that might have been
+   * assigned. Generates and overides any existing Token with a new Token based
+   * on a given token size
    *
    * @see Header(MessageType, uint8_t, CodeType, uint16_t)
    *
    * @param type
-   * @param token_length
    * @param code_type
    * @param message_id
+   * @param token_size
    */
-  void addHeader(MessageType type, uint8_t token_length, CodeType code_type,
-                 uint16_t message_id);
+  void addHeader(MessageType type, CodeType code_type, uint16_t message_id,
+                 Token::TokenSize token_size);
 
   /**
    * @brief Assigns a given CoAP Option pack to the message. Does NOT overide

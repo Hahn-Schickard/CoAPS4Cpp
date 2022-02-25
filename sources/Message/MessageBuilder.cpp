@@ -8,10 +8,14 @@ namespace CoAP {
 MessageBuilder::MessageBuilder(string address_ip, unsigned int address_port)
     : ip_(address_ip), port_(address_port) {}
 
+void MessageBuilder::addToken(Token::TokenSize token_size) {
+  token_ = make_shared<Token>(token_size);
+}
+
 void MessageBuilder::addToken(NonemptyTokenPtr token) { token_ = token.base(); }
 
-void MessageBuilder::addToken(vector<uint8_t> bytes, bool set_byte_order) {
-  token_ = make_shared<Token>(bytes, set_byte_order);
+void MessageBuilder::addToken(vector<uint8_t> bytes) {
+  token_ = make_shared<Token>(bytes);
 }
 
 void MessageBuilder::addHeader(NonemptyHeaderPtr header) {
@@ -28,14 +32,28 @@ void MessageBuilder::addHeader(MessageType type, CodeType code_type) {
   }
 }
 
-void MessageBuilder::addHeader(MessageType type, uint8_t token_length,
-                               CodeType code_type) {
-  header_ = make_shared<Header>(type, token_length, code_type);
+void MessageBuilder::addHeader(MessageType type, CodeType code_type,
+                               Token::TokenSize token_size) {
+  token_ = make_shared<Token>(token_size);
+  header_ = make_shared<Header>(type, token_->size(), code_type);
 }
 
-void MessageBuilder::addHeader(MessageType type, uint8_t token_length,
-                               CodeType code_type, uint16_t message_id) {
-  header_ = make_shared<Header>(type, token_length, code_type, message_id);
+void MessageBuilder::addHeader(MessageType type, CodeType code_type,
+                               uint16_t message_id) {
+  if (token_) {
+    header_ = make_shared<Header>(type, token_->size(), code_type, message_id);
+  } else {
+    string error_msg = "Could not build a CoAP Message Header for " + ip_ +
+                       ":" + to_string(port_) + " no token was assigned";
+    throw runtime_error(error_msg);
+  }
+}
+
+void MessageBuilder::addHeader(MessageType type, CodeType code_type,
+                               uint16_t message_id,
+                               Token::TokenSize token_size) {
+  token_ = make_shared<Token>(token_size);
+  header_ = make_shared<Header>(type, token_->size(), code_type, message_id);
 }
 
 void MessageBuilder::addOptions(Options options) {

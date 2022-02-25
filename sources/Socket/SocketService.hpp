@@ -27,6 +27,8 @@
 #include "HSCUL/String.hpp"
 #include "Threadsafe_Containers/HashSet.hpp"
 
+#define ASIO_NO_DEPRECATED
+
 #include <asio.hpp>
 #include <functional>
 #include <memory>
@@ -452,10 +454,11 @@ struct SocketService {
                  message->getHeader()->getMessageID(),
                  sender_endpoint_.address().to_string(),
                  sender_endpoint_.port());
-    auto outgoing_datagram_ = message->toPacket();
+    const auto outgoing_datagram = message->toPacket();
+    auto buffer = asio::buffer(outgoing_datagram);
     auto bytes_sent = socket_->async_send_to(
-        asio::buffer(outgoing_datagram_),
-        udp::endpoint(asio::ip::address::from_string(message->getAddressIP()),
+        buffer,
+        udp::endpoint(asio::ip::make_address(message->getAddressIP()),
                       message->getAddressPort()),
         asio::use_future);
     return bytes_sent;

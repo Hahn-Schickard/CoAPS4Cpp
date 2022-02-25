@@ -11,7 +11,8 @@ namespace CoAP {
  * @{
  */
 
-struct Token {
+class Token {
+public:
   /**
    * @brief Specifies all viable Token Sizes in bytes
    *

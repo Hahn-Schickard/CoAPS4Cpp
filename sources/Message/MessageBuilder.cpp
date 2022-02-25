@@ -60,7 +60,7 @@ void MessageBuilder::addOption(OptionNumber option, OptionPtr value) {
 void MessageBuilder::resetOptions() { options_.clear(); }
 
 void MessageBuilder::addPayload(NonemptyPayloadPtr payload) {
-  payload_ = make_shared<Payload>(*payload);
+  payload_ = payload.base();
 }
 
 void MessageBuilder::addPayload(uint16_t format_type_index,

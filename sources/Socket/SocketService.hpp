@@ -23,6 +23,8 @@
 #include "UriPort.hpp"
 #include "UriQuery.hpp"
 
+#include "HSCUL/ByteArray.hpp"
+#include "HSCUL/String.hpp"
 #include "Threadsafe_Containers/HashSet.hpp"
 
 #include <asio.hpp>
@@ -32,6 +34,7 @@
 
 using namespace std;
 using namespace HaSLL;
+using namespace HSCUL;
 using namespace asio;
 using asio::ip::udp;
 
@@ -259,8 +262,11 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
         break;
       }
       case OptionNumber::URI_HOST: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<UriHost>(option_value);
         break;
       }
@@ -277,24 +283,34 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
       case OptionNumber::URI_PORT: {
         vector<uint8_t> option_value(option.begin() + option_size,
                                      option.begin() + option_size + length);
+        option_value =
+            HSCUL::setByteOrder(option_value, ByteOrder::HostByteOrder);
         result = make_shared<UriPort>(option_value);
         break;
       }
       case OptionNumber::LOCATION_PATH: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<LocationPath>(option_value);
         break;
       }
       case OptionNumber::URI_PATH: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<UriPath>(option_value);
         break;
       }
       case OptionNumber::CONTENT_FORMAT: {
         vector<uint8_t> option_value(option.begin() + option_size,
                                      option.begin() + option_size + length);
+        option_value =
+            HSCUL::setByteOrder(option_value, ByteOrder::HostByteOrder);
         result = make_shared<ContentFormat>(option_value);
         break;
       }
@@ -305,38 +321,54 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &option) {
         break;
       }
       case OptionNumber::URI_QUERY: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<UriQuery>(option_value);
         break;
       }
       case OptionNumber::ACCEPT: {
         vector<uint8_t> option_value(option.begin() + option_size,
                                      option.begin() + option_size + length);
+        option_value =
+            HSCUL::setByteOrder(option_value, ByteOrder::HostByteOrder);
         result = make_shared<Accept>(option_value);
         break;
       }
       case OptionNumber::LOCATION_QUERY: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<LocationQuery>(option_value);
         break;
       }
       case OptionNumber::PROXY_URI: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<ProxyUri>(option_value);
         break;
       }
       case OptionNumber::PROXY_SCHEME: {
-        auto option_value = string(option.begin() + option_size,
-                                   option.begin() + option_size + length);
+        auto option_value_bytes =
+            vector<uint8_t>(option.begin() + option_size,
+                            option.begin() + option_size + length);
+        auto option_value =
+            HSCUL::toString(option_value_bytes, ByteOrder::NetworkByteOrder);
         result = make_shared<ProxyScheme>(option_value);
         break;
       }
       case OptionNumber::SIZE_1: {
         vector<uint8_t> option_value(option.begin() + option_size,
                                      option.begin() + option_size + length);
+        option_value =
+            HSCUL::setByteOrder(option_value, ByteOrder::HostByteOrder);
         result = make_shared<Size1>(option_value);
         break;
       }

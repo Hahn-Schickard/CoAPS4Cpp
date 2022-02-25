@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.6) 
 
-set(THIS CoAP_Socket)
+set(THIS ${PROJECT_NAME}_Socket)
 
 list(APPEND THIS_INCLUDES_DIRS
             ${INCLUDES_DIR}/Socket
@@ -18,7 +18,7 @@ target_sources(${THIS} PRIVATE
 )
 
 target_link_libraries(${THIS} PUBLIC
-                              CoAP_Message
+                              ${PROJECT_NAME}_Message
                               HaSLL::HaSLL
                               Threadsafe_Containers::Threadsafe_Containers
                               nlohmann_json::nlohmann_json

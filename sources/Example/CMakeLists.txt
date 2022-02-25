@@ -11,10 +11,10 @@ target_sources(${THIS} PRIVATE
 )
 
 target_link_libraries(${THIS} PRIVATE
+                              ${PROJECT_NAME}_Socket
                               HaSLL::HaSLL
                               Threads::Threads
-                              stdc++fs
-                              CoAP_Socket
+                              stdc++fs                            
 )
 
 target_compile_features(${THIS} PUBLIC cxx_std_17)

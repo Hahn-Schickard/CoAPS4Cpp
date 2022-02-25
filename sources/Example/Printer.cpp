@@ -6,7 +6,7 @@ using namespace CoAP_Example;
 using namespace std;
 
 Printer::Printer(const std::string &name)
-    : name_(name), stream_(name_ + ".log", ios::app) {
+    : name_(name), stream_(name_ + ".log", ios::out) {
   uint8_t filler_length = 100;
   if (name_.size() + 8 < 100) {
     filler_length -= name_.size();
@@ -33,10 +33,11 @@ Printer::~Printer() {
   stream_.flush();
 }
 
-void Printer::printMessage(MessagePtr message) {
+void Printer::printMessage(MessagePtr message, bool incoming) {
   stream_ << string(100, '=') << endl;
-  stream_ << "Received a message from " << message->getAddressIP() << ":"
-          << message->getAddressPort() << endl;
+  stream_ << (incoming ? "Received a message from " : "Sending a message to ")
+          << message->getAddressIP() << ":" << message->getAddressPort()
+          << endl;
 
   printHeader(message->getHeader());
   stream_ << " Token: " << message->getToken()->hexify() << endl;

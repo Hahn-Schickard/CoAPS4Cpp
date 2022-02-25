@@ -30,24 +30,34 @@ void Client::handleReceived(MessagePtr message) {
   }
 
   if (message) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} Message {}",
+    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
                  toString(message->getHeader()->getMesageType()),
                  toString(message->getHeader()->getCodeType()),
                  message->getAddressIP(), message->getAddressPort(),
                  message->getHeader()->getMessageID());
     printer_->printMessage(message);
-    auto response = writeResponse(message);
-    if (response) {
-      try {
-        logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
-                     response->getAddressIP(), response->getAddressPort());
-        respond(response);
-        logger_->log(SeverityLevel::INFO, "Response sent to {}:{}",
-                     response->getAddressIP(), response->getAddressPort());
-      } catch (exception &ex) {
-        logger_->log(SeverityLevel::CRITICAL,
-                     "Caught an unhandled exception: {}", ex.what());
-      }
+    if (message->getHeader()->getMesageType() != MessageType::ACKNOWLEDGMENT) {
+      std::thread(
+          [this](MessagePtr message) {
+            auto response = writeResponse(message);
+            if (response) {
+              try {
+                logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
+                             response->getAddressIP(),
+                             response->getAddressPort());
+                printer_->printMessage(response, false);
+                respond(response);
+                logger_->log(SeverityLevel::INFO, "Response sent to {}:{}",
+                             response->getAddressIP(),
+                             response->getAddressPort());
+              } catch (exception &ex) {
+                logger_->log(SeverityLevel::CRITICAL,
+                             "Caught an unhandled exception: {}", ex.what());
+              }
+            }
+          },
+          message)
+          .detach();
     }
   } else {
     logger_->log(SeverityLevel::ERROR, "Received an empty message!");
@@ -55,7 +65,7 @@ void Client::handleReceived(MessagePtr message) {
 }
 
 MessagePtr Client::writeResponse(MessagePtr message) {
-  logger_->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
+  logger_->log(SeverityLevel::INFO, "Generating a response to {}:{} with ID {}",
                message->getAddressIP(), message->getAddressPort(),
                message->getHeader()->getMessageID());
 
@@ -66,15 +76,15 @@ MessagePtr Client::writeResponse(MessagePtr message) {
 
   auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
                                              message->getAddressPort());
-  builder->addHeader(MessageType::ACKNOWLEDGMENT, message->getToken()->size(),
-                     response_type_.method_type,
+  builder->addToken(MessageBuilder::NonemptyTokenPtr(message->getToken()));
+  builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
                      message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {
     builder->addOptions(response_type_.options);
   }
 
-  if (!response_type_.payload) {
+  if (response_type_.payload) {
     builder->addPayload(
         MessageBuilder::NonemptyPayloadPtr(response_type_.payload));
   }
@@ -87,8 +97,8 @@ void Client::writeRequest(std::string address, std::size_t port) {
   {
     auto builder = make_unique<MessageBuilder>(address, port);
 
-    builder->addHeader(CoAP::MessageType::CONFIRMABLE, 8,
-                       request_type_.method_type);
+    builder->addHeader(CoAP::MessageType::CONFIRMABLE,
+                       request_type_.method_type, Token::TokenSize::_8);
 
     if (!request_type_.options.empty()) {
       builder->addOptions(request_type_.options);
@@ -101,11 +111,12 @@ void Client::writeRequest(std::string address, std::size_t port) {
 
     request = builder->getResult();
   }
+  printer_->printMessage(request, false);
   auto response_future = this->request(request);
 
   auto response = response_future.get();
   if (response) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} Message {}",
+    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
                  toString(response->getHeader()->getMesageType()),
                  toString(response->getHeader()->getCodeType()),
                  response->getAddressIP(), response->getAddressPort(),
@@ -115,16 +126,17 @@ void Client::writeRequest(std::string address, std::size_t port) {
 }
 
 void Client::writeRequest(MessagePtr request) {
-  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} Message {}",
+  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
                toString(request->getHeader()->getMesageType()),
                toString(request->getHeader()->getCodeType()),
                request->getAddressIP(), request->getAddressPort(),
                request->getHeader()->getMessageID());
+  printer_->printMessage(request, false);
   auto response_future = this->request(request);
 
   auto response = response_future.get();
   if (response) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} Message {}",
+    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
                  toString(response->getHeader()->getMesageType()),
                  toString(response->getHeader()->getCodeType()),
                  response->getAddressIP(), response->getAddressPort(),

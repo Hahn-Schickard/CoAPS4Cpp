@@ -1,6 +1,6 @@
 [requires]
 gtest/1.10.0
-asio/1.18.2
+asio/1.21.0
 nlohmann_json/3.7.3
 HaSLL/0.2.2@hahn-schickard/stable
 Nonempty_Pointer/0.1.1@hahn-schickard/stable

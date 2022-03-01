@@ -10,9 +10,7 @@ UriQuery::UriQuery(string value)
     : Option(OptionNumber::URI_QUERY, true, true, true, value.size(), 255),
       value_(move(value)) {}
 
-vector<uint8_t> UriQuery::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> UriQuery::encode() { return toBytes(value_); }
 
 string UriQuery::getValueAsString() { return value_; }
 

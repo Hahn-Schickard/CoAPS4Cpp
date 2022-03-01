@@ -11,9 +11,7 @@ LocationQuery::LocationQuery(string value)
              255),
       value_(move(value)) {}
 
-vector<uint8_t> LocationQuery::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> LocationQuery::encode() { return toBytes(value_); }
 
 string LocationQuery::getValueAsString() { return value_; }
 

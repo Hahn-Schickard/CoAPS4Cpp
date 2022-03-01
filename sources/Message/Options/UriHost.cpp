@@ -17,9 +17,7 @@ UriHost::UriHost(string value)
   }
 }
 
-vector<uint8_t> UriHost::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> UriHost::encode() { return toBytes(value_); }
 
 string UriHost::getValueAsString() { return value_; }
 

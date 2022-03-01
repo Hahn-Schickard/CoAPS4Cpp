@@ -23,10 +23,10 @@ int main() {
         LoggerRepository::getInstance().registerLoger("Example_Runner");
 
     cout << "CoAPS4Cpp Ping-Pong example" << endl;
-    cout
-        << "In this example two separate CoAP::Socket instances are created "
-           "to showcase communication via CoAP on the loopback network adapter."
-        << endl;
+    cout << "In this example two separate CoAP::Socket instances are created "
+            "to showcase communication via CoAP on the loopback network "
+            "adapter. The entire program runs for approximately 5 seconds"
+         << endl;
     cout << "The following describes each event as it happens in chronological "
             "order."
          << endl
@@ -70,9 +70,10 @@ int main() {
     cout << "10. CoAP_Example::Client receives a ACK CREATED Response with "
             "URI-Path Option with value \"Pong\" and stops all comunication."
          << endl;
-    cout << "11. CoAP_Example::Client is stopped" << endl;
-    cout << "12. CoAP_Example::Server is stopped" << endl;
-    cout << "13. Example program finishes execution and closes down." << endl;
+    cout << "11. Main thread sleeps for 5 seconds" << endl;
+    cout << "12. CoAP_Example::Client is stopped" << endl;
+    cout << "13. CoAP_Example::Server is stopped" << endl;
+    cout << "14. Example program finishes execution and closes down." << endl;
     cout << endl;
     cout << "Client.log location: "
          << filesystem::current_path().generic_string() << "/Client.log"

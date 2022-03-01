@@ -76,7 +76,7 @@ MessagePtr Client::writeResponse(MessagePtr message) {
 
   auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
                                              message->getAddressPort());
-  builder->addToken(MessageBuilder::NonemptyTokenPtr(message->getToken()));
+  builder->addToken(message->getToken());
   builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
                      message->getHeader()->getMessageID());
 
@@ -85,8 +85,7 @@ MessagePtr Client::writeResponse(MessagePtr message) {
   }
 
   if (response_type_.payload) {
-    builder->addPayload(
-        MessageBuilder::NonemptyPayloadPtr(response_type_.payload));
+    builder->addPayload(response_type_.payload);
   }
 
   return builder->getResult();
@@ -105,8 +104,7 @@ void Client::writeRequest(std::string address, std::size_t port) {
     }
 
     if (request_type_.payload) {
-      builder->addPayload(
-          MessageBuilder::NonemptyPayloadPtr(request_type_.payload));
+      builder->addPayload(request_type_.payload);
     }
 
     request = builder->getResult();

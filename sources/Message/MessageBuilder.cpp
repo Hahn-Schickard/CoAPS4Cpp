@@ -14,12 +14,20 @@ void MessageBuilder::addToken(Token::TokenSize token_size) {
 
 void MessageBuilder::addToken(NonemptyTokenPtr token) { token_ = token.base(); }
 
+void MessageBuilder::addToken(TokenPtr token) {
+  addToken(NonemptyTokenPtr(token));
+}
+
 void MessageBuilder::addToken(vector<uint8_t> bytes) {
   token_ = make_shared<Token>(bytes);
 }
 
 void MessageBuilder::addHeader(NonemptyHeaderPtr header) {
   header_ = header.base();
+}
+
+void MessageBuilder::addHeader(HeaderPtr header) {
+  addHeader(NonemptyHeaderPtr(header));
 }
 
 void MessageBuilder::addHeader(MessageType type, CodeType code_type) {
@@ -79,6 +87,10 @@ void MessageBuilder::resetOptions() { options_.clear(); }
 
 void MessageBuilder::addPayload(NonemptyPayloadPtr payload) {
   payload_ = payload.base();
+}
+
+void MessageBuilder::addPayload(PayloadPtr payload) {
+  addPayload(NonemptyPayloadPtr(payload));
 }
 
 void MessageBuilder::addPayload(uint16_t format_type_index,

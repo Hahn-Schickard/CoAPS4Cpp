@@ -47,6 +47,16 @@ struct MessageBuilder {
   void addToken(NonemptyTokenPtr token);
 
   /**
+   * @brief Assigns a given CoAP Token to the message. Overrides any previous
+   * Token, that might have been assigned
+   *
+   * @throws std::invalid_argument when given argument is a std::nullptr
+   *
+   * @param token
+   */
+  void addToken(TokenPtr token);
+
+  /**
    * @brief Creates and assigns a CoAP Token to the message. Overrides any
    * previous Token, that might have been assigned
    *
@@ -66,6 +76,16 @@ struct MessageBuilder {
    * @param header
    */
   void addHeader(NonemptyHeaderPtr header);
+
+  /**
+   * @brief Assigns a given CoAP Header to the message.  Overrides any previous
+   * Header, that might have been assigned
+   *
+   * @throws std::invalid_argument when given argument is a std::nullptr
+   *
+   * @param header
+   */
+  void addHeader(HeaderPtr header);
 
   /**
    * @brief Creates and assigns a CoAP Header to the message based on a
@@ -200,6 +220,16 @@ struct MessageBuilder {
    * @param payload
    */
   void addPayload(NonemptyPayloadPtr payload);
+
+  /**
+   * @brief Assigns a given CoAP Payload to the message. Overrides any previous
+   * Payload, that might have been assigned
+   *
+   * @throws std::invalid_argument when given argument is a std::nullptr
+   *
+   * @param payload
+   */
+  void addPayload(PayloadPtr payload);
 
   /**
    * @brief Creates and assigns a CoAP Payload to the message. Overrides any

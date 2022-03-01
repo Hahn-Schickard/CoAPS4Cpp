@@ -19,7 +19,7 @@ MessagePtr buildRequest(string address, size_t port, MessageObjectType type) {
   }
 
   if (type.payload) {
-    builder->addPayload(MessageBuilder::NonemptyPayloadPtr(type.payload));
+    builder->addPayload(type.payload);
   }
 
   return builder->getResult();
@@ -148,7 +148,7 @@ MessagePtr Server::writeResponse(MessagePtr message) {
 
   auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
                                              message->getAddressPort());
-  builder->addToken(MessageBuilder::NonemptyTokenPtr(message->getToken()));
+  builder->addToken(message->getToken());
   builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
                      message->getHeader()->getMessageID());
 
@@ -157,8 +157,7 @@ MessagePtr Server::writeResponse(MessagePtr message) {
   }
 
   if (response_type_.payload) {
-    builder->addPayload(
-        MessageBuilder::NonemptyPayloadPtr(response_type_.payload));
+    builder->addPayload(response_type_.payload);
   }
 
   return builder->getResult();

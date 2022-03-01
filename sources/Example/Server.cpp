@@ -148,9 +148,9 @@ MessagePtr Server::writeResponse(MessagePtr message) {
 
   auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
                                              message->getAddressPort());
+  builder->addToken(MessageBuilder::NonemptyTokenPtr(message->getToken()));
   builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
-                     message->getHeader()->getMessageID(),
-                     message->getToken()->tokenSize());
+                     message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {
     builder->addOptions(response_type_.options);

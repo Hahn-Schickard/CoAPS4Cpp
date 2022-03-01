@@ -102,7 +102,9 @@ int main() {
       client->start();
       logger->log(SeverityLevel::INFO, "Started CoAP Server and Client!");
 
-      client->writeRequest(server->getAddress(), server->getPort());
+      thread([&]() {
+        client->writeRequest(server->getAddress(), server->getPort());
+      }).detach();
 
       this_thread::sleep_for(5s);
 

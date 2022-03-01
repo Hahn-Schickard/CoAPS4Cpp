@@ -33,7 +33,7 @@ public:
    * @param value - maximum age of a message in seconds
    */
 
-  MaxAge(uint32_t value);
+  MaxAge(size_t value);
 
   /**
    * @brief Converts an array of bytes to a uint32_t that will be used as a max

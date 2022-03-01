@@ -44,7 +44,7 @@ public:
    *
    * @param value
    */
-  Accept(uint16_t content_format_index);
+  Accept(size_t content_format_index);
 
   /**
    * @brief Converts an array of bytes to a uint16_t that will be uses as

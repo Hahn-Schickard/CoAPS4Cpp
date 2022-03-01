@@ -46,9 +46,9 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
   }
 }
 
-ContentFormat::ContentFormat(uint16_t value)
-    : Option(OptionNumber::CONTENT_FORMAT, actualSize((size_t)value), false,
-             false, false, 2),
+ContentFormat::ContentFormat(size_t value)
+    : Option(OptionNumber::CONTENT_FORMAT, actualSize(value), false, false,
+             false, 2),
       value_(getContentFormatType(value)) {}
 
 vector<uint8_t> ContentFormat::encode() {

@@ -59,7 +59,7 @@ public:
    *
    * @param value
    */
-  ContentFormat(uint16_t value);
+  ContentFormat(size_t value);
 
   std::vector<uint8_t> encode() final;
   std::string getValueAsString() final;

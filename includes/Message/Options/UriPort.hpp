@@ -32,7 +32,7 @@ public:
    *
    * @param value
    */
-  UriPort(uint16_t value);
+  UriPort(size_t value);
 
   /**
    * @brief Converts an array of bytes to a uint16_t that will be uses as

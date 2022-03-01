@@ -7,9 +7,8 @@ using namespace HSCUL;
 namespace CoAP {
 UriPort::UriPort() : UriPort(5683) {}
 
-UriPort::UriPort(uint16_t value)
-    : Option(OptionNumber::URI_PORT, true, false, true,
-             actualSize((size_t)value), 2),
+UriPort::UriPort(size_t value)
+    : Option(OptionNumber::URI_PORT, true, false, true, actualSize(value), 2),
       value_(value) {}
 
 UriPort::UriPort(vector<uint8_t> value)

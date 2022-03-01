@@ -7,9 +7,8 @@ using namespace HSCUL;
 namespace CoAP {
 Size1::Size1() : Size1(0) {}
 
-Size1::Size1(uint32_t value)
-    : Option(OptionNumber::SIZE_1, false, false, false,
-             actualSize((size_t)value), 4),
+Size1::Size1(size_t value)
+    : Option(OptionNumber::SIZE_1, false, false, false, actualSize(value), 4),
       value_(value) {}
 
 Size1::Size1(vector<uint8_t> value)

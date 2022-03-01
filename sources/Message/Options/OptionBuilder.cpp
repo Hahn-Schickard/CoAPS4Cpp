@@ -121,7 +121,7 @@ OptionPtr build(OptionNumber option, vector<uint8_t> value) {
   }
 }
 
-OptionPtr build(OptionNumber option, uint16_t value) {
+OptionPtr build(OptionNumber option, size_t value) {
   switch (option) {
   case OptionNumber::CONTENT_FORMAT: {
     return make_shared<ContentFormat>(value);
@@ -132,22 +132,15 @@ OptionPtr build(OptionNumber option, uint16_t value) {
   case OptionNumber::URI_PORT: {
     return make_shared<UriPort>(value);
   }
-  default: {
-    string error_msg =
-        toString(option) + " does not accept uint16_t as a value!";
-    throw invalid_argument(error_msg);
-  }
-  }
-}
-
-OptionPtr build(OptionNumber option, uint32_t value) {
-  switch (option) {
   case OptionNumber::SIZE_1: {
     return make_shared<Size1>(value);
   }
+  case OptionNumber::MAX_AGE: {
+    return make_shared<MaxAge>(value);
+  }
   default: {
     string error_msg =
-        toString(option) + " does not accept uint32_t as a value!";
+        toString(option) + " does not accept integer as a value!";
     throw invalid_argument(error_msg);
   }
   }

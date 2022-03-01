@@ -58,31 +58,19 @@ OptionPtr build(OptionNumber option, std::vector<uint8_t> value);
 
 /**
  * @brief Creates an Options based on a given OptionNumber with a a given
- * uint16_t as it's value
+ * integer as it's value
  *
  * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
- * @throws std::invalid_argument if a requested Option does not support uint16_t
+ * @throws std::invalid_argument if a requested Option does not support integer
  * as it's value
+ * @throws std::overflow_error if a given integer value is too large for the
+ * requested option
  *
  * @param option
  * @param value
  * @return OptionPtr
  */
-OptionPtr build(OptionNumber option, uint16_t value);
-
-/**
- * @brief Creates an Options based on a given OptionNumber with a a given
- * uint32_t as it's value
- *
- * @throws OptionIsNotImplemented if a given OptionNumber is not implemented
- * @throws std::invalid_argument if a requested Option does not support uint32_t
- * as it's value
- *
- * @param option
- * @param value
- * @return OptionPtr
- */
-OptionPtr build(OptionNumber option, uint32_t value);
+OptionPtr build(OptionNumber option, size_t value);
 
 /**
  * @brief Creates an Options based on a given OptionNumber with a a given

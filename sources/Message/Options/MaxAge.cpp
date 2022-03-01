@@ -9,9 +9,8 @@ using namespace HSCUL;
 namespace CoAP {
 MaxAge::MaxAge() : MaxAge(60) {}
 
-MaxAge::MaxAge(uint32_t value)
-    : Option(OptionNumber::MAX_AGE, false, false, true,
-             actualSize((size_t)value), 4),
+MaxAge::MaxAge(size_t value)
+    : Option(OptionNumber::MAX_AGE, false, false, true, actualSize(value), 4),
       value_(value) {}
 
 MaxAge::MaxAge(vector<uint8_t> value)

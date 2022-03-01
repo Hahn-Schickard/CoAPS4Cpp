@@ -18,6 +18,7 @@ MessageObjectType makeCancelableDownstreamRequest() {
   MessageObjectType request;
   request.method_type = CodeType::FETCH;
   request.options += build(OptionNumber::URI_PATH, "Animals");
+  request.options += build(OptionNumber::MAX_AGE, 1);
 
   return request;
 }

@@ -246,7 +246,7 @@ vector<uint8_t> makeOpaque(OptionHeaderPtr header,
 
 string makeString(OptionHeaderPtr header, deque<uint8_t> &udp_datagram) {
   auto opaque = makeOpaque(header, udp_datagram);
-  return HSCUL::toString(opaque, ByteOrder::NetworkByteOrder);
+  return HSCUL::toString(opaque);
 }
 
 vector<uint8_t> makeByteArray(OptionHeaderPtr header,

@@ -23,8 +23,10 @@ Payload::Payload(ContentFormatPtr content_format, vector<uint8_t> bytes,
 
 ContentFormatPtr Payload::getContentFormat() { return format_type_; }
 
-vector<uint8_t> Payload::getBytes(bool set_byte_order) const {
-  if (set_byte_order) {
+vector<uint8_t> Payload::encode() const { return getBytes(true); }
+
+vector<uint8_t> Payload::getBytes(bool as_nbo) const {
+  if (as_nbo) {
     return setByteOrder(byte_pack_, ByteOrder::NetworkByteOrder);
   } else {
     return byte_pack_;

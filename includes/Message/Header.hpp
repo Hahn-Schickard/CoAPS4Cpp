@@ -157,7 +157,8 @@ public:
   uint64_t hash() const;
   size_t size() const;
 
-  std::vector<uint8_t> toPacket() const;
+  std::vector<uint8_t> encode() const;
+
   MessageType getMesageType() const;
   uint8_t getTokenLength() const;
   CodeType getCodeType() const;

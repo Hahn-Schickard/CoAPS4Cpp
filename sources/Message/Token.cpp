@@ -35,6 +35,8 @@ Token::Token(vector<uint8_t> bytes) {
   bytes_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
 }
 
+vector<uint8_t> Token::encode() const { return getBytes(true); }
+
 vector<uint8_t> Token::getBytes(bool as_nbo) const {
   if (as_nbo) {
     return setByteOrder(bytes_, ByteOrder::NetworkByteOrder);

@@ -39,6 +39,8 @@ public:
    */
   Token(std::vector<uint8_t> bytes);
 
+  std::vector<uint8_t> encode() const;
+
   /**
    * @brief Get Message Token as a byte array
    *

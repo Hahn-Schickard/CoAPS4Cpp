@@ -53,6 +53,8 @@ struct Payload {
 
   ContentFormatPtr getContentFormat();
 
+  std::vector<uint8_t> encode() const;
+
   /**
    * @brief Get Message Payload as a byte array
    *
@@ -64,7 +66,7 @@ struct Payload {
    * Order into Host Byte Order
    * @return std::vector<uint8_t>
    */
-  std::vector<uint8_t> getBytes(bool set_byte_order = true) const;
+  std::vector<uint8_t> getBytes(bool as_nbo = false) const;
 
   friend bool operator==(Payload &lhs, Payload &rhs);
 

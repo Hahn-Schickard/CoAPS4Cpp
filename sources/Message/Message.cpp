@@ -19,11 +19,10 @@ Message::Message(string address_ip, unsigned int address_port, TokenPtr token,
       header_(header), options_(options), payload_(payload) {}
 
 vector<uint8_t> Message::toPacket() {
-  auto result = header_->toPacket();
+  auto result = header_->encode();
 
   if ((header_->getTokenLength() != 0)) {
-    // get token bytes in Network Byte Order
-    auto token_bytes = token_->getBytes(true);
+    auto token_bytes = token_->encode();
     result.insert(result.end(), token_bytes.begin(), token_bytes.end());
   }
 
@@ -31,8 +30,7 @@ vector<uint8_t> Message::toPacket() {
   result.insert(result.end(), option_pack.begin(), option_pack.end());
 
   if (payload_) {
-    // get payload bytes in Network Byte Order
-    vector<uint8_t> payload = payload_->getBytes(false);
+    vector<uint8_t> payload = payload_->encode();
     if (!options_.empty())
       result.push_back(PAYLOAD_MARKER);
     result.insert(result.end(), payload.begin(), payload.end());

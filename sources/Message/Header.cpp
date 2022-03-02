@@ -25,7 +25,9 @@ string toString(MessageType type) {
   case MessageType::RESET: {
     return "Reset";
   }
-  default: { return "Malformated Type"; }
+  default: {
+    return "Malformated Type";
+  }
   }
 }
 
@@ -112,7 +114,9 @@ string toString(CodeType type) {
   case CodeType::ABORT: {
     return "705 Signaling Code: Abort";
   }
-  default: { return "Unhandled Response"; }
+  default: {
+    return "Unhandled Response";
+  }
   }
 }
 
@@ -158,7 +162,7 @@ bool operator<(const Header &lhs, const Header &rhs) {
   return lhs.hash() < rhs.hash();
 }
 
-vector<uint8_t> Header::toPacket() const {
+vector<uint8_t> Header::encode() const {
   vector<uint8_t> result(4);
   result[0] = 0x40; // set CoAP version to 1
   result[0] = result[0] | (static_cast<int>(type_) << 4); // set message type;

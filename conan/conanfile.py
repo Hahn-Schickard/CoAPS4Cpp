@@ -19,11 +19,9 @@ class PackageConan(ConanFile):
     ]
     settings = "cppstd", "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],
-               "fPIC": [True, False],
-               "LSB_NBO": [True, False]}
+               "fPIC": [True, False]}
     default_options = {"shared": True,
-                       "fPIC": True,
-                       "LSB_NBO": False}
+                       "fPIC": True}
     default_user = "Hahn-Schickard"
     exports_sources = [
         "../cmake*",

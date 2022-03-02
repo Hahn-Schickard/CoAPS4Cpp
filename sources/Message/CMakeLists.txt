@@ -39,10 +39,6 @@ target_include_directories(${MODULE_NAME} INTERFACE
 
 target_compile_features(${MODULE_NAME} PUBLIC cxx_std_17)
 
-if(LSB_NBO)
-    target_compile_definitions(${MODULE_NAME} PUBLIC LSB_NBO_FLAG=1)
-endif()
-
 PRINT_TARGET_PROPERTIES(${MODULE_NAME})
 
 install(

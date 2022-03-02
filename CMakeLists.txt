@@ -17,7 +17,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(VERBOSE_FILE_INCLUSION ON)
 
 #@+ ======================== User Options configuration ============================
-option(LSB_NBO "Set the Network Byte Order to be Least Significant Bit first" OFF)
 set(TRX_TIMEOUT 2000 CACHE STRING "Set the default timeout value in miliseconds for send commands.")
 #@- =========================== END OF USER CONFIGURATION ===============================
 

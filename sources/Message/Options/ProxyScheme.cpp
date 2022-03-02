@@ -17,9 +17,7 @@ ProxyScheme::ProxyScheme(string value)
   }
 }
 
-vector<uint8_t> ProxyScheme::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> ProxyScheme::encode() { return toBytes(value_); }
 
 string ProxyScheme::getValueAsString() { return value_; }
 

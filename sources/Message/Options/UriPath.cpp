@@ -10,9 +10,7 @@ UriPath::UriPath(string value)
     : Option(OptionNumber::URI_PATH, true, true, true, value.size(), 255),
       value_(move(value)) {}
 
-vector<uint8_t> UriPath::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> UriPath::encode() { return toBytes(value_); }
 
 string UriPath::getValueAsString() { return value_; }
 

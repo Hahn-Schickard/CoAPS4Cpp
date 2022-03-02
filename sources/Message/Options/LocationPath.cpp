@@ -19,9 +19,7 @@ LocationPath::LocationPath(string value)
   }
 }
 
-vector<uint8_t> LocationPath::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> LocationPath::encode() { return toBytes(value_); }
 
 string LocationPath::getValueAsString() { return value_; }
 

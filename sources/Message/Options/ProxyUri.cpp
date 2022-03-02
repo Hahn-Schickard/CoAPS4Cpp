@@ -17,9 +17,7 @@ ProxyUri::ProxyUri(string value)
   }
 }
 
-vector<uint8_t> ProxyUri::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
-}
+vector<uint8_t> ProxyUri::encode() { return toBytes(value_); }
 
 string ProxyUri::getValueAsString() { return value_; }
 

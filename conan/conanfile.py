@@ -7,15 +7,17 @@ import shutil
 
 class PackageConan(ConanFile):
     license = "Apache 2.0"
-    topics = ("lwm2m", "server", "coap")
+    topics = ("socket", "coap")
     build_requires = "gtest/1.10.0"
     requires = [
         "asio/1.18.2",
         "nlohmann_json/3.7.3",
         "HaSLL/0.2.2@hahn-schickard/stable",
-        "Threadsafe_Containers/0.5.0@hahn-schickard/stable"
+        "Threadsafe_Containers/0.5.0@hahn-schickard/stable",
+        "Nonempty_Pointer/0.1.1@hahn-schickard/stable",
+        "HSCUL/0.2.0@hahn-schickard/stable"
     ]
-    settings = "os", "compiler", "build_type", "arch"
+    settings = "cppstd", "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],
                "fPIC": [True, False],
                "LSB_NBO": [True, False]}
@@ -36,6 +38,7 @@ class PackageConan(ConanFile):
         "../LICENSE",
         "../NOTICE",
         "../AUTHORS",
+        "../CHANGELOG",
     ]
     _cmake = None
 
@@ -65,11 +68,11 @@ class PackageConan(ConanFile):
     def build(self):
         cmake = self._configure_cmake()
         cmake.build()
-        cmake.test()
 
     def package(self):
         cmake = self._configure_cmake()
         cmake.install()
+        tools.rmdir(os.path.join(self.package_folder, "share"))
         self.copy(pattern="LICENSE", dst="licenses",
                   src=self._source_subfolder)
         self.copy(pattern="NOTICE", dst="licenses", src=self._source_subfolder)
@@ -80,3 +83,5 @@ class PackageConan(ConanFile):
         self.cpp_info.names["cmake_find_package"] = self.name
         self.cpp_info.names["cmake_find_package_multi"] = self.name
         self.cpp_info.libs = tools.collect_libs(self)
+        self.output.info("Collected libs: {}".format(
+            ", ".join(self.cpp_info.libs)))

@@ -21,41 +21,46 @@ pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
 }
 
 ContentFormat::ContentFormat()
-    : Option(OptionNumber::CONTENT_FORMAT, 2, false, false, false, 2),
-      value_(make_pair(numeric_limits<uint16_t>::max(), "Invalid")) {}
+    : Option(OptionNumber::CONTENT_FORMAT, false, false, false, 2, 2) {
+  auto default_index = ContentFormatEncodings::PlainText::index;
+  auto default_name = ContentFormatEncodings::PlainText::toString();
+  value_ = make_pair(default_index, default_name);
+}
 
 ContentFormat::ContentFormat(vector<uint8_t> value)
-    : Option(OptionNumber::CONTENT_FORMAT, value.size(), false, false, false,
+    : Option(OptionNumber::CONTENT_FORMAT, false, false, false, value.size(),
              2) {
   if (!value.empty()) {
     uint16_t value_key;
-    if (value.size() > 2) {
-      throw invalid_argument(
-          "ContentFormat constructor argument can not be larger than 2 bytes!");
-    } else if (value.size() == 2) {
+    if (value.size() == 2) {
       value_key = value[0] << 8 | value[1];
     } else {
       value_key = value[0];
     }
     value_ = getContentFormatType(value_key);
   } else {
+    option_size_ = 2;
     auto default_index = ContentFormatEncodings::PlainText::index;
     auto default_name = ContentFormatEncodings::PlainText::toString();
     value_ = make_pair(default_index, default_name);
   }
 }
 
-ContentFormat::ContentFormat(uint16_t value)
-    : Option(OptionNumber::CONTENT_FORMAT, actualSize((size_t)value), false,
-             false, false, 2),
+ContentFormat::ContentFormat(size_t value)
+    : Option(OptionNumber::CONTENT_FORMAT, actualSize(value), false, false,
+             false, 2),
       value_(getContentFormatType(value)) {}
 
-vector<uint8_t> ContentFormat::getValue() {
+vector<uint8_t> ContentFormat::encode() {
   auto result = HSCUL::toBytes(value_.first, ByteOrder::NetworkByteOrder);
   return result;
 }
 
-string ContentFormat::getAsString() { return value_.second; }
+string ContentFormat::getValueAsString() {
+  return "Content Format ID " + to_string(value_.first) + " " + value_.second;
+}
+
+string ContentFormat::getName() { return value_.second; }
 
 uint16_t ContentFormat::getIndex() { return value_.first; }
 

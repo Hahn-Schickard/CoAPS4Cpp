@@ -15,7 +15,7 @@ struct Printer {
 
   ~Printer();
 
-  void printMessage(MessagePtr message);
+  void printMessage(MessagePtr message, bool incoming = true);
 
 private:
   void printHeader(HeaderPtr header);

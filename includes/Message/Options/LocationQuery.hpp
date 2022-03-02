@@ -6,16 +6,39 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
+ * @brief Specifies one argument parameterizing the resource
+ *
+ */
 class LocationQuery : public Option {
   std::string value_;
 
 public:
+  /**
+   * @brief Creates an empty instance
+   *
+   */
   LocationQuery();
+
+  /**
+   * @brief Uses a given string as a location query
+   *
+   * @throws std::overflow_error if a given string exceeds 255 bytes
+   *
+   * @param value
+   */
   LocationQuery(std::string value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
-};
-} // namespace CoAP
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
 
+  std::string getValue();
+};
+/** @}*/
+} // namespace CoAP
 #endif //__COAP_OPTION_LOCATION_QUERY_DEFINITION_HPP

@@ -7,12 +7,14 @@ namespace CoAP {
 UriQuery::UriQuery() : UriQuery(string()) {}
 
 UriQuery::UriQuery(string value)
-    : Option(OptionNumber::URI_QUERY, value.size(), true, true, true, 255),
+    : Option(OptionNumber::URI_QUERY, true, true, true, value.size(), 255),
       value_(move(value)) {}
 
-vector<uint8_t> UriQuery::getValue() {
+vector<uint8_t> UriQuery::encode() {
   return toBytes(value_, ByteOrder::NetworkByteOrder);
 }
 
-string UriQuery::getAsString() { return value_; }
+string UriQuery::getValueAsString() { return value_; }
+
+string UriQuery::getValue() { return value_; }
 } // namespace CoAP

@@ -1,6 +1,6 @@
 #include "Server.hpp"
 #include "LoggerRepository.hpp"
-#include "OptionBuilder.hpp"
+#include "MessageBuilder.hpp"
 
 #include <thread>
 
@@ -8,21 +8,21 @@ using namespace std;
 using namespace CoAP_Example;
 using namespace HaSLL;
 
-MessagePtr buildRequest(string addres, size_t port, MessageObjectType type) {
-  auto header = make_unique<Header>(MessageType::CONFIRMABLE,
-                                    CoAP::TokenSize::_8, type.method_type);
-  auto request = make_shared<Message>(addres, port, move(header));
-  request->generateToken();
+MessagePtr buildRequest(string address, size_t port, MessageObjectType type) {
+  auto builder = make_unique<MessageBuilder>(address, port);
+
+  builder->addHeader(MessageType::CONFIRMABLE, type.method_type,
+                     Token::TokenSize::_8);
 
   if (!type.options.empty()) {
-    *request += type.options;
+    builder->addOptions(type.options);
   }
 
-  if (!type.payload) {
-    *request += type.payload;
+  if (type.payload) {
+    builder->addPayload(type.payload);
   }
 
-  return move(request);
+  return builder->getResult();
 }
 
 Server::Server(const string &name, chrono::milliseconds handle_delay)
@@ -47,7 +47,7 @@ void Server::handleReceived(MessagePtr message) {
   }
 
   if (message) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} Message {}",
+    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
                  toString(message->getHeader()->getMesageType()),
                  toString(message->getHeader()->getCodeType()),
                  message->getAddressIP(), message->getAddressPort(),
@@ -62,6 +62,7 @@ void Server::handleReceived(MessagePtr message) {
       try {
         logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
                      response->getAddressIP(), response->getAddressPort());
+        printer_->printMessage(response, false);
         respond(response);
       } catch (exception &ex) {
         logger_->log(SeverityLevel::CRITICAL,
@@ -74,20 +75,25 @@ void Server::handleReceived(MessagePtr message) {
 }
 
 void Server::writeRequest(MessagePtr request) {
-  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} Message {}",
-               toString(request->getHeader()->getMesageType()),
-               toString(request->getHeader()->getCodeType()),
-               request->getAddressIP(), request->getAddressPort(),
-               request->getHeader()->getMessageID());
-  auto response_future = this->request(request);
+  if (request) {
+    logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
+                 toString(request->getHeader()->getMesageType()),
+                 toString(request->getHeader()->getCodeType()),
+                 request->getAddressIP(), request->getAddressPort(),
+                 request->getHeader()->getMessageID());
+    printer_->printMessage(request, false);
+    auto response_future = this->request(request);
 
-  auto response = response_future.get();
-  logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} Message {}",
-               toString(response->getHeader()->getMesageType()),
-               toString(response->getHeader()->getCodeType()),
-               response->getAddressIP(), response->getAddressPort(),
-               response->getHeader()->getMessageID());
-  printer_->printMessage(response);
+    auto response = response_future.get();
+    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
+                 toString(response->getHeader()->getMesageType()),
+                 toString(response->getHeader()->getCodeType()),
+                 response->getAddressIP(), response->getAddressPort(),
+                 response->getHeader()->getMessageID());
+    printer_->printMessage(response);
+  } else {
+    throw runtime_error("Can not dispatch an empty request!");
+  }
 }
 
 void Server::writeCancelableRequest(std::string receiver_ip,
@@ -95,15 +101,21 @@ void Server::writeCancelableRequest(std::string receiver_ip,
   auto request = buildRequest(receiver_ip, receiver_port,
                               makeCancelableDownstreamRequest());
 
-  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} Message {}",
-               toString(request->getHeader()->getMesageType()),
-               toString(request->getHeader()->getCodeType()),
-               request->getAddressIP(), request->getAddressPort(),
-               request->getHeader()->getMessageID());
+  logger_->log(
+      SeverityLevel::INFO, "Sending a cancelable {} {} to {}:{} with ID {}",
+      toString(request->getHeader()->getMesageType()),
+      toString(request->getHeader()->getCodeType()), request->getAddressIP(),
+      request->getAddressPort(), request->getHeader()->getMessageID());
+  printer_->printMessage(request, false);
 
   auto response_future = this->request(request);
   this_thread::sleep_for(10us);
   try {
+    logger_->log(SeverityLevel::TRACE, "Canceling {} {} for {}:{} with id {} ",
+                 toString(request->getHeader()->getMesageType()),
+                 toString(request->getHeader()->getCodeType()),
+                 request->getAddressIP(), request->getAddressPort(),
+                 request->getHeader()->getMessageID());
     this->cancelRequest(request);
   } catch (exception &ex) {
     logger_->log(SeverityLevel::ERROR, "Failed to cancel a request: {}",
@@ -112,6 +124,7 @@ void Server::writeCancelableRequest(std::string receiver_ip,
 
   try {
     auto response = response_future.get();
+    printer_->printMessage(response);
   } catch (RequestCanceled &canceled) {
     logger_->log(SeverityLevel::INFO, "{} {} to {}:{} Message {} was canceled",
                  toString(request->getHeader()->getMesageType()),
@@ -133,22 +146,21 @@ MessagePtr Server::writeResponse(MessagePtr message) {
                message->getAddressIP(), message->getAddressPort(),
                message->getHeader()->getMessageID());
 
-  auto header = make_unique<Header>(
-      MessageType::ACKNOWLEDGMENT, message->getTokensize(),
-      response_type_.method_type, message->getHeader()->getMessageID());
-  auto response = make_shared<Message>(message->getAddressIP(),
-                                       message->getAddressPort(), move(header));
-  *response += message->getToken();
+  auto builder = make_unique<MessageBuilder>(message->getAddressIP(),
+                                             message->getAddressPort());
+  builder->addToken(message->getToken());
+  builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
+                     message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {
-    *response += response_type_.options;
+    builder->addOptions(response_type_.options);
   }
 
-  if (!response_type_.payload) {
-    *response += response_type_.payload;
+  if (response_type_.payload) {
+    builder->addPayload(response_type_.payload);
   }
 
-  return move(response);
+  return builder->getResult();
 }
 
 string Server::getAddress() { return Socket::getAddress(); }

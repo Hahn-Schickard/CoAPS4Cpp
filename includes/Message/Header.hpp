@@ -8,6 +8,10 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 struct Network_IO_Exception : public std::runtime_error {
   Network_IO_Exception(std::string const &message);
@@ -129,14 +133,6 @@ enum class CodeType : uint8_t {
 std::string toString(CodeType type);
 
 /**
- * @brief Specifies all viable Token Sizes in bytes
- *
- */
-enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
-
-TokenSize toTokenSize(uint8_t token_size);
-
-/**
  * @brief Models the first 4 bytes of a standard CoAP datagram as described in
  * RFC7252.
  *
@@ -151,8 +147,8 @@ class Header {
 
 public:
   Header() = default;
-  Header(MessageType type, TokenSize token_length, CodeType code_type);
-  Header(MessageType type, TokenSize token_length, CodeType code_type,
+  Header(MessageType type, uint8_t token_length, CodeType code_type);
+  Header(MessageType type, uint8_t token_length, CodeType code_type,
          uint16_t message_id);
 
   friend bool operator==(const Header &lhs, const Header &rhs);
@@ -169,22 +165,15 @@ public:
 };
 
 using HeaderPtr = std::shared_ptr<Header>;
-
-/**
- * @brief Creates a shared Header object from a given udp datagram, throws
- * Network_IO_Exception if the given datagram is malformated
- *
- * @param header_datagram
- * @return HeaderPtr
- */
-HeaderPtr fromPacket(std::vector<uint8_t> header_datagram);
-
+/** @}*/
 } // namespace CoAP
 
 namespace std {
+/**
+ * @ingroup  CoAP_Message
+ */
 template <> struct hash<CoAP::Header> {
   size_t operator()(const CoAP::Header &value) const;
 };
 } // namespace std
-
 #endif //__COAP_HEADER_DEFINITION_HPP

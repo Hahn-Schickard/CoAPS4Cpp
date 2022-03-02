@@ -39,7 +39,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   shared_ptr<HaSLL::Logger> logger_;
 
   void handleResponse(MessagePtr message) {
-    auto request = requests_.find(message->getTokenHash());
+    auto request = requests_.find(message->getToken()->hash());
     if (request != requests_.end()) {
       request->second.set_value(message);
       requests_.erase(request);
@@ -47,10 +47,10 @@ class SocketServiceRunner : public SocketServiceInterface {
     } else {
       logger_->log(SeverityLevel::WARNNING,
                    "Received an orphan upstream response: {} from {}:{}",
-                   message->getTokenHash(), message->getAddressIP(),
+                   message->getToken()->hash(), message->getAddressIP(),
                    message->getAddressPort());
       logger_->log(SeverityLevel::DEBUG, "Orphan message {} contains: {}",
-                   message->getTokenHash(), message->toHexString());
+                   message->getToken()->hash(), message->toHexString());
     }
   }
 
@@ -160,10 +160,13 @@ public:
   }
 
   future<MessagePtr> request(MessagePtr message) override {
-    if (message->getToken().empty()) {
-      message->generateToken();
+    if (!message->getToken()) {
+      string error_msg = "CoAP::MessagePtr for " + message->getAddressIP() +
+                         ":" + to_string(message->getAddressPort()) +
+                         " does not have a Token";
+      throw domain_error(error_msg);
     }
-    auto token = message->getTokenHash();
+    auto token = message->getToken()->hash();
 
     // Check if request was already dispatched
     if (requests_.find(token) == requests_.end()) {
@@ -174,17 +177,20 @@ public:
 
       respond(message);
 
-      return move(response_future);
+      return response_future;
     } else {
       throw MessageAlreadyDispatched(message);
     }
   }
 
   void cancelRequest(MessagePtr message) override {
-    if (message->getToken().empty()) {
-      message->generateToken();
+    if (!message->getToken()) {
+      string error_msg = "CoAP::MessagePtr for " + message->getAddressIP() +
+                         ":" + to_string(message->getAddressPort()) +
+                         " does not have a Token";
+      throw domain_error(error_msg);
     }
-    auto token = message->getTokenHash();
+    auto token = message->getToken()->hash();
 
     auto request = requests_.find(token);
     if (request != requests_.end()) {

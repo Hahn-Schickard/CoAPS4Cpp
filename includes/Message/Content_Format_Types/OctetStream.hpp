@@ -7,6 +7,11 @@
 
 namespace CoAP {
 /**
+ * @addtogroup CoAP_Content_Format
+ * @{
+ */
+
+/**
  * @brief A Simple wrapper for Octet Stream
  *
  */
@@ -22,7 +27,6 @@ public:
 
 template <> OctetStream decode(PayloadPtr payload);
 template <> PayloadPtr encode(OctetStream content);
-
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OCTET_STREAM_HPP

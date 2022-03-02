@@ -6,16 +6,43 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
+ * @brief Specifies URI Scheme when using forwarding proxy requests
+ *
+ * @see https://datatracker.ietf.org/doc/html/rfc7252/#section-5.7
+ * @see https://www.iana.org/assignments/uri-schemes/uri-schemes.xhtml
+ *
+ */
 class ProxyScheme : public Option {
   std::string value_;
 
 public:
+  /**
+   * @brief Sets the proxy URI scheme to "coap"
+   *
+   */
   ProxyScheme();
+
+  /**
+   * @brief Uses a given string as a proxy URI scheme
+   *
+   * @throws std::underflow_error f a given string is less than 1 byte in size
+   * @throws std::overflow_error if a given string exceeds 255 bytes
+   *
+   * @param value
+   */
   ProxyScheme(std::string value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
-};
-} // namespace CoAP
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
 
+  std::string getValue();
+};
+/** @}*/
+} // namespace CoAP
 #endif //__COAP_OPTION_PROXY_SCHEME_DEFINITION_HPP

@@ -6,17 +6,39 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
+ * @brief  Specifies one argument parameterizing the resource
+ *
+ */
 class UriQuery : public Option {
   std::string value_;
 
 public:
+  /**
+   * @brief Creates an empty instance
+   *
+   */
   UriQuery();
+
+  /**
+   * @brief Uses a given string value as a a URI argument
+   *
+   * @throws std::overflow_error if string exceeds 255 bytes
+   *
+   * @param value
+   */
   UriQuery(std::string value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
+
+  std::string getValue();
 };
-
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_OPTION_URI_QUERY_DEFINITION_HPP

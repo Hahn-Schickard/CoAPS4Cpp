@@ -7,6 +7,10 @@
 #include <tuple>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Content_Format
+ * @{
+ */
 
 /**
  * @brief Provides an expandable compile time ContentFormat definition modelling
@@ -145,5 +149,6 @@ public:
   static std::tuple<bool, uint16_t, std::string>
   getSupportedContentFormat(uint16_t index);
 };
+/** @}*/
 } // namespace CoAP
 #endif //__COAP_SUPPROTED_CONTENT_FORMAT_TYPES_HPP

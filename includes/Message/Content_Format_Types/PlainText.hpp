@@ -6,6 +6,10 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Content_Format
+ * @{
+ */
 
 class PlainText : public ContentFormatType {
   std::string text_;
@@ -20,7 +24,6 @@ public:
 
 template <> PlainText decode(PayloadPtr payload);
 template <> PayloadPtr encode(PlainText content);
-
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_PLAIN_TEXT_HPP

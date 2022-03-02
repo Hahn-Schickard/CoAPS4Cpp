@@ -1,28 +1,29 @@
 cmake_minimum_required(VERSION 3.6) 
 
 set(THIS Example)
+set(MODULE_NAME ${PROJECT_NAME}_${THIS})
 
 file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.?pp")
 
-add_executable(${THIS})
+add_executable(${MODULE_NAME})
 
-target_sources(${THIS} PRIVATE 
+target_sources(${MODULE_NAME} PRIVATE 
                        ${sources_list}
 )
 
-target_link_libraries(${THIS} PRIVATE
+target_link_libraries(${MODULE_NAME} PRIVATE
+                              ${PROJECT_NAME}_Socket
                               HaSLL::HaSLL
                               Threads::Threads
-                              stdc++fs
-                              CoAP_Socket
+                              stdc++fs                            
 )
 
-target_compile_features(${THIS} PUBLIC cxx_std_17)
+target_compile_features(${MODULE_NAME} PUBLIC cxx_std_17)
 
-add_custom_command(TARGET ${THIS} POST_BUILD 
+add_custom_command(TARGET ${MODULE_NAME} POST_BUILD 
                     COMMAND ${CMAKE_COMMAND} -E copy_directory
                         ${PROJECT_SOURCE_DIR}/config
-                        $<TARGET_FILE_DIR:${THIS}>/config 
+                        $<TARGET_FILE_DIR:${MODULE_NAME}>/config 
                     COMMENT "Copying configuration files."
                         VERBATIM
 )

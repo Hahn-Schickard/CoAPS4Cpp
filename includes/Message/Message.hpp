@@ -4,6 +4,7 @@
 #include "Header.hpp"
 #include "Option.hpp"
 #include "Payload.hpp"
+#include "Token.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -11,6 +12,14 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @defgroup CoAP_Message Message Definitions
+ * Contains all of the definitions that model a CoAP Datagram as defined in
+ * RFC7252 and it's companion standards as well as utility functions to simplify
+ * working with modeled entities
+ * @addtogroup CoAP_Message
+ * @{
+ */
 
 /**
  * @brief Models CoAP Datagram as defined in RFC7252.
@@ -18,50 +27,19 @@ namespace CoAP {
  * @see https://datatracker.ietf.org/doc/html/rfc7252#section-3
  *
  */
-class Message {
-  std::string address_ip_ = std::string();
-  unsigned int address_port_ = 0;
-  HeaderPtr header_;
-  std::vector<uint8_t> token_;
-  Options options_;
-  PayloadPtr payload_;
-
-public:
+struct Message {
   Message() = default;
   Message(std::string address_ip, unsigned int address_port, HeaderPtr header);
+  Message(std::string address_ip, unsigned int address_port, TokenPtr token,
+          HeaderPtr header, Options options, PayloadPtr payload);
 
   /**
-   * @brief Adds a given Token vector to the message if none exists.
-   *
-   * @param token
-   * @return true - token was added to the message
-   * @return false - token was not added, since one already exists
-   */
-  Message &operator+=(std::vector<uint8_t> token);
-
-  /**
-   * @brief Adds a given CoAP Option pack to the message if none exists.
-   *
-   * @param options
-   * @return true - option pack was added to the message
-   * @return false - option pack was not added, since one already exists
-   */
-  Message &operator+=(Options options);
-
-  /**
-   * @brief Adds a given Payload to the message if none exists
-   *
-   * @param payload
-   * @return true - payload was added to the message
-   * @return false - payload was not added, since one already exists
-   */
-  Message &operator+=(PayloadPtr payload);
-
-  /**
-   * @brief Creates a udp datagram from the current message
+   * @brief Creates a udp datagram from the current message, byte order is set
+   * to Network Bye Order (MSB first)
    *
    * @return std::vector<uint8_t>
    */
+
   std::vector<uint8_t> toPacket();
 
   /**
@@ -72,69 +50,42 @@ public:
   std::string toHexString();
 
   /**
-   * @brief Generates a randomized Token ID based on a given size
-   *
-   * @param token_size
-   */
-  void generateToken(TokenSize token_size = TokenSize::_8);
-
-  /**
    * @brief Calculates a hash based on address and header and token
    *
    * @return size_t
    */
   size_t hash() const;
 
-  /**
-   * @brief Calculates the hash of current Message Token.
-   *
-   * @return size_t
-   */
-  size_t getTokenHash() const;
-
-  /**
-   * @brief Converts Token vector into a human readable Hex String.
-   * Used for logging purposes.
-   *
-   * @return std::string
-   */
-  std::string getTokenAsHexString() const;
-
-  TokenSize getTokensize() const;
-
-  /**
-   * @brief Returns the current size of message in bytes
-   *
-   * @return size_t
-   */
-  size_t size();
-
   std::string getAddressIP() const;
   unsigned int getAddressPort() const;
-  std::shared_ptr<Header> getHeader() const;
-  std::vector<uint8_t> getToken() const;
+  HeaderPtr getHeader() const;
+  TokenPtr getToken() const;
   Options getOptions() const;
   PayloadPtr getPayload() const;
+  size_t size() const;
 
   friend bool operator==(const Message &lhs, const Message &rhs);
   friend bool operator<(const Message &lhs, const Message &rhs);
+
+private:
+  std::string address_ip_ = std::string();
+  unsigned int address_port_ = 0;
+  TokenPtr token_;
+  HeaderPtr header_;
+  Options options_;
+  PayloadPtr payload_;
 };
 
 using MessagePtr = std::shared_ptr<Message>;
-
-/**
- * @brief Converts given data buffer into a hex string
- *
- * @param data
- * @return std::string
- */
-std::string hexify(std::vector<uint8_t> data);
+/** @}*/
 } // namespace CoAP
 
 namespace std {
+/**
+ * @ingroup  CoAP_Message
+ */
 template <> struct hash<CoAP::Message> {
   size_t operator()(const CoAP::Message &value) const;
 };
 } // namespace std
-
 #endif //__COAP_MESSAGE_DEFINITION_HPP

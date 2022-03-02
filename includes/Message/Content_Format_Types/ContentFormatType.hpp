@@ -14,13 +14,19 @@
 #include <vector>
 
 namespace CoAP {
+/**
+ * @defgroup CoAP_Content_Format Content Format Definitions
+ * Contains all of the natively supported Payload Content Format types
+ * definitions as well as their encoders and decoders
+ * @addtogroup CoAP_Content_Format
+ * @{
+ */
 struct WrongContentFormatTypeDecoder : public std::domain_error {
   WrongContentFormatTypeDecoder(const std::string &expected_format_type,
                                 ContentFormatPtr actual_format_type)
       : std::domain_error("Expected " + expected_format_type +
                           " as content format, but payload is in " +
-                          actual_format_type->getAsString() +
-                          " content format"),
+                          actual_format_type->getName() + " content format"),
         format_type_(actual_format_type) {}
 
   ContentFormatPtr format_type_;
@@ -85,6 +91,6 @@ template <typename Format> Format decode(PayloadPtr payload) {
 template <typename Format> PayloadPtr encode(Format content) {
   throw UnsupportedContentFormatTypeEncoder(getTypeName(Format()));
 }
+/** @}*/
 } // namespace CoAP
-
 #endif //__COAP_CONTENT_FORMAT_TYPE_HPP

@@ -6,7 +6,7 @@ using namespace CoAP_Example;
 using namespace std;
 
 Printer::Printer(const std::string &name)
-    : name_(name), stream_(name_ + ".log", ios::app) {
+    : name_(name), stream_(name_ + ".log", ios::out) {
   uint8_t filler_length = 100;
   if (name_.size() + 8 < 100) {
     filler_length -= name_.size();
@@ -33,13 +33,14 @@ Printer::~Printer() {
   stream_.flush();
 }
 
-void Printer::printMessage(MessagePtr message) {
+void Printer::printMessage(MessagePtr message, bool incoming) {
   stream_ << string(100, '=') << endl;
-  stream_ << "Received a message from " << message->getAddressIP() << ":"
-          << message->getAddressPort() << endl;
+  stream_ << (incoming ? "Received a message from " : "Sending a message to ")
+          << message->getAddressIP() << ":" << message->getAddressPort()
+          << endl;
 
   printHeader(message->getHeader());
-  stream_ << " Token: " << message->getTokenAsHexString() << endl;
+  stream_ << " Token: " << message->getToken()->hexify() << endl;
   printOptions(message->getOptions());
   printBody(message->getPayload());
 }
@@ -52,7 +53,7 @@ void Printer::printHeader(HeaderPtr header) {
 
 void Printer::printOption(OptionPtr option) {
   stream_ << "  " << toString(option->getOptionNumber()) << "  "
-          << option->getAsString() << endl;
+          << option->getValueAsString() << endl;
 }
 
 void Printer::printOptions(Options options) {
@@ -67,7 +68,7 @@ void Printer::printOptions(Options options) {
 void Printer::printBody(PayloadPtr body) {
   if (body) {
     auto content_format = body->getContentFormat();
-    stream_ << " Payload content format type: " << content_format->getAsString()
+    stream_ << " Payload content format type: " << content_format->getName()
             << endl;
     switch (content_format->getIndex()) {
     case ContentFormatEncodings::CoRE_Link::index: {
@@ -76,7 +77,7 @@ void Printer::printBody(PayloadPtr body) {
       break;
     }
     default: {
-      stream_ << "Decoder does not exist for " << content_format->getAsString()
+      stream_ << "Decoder does not exist for " << content_format->getName()
               << " content format type" << endl;
     }
     }

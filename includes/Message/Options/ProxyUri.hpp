@@ -6,16 +6,45 @@
 #include <string>
 
 namespace CoAP {
+/**
+ * @addtogroup CoAP_Options
+ * @{
+ */
+
+/**
+ * @brief Used to make a request to a forward-proxy.
+ *
+ * The option value is an absolute-URI in string fromat, @see
+ * https://datatracker.ietf.org/doc/html/rfc3986#section-4.3
+ *
+ * @see https://datatracker.ietf.org/doc/html/rfc7252/#section-5.7
+ *
+ */
 class ProxyUri : public Option {
   std::string value_;
 
 public:
+  /**
+   * @brief Sets the proxy URI to "coap://localhost"
+   *
+   */
   ProxyUri();
+
+  /**
+   * @brief Uses a given string value as a proxy URI
+   *
+   * @throws std::underflow_error if a given string is less than 1 byte in size
+   * @throws std::overflow_error if a given string exceeds 1034 bytes
+   *
+   * @param value
+   */
   ProxyUri(std::string value);
 
-  std::vector<uint8_t> getValue() override;
-  std::string getAsString() override;
-};
-} // namespace CoAP
+  std::vector<uint8_t> encode() final;
+  std::string getValueAsString() final;
 
+  std::string getValue();
+};
+/** @}*/
+} // namespace CoAP
 #endif //__COAP_OPTION_PROXY_URI_DEFINITION_HPP

@@ -1,4 +1,5 @@
 #include "SupportedContentFormats.hpp"
+#include <limits>
 
 using namespace std;
 

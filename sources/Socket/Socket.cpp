@@ -24,28 +24,28 @@ namespace CoAP {
 
 MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
     : runtime_error(
-          "Message with token: " + message->getTokenAsHexString() +
+          "Message with token: " + message->getToken()->hexify() +
           " and id: " + to_string(message->getHeader()->getMessageID()) +
           " was already dispatched"),
       message_(message) {}
 
 RequestNotFound::RequestNotFound(MessagePtr message)
     : runtime_error(
-          "Request with token: " + message->getTokenAsHexString() +
+          "Request with token: " + message->getToken()->hexify() +
           " and id: " + to_string(message->getHeader()->getMessageID()) +
           " could not be found in the current request queue"),
       message_(message) {}
 
 RequestCanceled::RequestCanceled(MessagePtr message)
     : runtime_error(
-          "Request with token: " + message->getTokenAsHexString() +
+          "Request with token: " + message->getToken()->hexify() +
           " and id: " + to_string(message->getHeader()->getMessageID()) +
           " was canceled by the caller"),
       message_(message) {}
 
 FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
     : runtime_error("Failed to dispatch message with token: " +
-                    message->getTokenAsHexString() + " and id: " +
+                    message->getToken()->hexify() + " and id: " +
                     to_string(message->getHeader()->getMessageID())),
       message_(message) {}
 
@@ -171,7 +171,7 @@ void Socket::start() { socket_->start(); }
 
 void Socket::stop() { socket_->stop(); }
 
-std::future<MessagePtr> Socket::request(MessagePtr message) {
+future<MessagePtr> Socket::request(MessagePtr message) {
   if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
     return socket_->request(message);
   } else {

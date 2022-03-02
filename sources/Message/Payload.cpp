@@ -1,15 +1,35 @@
 #include "Payload.hpp"
-#include "Hashers.hpp"
+
+#include "HSCUL/ByteArray.hpp"
 
 using namespace std;
+using namespace HSCUL;
 
 namespace CoAP {
-Payload::Payload(uint16_t format_type_index, vector<uint8_t> bytes)
-    : format_type_(make_shared<ContentFormat>(format_type_index)),
-      byte_pack_(move(bytes)) {}
+Payload::Payload(uint16_t format_type_index, vector<uint8_t> bytes,
+                 bool set_byte_order)
+    : Payload(make_shared<ContentFormat>(format_type_index), bytes,
+              set_byte_order) {}
+
+Payload::Payload(ContentFormatPtr content_format, vector<uint8_t> bytes,
+                 bool set_byte_order)
+    : format_type_(content_format) {
+  if (set_byte_order) {
+    byte_pack_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
+  } else {
+    byte_pack_ = bytes;
+  }
+}
 
 ContentFormatPtr Payload::getContentFormat() { return format_type_; }
-vector<uint8_t> Payload::getBytes() { return byte_pack_; }
+
+vector<uint8_t> Payload::getBytes(bool set_byte_order) const {
+  if (set_byte_order) {
+    return setByteOrder(byte_pack_, ByteOrder::NetworkByteOrder);
+  } else {
+    return byte_pack_;
+  }
+}
 
 bool operator==(Payload &lhs, Payload &rhs) {
   return (lhs.format_type_ == rhs.format_type_ &&

@@ -171,20 +171,20 @@ struct OptionHeader {
   unsigned short value_length;
   size_t size;
 
-  OptionHeader(deque<uint8_t> &option) {
-    if (option[0] != PAYLOAD_MARKER) {
+  OptionHeader(deque<uint8_t> datagram) {
+    if (datagram[0] != PAYLOAD_MARKER) {
       size = 1;
 
       // option delta decode
-      uint8_t msb = option[0] >> 4;
+      uint8_t msb = datagram[0] >> 4;
       switch (msb) {
       case BYTE_LONG: {
-        delta = option[1] + BYTE_LONG_OFFSET;
+        delta = datagram[1] + BYTE_LONG_OFFSET;
         size++;
         break;
       }
       case SHORT_LONG: {
-        delta = option[1] + option[2] + SHORT_LONG_OFFSET;
+        delta = datagram[1] + datagram[2] + SHORT_LONG_OFFSET;
         size += 2;
         break;
       }
@@ -200,15 +200,15 @@ struct OptionHeader {
       }
 
       // option length decode
-      uint8_t lsb = option[0] & BYTE_LSB_MASK;
+      uint8_t lsb = datagram[0] & BYTE_LSB_MASK;
       switch (lsb) {
       case BYTE_LONG: {
-        value_length = option[1] + BYTE_LONG_OFFSET;
+        value_length = datagram[1] + BYTE_LONG_OFFSET;
         size++;
         break;
       }
       case SHORT_LONG: {
-        value_length = option[1] + option[2] + SHORT_LONG_OFFSET;
+        value_length = datagram[1] + datagram[2] + SHORT_LONG_OFFSET;
         size += 2;
         break;
       }

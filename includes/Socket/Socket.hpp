@@ -49,6 +49,12 @@ struct NotARequest : std::logic_error {
   MessagePtr message_;
 };
 
+struct NotANotification : std::logic_error {
+  NotANotification(MessagePtr message);
+
+  MessagePtr message_;
+};
+
 struct NotAResponse : std::logic_error {
   NotAResponse(MessagePtr message);
 
@@ -300,6 +306,19 @@ struct Socket {
    * @param message
    */
   void respond(MessagePtr message);
+
+  /**
+   * @brief Used by the application to send a Non Confirmable message
+   *
+   * @throws FailedToDespatchMessage when internal socket could not send a
+   * message within alloted time
+   * @throws NotAResponse if a given message is not of
+   * MessageType::NON_CONFIRMABLE,  MessageType::ACKNOWLEDGMENT or
+   * MessageType::RESET type
+   *
+   * @param message
+   */
+  void notify(MessagePtr message);
 
   /**
    * @brief Return the assigned IP address of the internal socket

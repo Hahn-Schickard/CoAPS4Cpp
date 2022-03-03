@@ -52,6 +52,9 @@ FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
 NotARequest::NotARequest(MessagePtr message)
     : logic_error("Given message is not a request"), message_(message) {}
 
+NotANotification::NotANotification(MessagePtr message)
+    : logic_error("Given message is not a notification"), message_(message) {}
+
 NotAResponse::NotAResponse(MessagePtr message)
     : logic_error("Given message is not a response"), message_(message) {}
 
@@ -192,6 +195,14 @@ void Socket::respond(MessagePtr message) {
     socket_->respond(message);
   } else {
     throw NotAResponse(message);
+  }
+}
+
+void Socket::notify(MessagePtr message) {
+  if (message->getHeader()->getMesageType() == MessageType::NON_CONFIRMABLE) {
+    socket_->respond(message);
+  } else {
+    throw NotANotification(message);
   }
 }
 

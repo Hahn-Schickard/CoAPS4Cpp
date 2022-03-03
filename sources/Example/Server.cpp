@@ -53,20 +53,23 @@ void Server::handleReceived(MessagePtr message) {
                  message->getAddressIP(), message->getAddressPort(),
                  message->getHeader()->getMessageID());
     printer_->printMessage(message);
-    auto request = buildRequest(message->getAddressIP(),
-                                message->getAddressPort(), request_type_);
-    writeRequest(request);
-    writeCancelableRequest(message->getAddressIP(), message->getAddressPort());
-    auto response = writeResponse(message);
-    if (response) {
-      try {
-        logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
-                     response->getAddressIP(), response->getAddressPort());
-        printer_->printMessage(response, false);
-        respond(response);
-      } catch (exception &ex) {
-        logger_->log(SeverityLevel::CRITICAL,
-                     "Caught an unhandled exception: {}", ex.what());
+    if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
+      auto request = buildRequest(message->getAddressIP(),
+                                  message->getAddressPort(), request_type_);
+      writeRequest(request);
+      writeCancelableRequest(message->getAddressIP(),
+                             message->getAddressPort());
+      auto response = writeResponse(message);
+      if (response) {
+        try {
+          logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
+                       response->getAddressIP(), response->getAddressPort());
+          printer_->printMessage(response, false);
+          respond(response);
+        } catch (exception &ex) {
+          logger_->log(SeverityLevel::CRITICAL,
+                       "Caught an unhandled exception: {}", ex.what());
+        }
       }
     }
   } else {

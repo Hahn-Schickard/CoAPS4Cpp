@@ -65,6 +65,13 @@ struct Client : public Socket {
    */
   void writeRequest(MessagePtr message);
 
+  /**
+   * @brief Writes a non confirmable notification
+   *
+   * @param message
+   */
+  void writeNotification(MessagePtr message);
+
 private:
   /**
    * @see CoAP::Socket::handleReceived(MessagePtr)

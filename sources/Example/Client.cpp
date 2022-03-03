@@ -143,6 +143,17 @@ void Client::writeRequest(MessagePtr request) {
   }
 }
 
+void Client::writeNotification(MessagePtr notification) {
+  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
+               toString(notification->getHeader()->getMesageType()),
+               toString(notification->getHeader()->getCodeType()),
+               notification->getAddressIP(), notification->getAddressPort(),
+               notification->getHeader()->getMessageID());
+  printer_->printMessage(notification, false);
+
+  this->notify(notification);
+}
+
 string Client::getAddress() { return Socket::getAddress(); }
 
 size_t Client::getPort() { return Socket::getPort(); }

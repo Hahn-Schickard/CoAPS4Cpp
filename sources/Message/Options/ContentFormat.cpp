@@ -52,8 +52,13 @@ ContentFormat::ContentFormat(size_t value)
       value_(getContentFormatType(value)) {}
 
 vector<uint8_t> ContentFormat::encode() {
-  auto result = HSCUL::toBytes(value_.first, ByteOrder::NetworkByteOrder);
-  return result;
+  if (value_.first != ContentFormatEncodings::PlainText::index) {
+    auto result = HSCUL::toBytes(value_.first, ByteOrder::NetworkByteOrder);
+    return result;
+  } else {
+    // no need to encode plain text since it is default and set to 0
+    return vector<uint8_t>();
+  }
 }
 
 string ContentFormat::getValueAsString() {

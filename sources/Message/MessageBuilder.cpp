@@ -83,6 +83,8 @@ void MessageBuilder::addOption(OptionNumber option, OptionPtr value) {
   options_ += build(option, value);
 }
 
+void MessageBuilder::addOption(OptionPtr value) { options_ += value; }
+
 void MessageBuilder::resetOptions() { options_.clear(); }
 
 void MessageBuilder::addPayload(NonemptyPayloadPtr payload) {

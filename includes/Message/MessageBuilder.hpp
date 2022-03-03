@@ -208,6 +208,13 @@ struct MessageBuilder {
   void addOption(OptionNumber option, OptionPtr value);
 
   /**
+   * @brief Expands current CoAP Option pack with a given Option
+   *
+   * @param value
+   */
+  void addOption(OptionPtr value);
+
+  /**
    * @brief Resets currently assigned CoAp Options to an empty CoAP Option pack
    *
    */

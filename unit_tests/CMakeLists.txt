@@ -4,7 +4,7 @@ set(THIS Unit_Tests_Runner)
 
 file(GLOB Socket_Config_Test_Suite "${CMAKE_CURRENT_LIST_DIR}/config_tests/*")
 file(GLOB Content_Format_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/content_format_tests/*")
-file(GLOB Option_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/content_format_tests/*")
+file(GLOB Option_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/option_tests/*")
 
 
 find_package(GTest REQUIRED)

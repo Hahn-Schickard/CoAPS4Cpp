@@ -14,7 +14,7 @@ MaxAge::MaxAge(size_t value)
       value_(value) {}
 
 MaxAge::MaxAge(vector<uint8_t> value)
-    : Option(OptionNumber::MAX_AGE, value.size(), false, false, true, 4),
+    : Option(OptionNumber::MAX_AGE, false, false, true, value.size(), 4),
       value_(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
 vector<uint8_t> MaxAge::encode() {

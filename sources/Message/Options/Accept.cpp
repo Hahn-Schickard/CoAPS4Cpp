@@ -18,8 +18,8 @@ Accept::Accept(vector<uint8_t> bytes)
       value_(make_shared<ContentFormat>(bytes)) {}
 
 Accept::Accept(size_t content_format_index)
-    : Option(OptionNumber::ACCEPT, actualSize(content_format_index), true,
-             false, false, 2),
+    : Option(OptionNumber::ACCEPT, true, false, false,
+             actualSize(content_format_index), 2),
       value_(make_shared<ContentFormat>(content_format_index)) {}
 
 vector<uint8_t> Accept::encode() { return value_->encode(); }

@@ -148,6 +148,15 @@ public:
    */
   static std::tuple<bool, uint16_t, std::string>
   getSupportedContentFormat(uint16_t index);
+
+  /**
+   * @brief Returns all of the currently supported content formats.
+   * Returned map is a copy and modifing it will not change the currently
+   * supported content format map
+   *
+   * @return std::map<uint16_t, std::string>
+   */
+  static const std::map<uint16_t, std::string> getSupportedContentFormats();
 };
 /** @}*/
 } // namespace CoAP

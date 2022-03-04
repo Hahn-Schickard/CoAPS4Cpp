@@ -9,7 +9,11 @@ Size1::Size1() : Size1(0) {}
 
 Size1::Size1(size_t value)
     : Option(OptionNumber::SIZE_1, false, false, false, actualSize(value), 4),
-      value_(value) {}
+      value_(value) {
+  if (value == 0) {
+    option_size_ = 0;
+  }
+}
 
 Size1::Size1(vector<uint8_t> value)
     : Option(OptionNumber::SIZE_1, false, false, false, value.size(), 4),

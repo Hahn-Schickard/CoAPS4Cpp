@@ -47,9 +47,14 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
 }
 
 ContentFormat::ContentFormat(size_t value)
-    : Option(OptionNumber::CONTENT_FORMAT, actualSize(value), false, false,
-             false, 2),
-      value_(getContentFormatType(value)) {}
+    : Option(OptionNumber::CONTENT_FORMAT, false, false, false,
+             actualSize(value), 2),
+      value_(getContentFormatType(value)) {
+  if (value == 0) {
+    // plain text defaults to 0
+    option_size_ = 0;
+  }
+}
 
 vector<uint8_t> ContentFormat::encode() {
   if (value_.first != ContentFormatEncodings::PlainText::index) {

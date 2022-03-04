@@ -64,7 +64,8 @@ public:
   friend bool operator==(Option &lhs, Option &rhs);
 
   /**
-   * @brief Encodes the actual option value into a byte array.
+   * @brief Encodes the actual option value into a byte array (NOT THE OPTION
+   * ITSELF).
    *
    * Default implementation returns an empty byte array
    *

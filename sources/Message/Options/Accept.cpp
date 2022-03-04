@@ -22,7 +22,14 @@ Accept::Accept(size_t content_format_index)
              actualSize(content_format_index), 2),
       value_(make_shared<ContentFormat>(content_format_index)) {}
 
-vector<uint8_t> Accept::encode() { return value_->encode(); }
+vector<uint8_t> Accept::encode() {
+  if (value_->getIndex() != 0) {
+    return value_->encode();
+  } else {
+    // since accept has no default value, we need to set 0 for Plain Text
+    return vector<uint8_t>{0};
+  }
+}
 
 string Accept::getValueAsString() { return value_->getValueAsString(); }
 

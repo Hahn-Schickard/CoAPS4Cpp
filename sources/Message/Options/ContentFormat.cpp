@@ -39,7 +39,7 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
     }
     value_ = getContentFormatType(value_key);
   } else {
-    option_size_ = 2;
+    option_size_ = 0;
     auto default_index = ContentFormatEncodings::PlainText::index;
     auto default_name = ContentFormatEncodings::PlainText::toString();
     value_ = make_pair(default_index, default_name);

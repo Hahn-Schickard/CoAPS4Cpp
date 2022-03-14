@@ -337,9 +337,19 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &udp_datagram) {
 
     auto option = makeOption(option_number, header, udp_datagram);
 
-    udp_datagram.erase(udp_datagram.begin(),
-                       udp_datagram.begin() + header->size + option->size());
-    return option;
+    auto option_size = header->size + option->size();
+    if (option_size <= udp_datagram.size()) {
+      udp_datagram.erase(udp_datagram.begin(),
+                         udp_datagram.begin() + option_size);
+      return option;
+    } else {
+      string error_msg =
+          "Decoded option: " + toString(option_number) +
+          " is larger than entire UDP datagram. Decoded option size: " +
+          to_string(option_size) +
+          " datagram size: " + to_string(udp_datagram.size());
+      throw overflow_error(error_msg);
+    }
   } else {
     return OptionPtr();
   }

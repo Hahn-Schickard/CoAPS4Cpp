@@ -186,7 +186,7 @@ vector<TestParameter> makeTestParams() {
   result.emplace_back(addTestParam("UriQuery_default", make_shared<UriQuery>(),
                                    ByteArray{0xD0, 02}));
   result.emplace_back(
-      addTestParam("UriQuery_default", make_shared<UriQuery>("Custom"),
+      addTestParam("UriQuery_custom", make_shared<UriQuery>("Custom"),
                    ByteArray{0xd6, 0x02, 0x43, 0x75, 0x73, 0x74, 0x6f, 0x6d}));
   return result;
 }

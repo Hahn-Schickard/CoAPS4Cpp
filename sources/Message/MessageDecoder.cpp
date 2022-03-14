@@ -252,7 +252,7 @@ string makeString(OptionHeaderPtr header, deque<uint8_t> &udp_datagram) {
 vector<uint8_t> makeByteArray(OptionHeaderPtr header,
                               deque<uint8_t> &udp_datagram) {
   auto option_value = makeOpaque(header, udp_datagram);
-  return HSCUL::setByteOrder(option_value, ByteOrder::HostByteOrder);
+  return HSCUL::setByteOrder(option_value, ByteOrder::NetworkByteOrder);
 }
 
 OptionPtr makeOption(OptionNumber option_number, OptionHeaderPtr header,

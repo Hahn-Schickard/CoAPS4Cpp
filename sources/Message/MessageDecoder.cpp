@@ -174,54 +174,14 @@ struct OptionHeader {
   OptionHeader(deque<uint8_t> datagram) {
     if (datagram[0] != PAYLOAD_MARKER) {
       size = 1;
+      // allocate local copy so decodeField can remove extended fields
+      auto buffer = deque<uint8_t>(datagram);
 
-      // option delta decode
       uint8_t msb = datagram[0] >> 4;
-      switch (msb) {
-      case BYTE_LONG: {
-        delta = datagram[1] + BYTE_LONG_OFFSET;
-        size++;
-        break;
-      }
-      case SHORT_LONG: {
-        delta = datagram[1] + datagram[2] + SHORT_LONG_OFFSET;
-        size += 2;
-        break;
-      }
-      case RESERVED: {
-        string error_msg = "Malformated CoAP option: Delta set to 0xF, but the "
-                           "byte is not equal to 0xFF";
-        throw domain_error(move(error_msg));
-      }
-      default: {
-        delta = msb;
-        break;
-      }
-      }
+      delta = decodeField(msb, buffer);
 
-      // option length decode
       uint8_t lsb = datagram[0] & BYTE_LSB_MASK;
-      switch (lsb) {
-      case BYTE_LONG: {
-        value_length = datagram[1] + BYTE_LONG_OFFSET;
-        size++;
-        break;
-      }
-      case SHORT_LONG: {
-        value_length = datagram[1] + datagram[2] + SHORT_LONG_OFFSET;
-        size += 2;
-        break;
-      }
-      case RESERVED: {
-        string error_msg = "Malformated CoAP option: Length is set to 0xF, but "
-                           "the byte  is not equal to 0xFF ";
-        throw domain_error(move(error_msg));
-      }
-      default: {
-        value_length = lsb;
-        break;
-      }
-      }
+      value_length = decodeField(lsb, buffer);
     } else {
       throw PayloadMarkerDetected();
     }
@@ -233,6 +193,34 @@ private:
   static constexpr auto RESERVED = 15;
   static constexpr auto BYTE_LONG_OFFSET = 13;
   static constexpr auto SHORT_LONG_OFFSET = 269;
+
+  unsigned short decodeField(uint8_t field, deque<uint8_t> &datagram) {
+    unsigned short field_value;
+    switch (field) {
+    case BYTE_LONG: {
+      field_value = datagram[1] + BYTE_LONG_OFFSET;
+      datagram.erase(datagram.begin() + 1);
+      size++;
+      break;
+    }
+    case SHORT_LONG: {
+      field_value = datagram[1] + datagram[2] + SHORT_LONG_OFFSET;
+      datagram.erase(datagram.begin() + 1, datagram.begin() + 2);
+      size += 2;
+      break;
+    }
+    case RESERVED: {
+      string error_msg = "Malformated CoAP option: Delta set to 0xF, but the "
+                         "byte is not equal to 0xFF";
+      throw domain_error(move(error_msg));
+    }
+    default: {
+      field_value = field;
+      break;
+    }
+    }
+    return field_value;
+  }
 };
 
 using OptionHeaderPtr = shared_ptr<OptionHeader>;

@@ -1,7 +1,7 @@
 ## [0.3.1] - 2022.02.03
 ### Added
  - `CoAP::Configuratio` class
- - `getConfig(string)` to deserialize a json file into CoAP::Configuration
+ - `getConfig(string)` to deserialize a json file into `CoAP::Configuration`
  - `CoAP::Socket` ctors that use `CoAP::Configuration` class
  - unit tests to test config deserialization 
  - unit tests to test CoRE Link encoding

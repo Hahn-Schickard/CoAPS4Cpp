@@ -2,6 +2,8 @@
 #include "LoggerRepository.hpp"
 #include "MessageBuilder.hpp"
 
+#include <thread>
+
 using namespace std;
 using namespace HaSLL;
 using namespace CoAP_Example;

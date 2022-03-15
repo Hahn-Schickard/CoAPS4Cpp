@@ -89,7 +89,7 @@
 
 # [0.2.1] - 2021.03.01
 ### Added
- - ``actualSize()``  function to PrimitiveConverter utility
+ - `actualSize()`  function to PrimitiveConverter utility
 
 ### Changed
  - `MaxAge` ctor to use `actualSize()` 

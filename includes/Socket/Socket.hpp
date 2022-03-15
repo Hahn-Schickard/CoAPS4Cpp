@@ -101,8 +101,8 @@ struct Socket {
    * constructed in a stand alone fashion.
    *
    */
-  using ApplicationCallbackPtr =
-      std::unique_ptr<SocketServiceInterface::ApplicationCallback>;
+  using ApplicationCallback = SocketServiceInterface::ApplicationCallback;
+  using ApplicationCallbackPtr = std::unique_ptr<ApplicationCallback>;
 
   /**
    * @brief Used when implementing default ctor for inheriting child class.

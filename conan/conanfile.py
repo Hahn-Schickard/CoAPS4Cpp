@@ -36,7 +36,7 @@ class PackageConan(ConanFile):
         "../LICENSE",
         "../NOTICE",
         "../AUTHORS",
-        "../CHANGELOG",
+        "../CHANGELOG.md",
     ]
     _cmake = None
 

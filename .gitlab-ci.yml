@@ -1,11 +1,5 @@
 include: "ci-variables.yml"
 
-cache: &global
-  key: ${CI_PROJECT_ID}_global_cache
-  paths:
-    - ${CI_PROJECT_DIR}/.conan
-  policy: pull
-
 stages:
   - build
   - test
@@ -34,12 +28,6 @@ build:
     - cd build
     - cmake ${CMAKE_VARIABLES} ..
     - cmake --build . --target all --config Debug --
-  cache:
-    <<: *global
-    policy: pull-push
-  artifacts:
-    paths:
-      - build/
 
 run_tests:
   extends: .setup

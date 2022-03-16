@@ -33,6 +33,7 @@ struct SocketService {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
                  socket_->local_endpoint().port(),
                  socket_->local_endpoint().address().to_string());
+    decoder_ = make_unique<MessageDecoder>();
     tryReceive(); // Queue up initial async operation so io_context has
                   // something to run
   }
@@ -93,14 +94,11 @@ private:
       // copy incoming bytes into local buffer
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
                                    incoming_datagram_.begin() + bytes_received);
-      auto header = makeHeader(udp_datagram);
+      auto header = decoder_->decodeHeader(udp_datagram);
       // calculate a Message hash to check if it was already received
       if (!inbox_->exists(Message(sender_ip, sender_port, header))) {
-        auto token = processToken(udp_datagram, header->getTokenLength());
-        auto options = processOptions(udp_datagram);
-        auto payload = processPayload(udp_datagram, options);
-        auto message = make_shared<Message>(sender_ip, sender_port, token,
-                                            header, options, payload);
+        auto message = decoder_->decodeMessage(header, sender_ip, sender_port,
+                                               udp_datagram);
         inbox_->push(message);
         reception_handler_(move(message));
       } else {
@@ -133,6 +131,7 @@ private:
   array<uint8_t, PACKET_SIZE_UPPER_BOUND> incoming_datagram_;
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;
+  unique_ptr<MessageDecoder> decoder_;
   shared_ptr<Logger> logger_;
 };
 } // namespace CoAP

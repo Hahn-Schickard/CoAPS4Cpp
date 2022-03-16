@@ -7,19 +7,21 @@ using namespace std;
 
 struct OptionDecodingTests : public testing::TestWithParam<TestParameter> {
   virtual void SetUp() {
+    decoder_ = make_unique<MessageDecoder>();
     expected = get<OptionPtr>(GetParam());
     input = get<ByteArray>(GetParam());
   }
 
+  unique_ptr<MessageDecoder> decoder_;
   OptionPtr expected;
   ByteArray input;
 };
 
 TEST_P(OptionDecodingTests, canDecode) {
-  // processOptions() consumes the given value, so we need to make a copy of it
+  // decodeOptions() consumes the given value, so we need to make a copy of it
   // first
   auto consumable = ByteArray(input);
-  auto options = processOptions(consumable);
+  auto options = decoder_->decodeOptions(consumable);
 
   EXPECT_EQ(1, options.size());
   EXPECT_EQ(expected->getOptionNumber(), options.begin()->first);

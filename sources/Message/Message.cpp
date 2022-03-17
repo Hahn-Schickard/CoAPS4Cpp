@@ -22,7 +22,7 @@ vector<uint8_t> Message::toPacket() {
   auto result = header_->encode();
 
   if ((header_->getTokenLength() != 0)) {
-    auto token_bytes = token_->encode();
+    auto token_bytes = token_->getBytes();
     result.insert(result.end(), token_bytes.begin(), token_bytes.end());
   }
 

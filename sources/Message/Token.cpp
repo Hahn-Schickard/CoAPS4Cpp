@@ -36,24 +36,15 @@ Token::Token(TokenSize token_size) {
   }
 }
 
-Token::Token(vector<uint8_t> bytes) {
+Token::Token(vector<uint8_t> bytes) : bytes_(bytes) {
   if (bytes.size() > MAX_TOKEN_SIZE) {
     string error_msg = "Given byte array of " + to_string(bytes.size()) +
                        " bytes exceeds maximum token size of 8 bytes";
     throw overflow_error(error_msg);
   }
-  bytes_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
 }
 
-vector<uint8_t> Token::encode() const { return getBytes(true); }
-
-vector<uint8_t> Token::getBytes(bool as_nbo) const {
-  if (as_nbo) {
-    return setByteOrder(bytes_, ByteOrder::NetworkByteOrder);
-  } else {
-    return bytes_;
-  }
-}
+vector<uint8_t> Token::getBytes() const { return bytes_; }
 
 string Token::hexify() const { return HSCUL::hexify(bytes_); }
 

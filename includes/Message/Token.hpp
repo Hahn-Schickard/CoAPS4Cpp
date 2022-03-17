@@ -45,17 +45,12 @@ public:
    */
   Token(std::vector<uint8_t> bytes);
 
-  std::vector<uint8_t> encode() const;
-
   /**
    * @brief Get Message Token as a byte array
    *
-   *
-   * @param as_nbo - if true, converts byte array from Host Byte Order into
-   * Network Byte Order
    * @return std::vector<uint8_t>
    */
-  std::vector<uint8_t> getBytes(bool as_nbo = false) const;
+  std::vector<uint8_t> getBytes() const;
 
   std::string hexify() const;
   size_t hash() const;

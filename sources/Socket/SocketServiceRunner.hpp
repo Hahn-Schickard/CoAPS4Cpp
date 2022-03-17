@@ -119,8 +119,8 @@ public:
             inbox_)),
         application_work_guard_(application_context_.get_executor()),
         logger_(LoggerRepository::getInstance().registerLoger(
-            "CoAP Socket " + to_string(socket_->local_endpoint().port()) +
-            " Runner")) {}
+            "CoAP::Socket_" + to_string(socket_->local_endpoint().port()) +
+            "_Runner")) {}
 
   SocketServiceRunner(ApplicationCallback handler,
                       std::chrono::milliseconds send_timeout,

@@ -54,9 +54,8 @@ vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
 }
 
 MessageDecoder::MessageDecoder()
-    : logger_(
-          LoggerRepository::getInstance().registerLoger("UDP_MessageDecoder")) {
-}
+    : logger_(LoggerRepository::getInstance().registerLoger(
+          "CoAP::UDP_MessageDecoder")) {}
 
 MessageDecoder::~MessageDecoder() {
   LoggerRepository::getInstance().deregisterLoger(logger_->getName());

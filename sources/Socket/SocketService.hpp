@@ -29,7 +29,7 @@ struct SocketService {
                 ReceptionHandler reception_handler, InboxPtr inbox)
       : socket_(socket), reception_handler_(reception_handler), inbox_(inbox),
         logger_(LoggerRepository::getInstance().registerLoger(
-            "CoAP Socket " + to_string(socket_->local_endpoint().port()))) {
+            "CoAP::Socket::" + to_string(socket_->local_endpoint().port()))) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
                  socket_->local_endpoint().port(),
                  socket_->local_endpoint().address().to_string());

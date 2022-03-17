@@ -8,10 +8,15 @@ namespace CoAP {
 MessageBuilder::MessageBuilder(string address_ip, unsigned int address_port)
     : ip_(address_ip), port_(address_port) {}
 
-void MessageBuilder::addToken() { token_ = make_shared<Token>(); }
+MessageBuilder::NonemptyTokenPtr MessageBuilder::addToken() {
+  token_ = make_shared<Token>();
+  return NonemptyTokenPtr(token_);
+}
 
-void MessageBuilder::addToken(Token::TokenSize token_size) {
+MessageBuilder::NonemptyTokenPtr
+MessageBuilder::addToken(Token::TokenSize token_size) {
   token_ = make_shared<Token>(token_size);
+  return NonemptyTokenPtr(token_);
 }
 
 void MessageBuilder::addToken(NonemptyTokenPtr token) { token_ = token.base(); }
@@ -20,8 +25,10 @@ void MessageBuilder::addToken(TokenPtr token) {
   addToken(NonemptyTokenPtr(token));
 }
 
-void MessageBuilder::addToken(vector<uint8_t> bytes) {
+MessageBuilder::NonemptyTokenPtr
+MessageBuilder::addToken(vector<uint8_t> bytes) {
   token_ = make_shared<Token>(bytes);
+  return NonemptyTokenPtr(token_);
 }
 
 void MessageBuilder::addHeader(NonemptyHeaderPtr header) {
@@ -32,9 +39,11 @@ void MessageBuilder::addHeader(HeaderPtr header) {
   addHeader(NonemptyHeaderPtr(header));
 }
 
-void MessageBuilder::addHeader(MessageType type, CodeType code_type) {
+MessageBuilder::NonemptyHeaderPtr
+MessageBuilder::addHeader(MessageType type, CodeType code_type) {
   if (token_) {
     header_ = make_shared<Header>(type, token_->size(), code_type);
+    return NonemptyHeaderPtr(header_);
   } else {
     string error_msg = "Could not build a CoAP Message Header for " + ip_ +
                        ":" + to_string(port_) + " no token was assigned";
@@ -42,16 +51,20 @@ void MessageBuilder::addHeader(MessageType type, CodeType code_type) {
   }
 }
 
-void MessageBuilder::addHeader(MessageType type, CodeType code_type,
-                               Token::TokenSize token_size) {
+MessageBuilder::NonemptyHeaderPtr
+MessageBuilder::addHeader(MessageType type, CodeType code_type,
+                          Token::TokenSize token_size) {
   token_ = make_shared<Token>(token_size);
   header_ = make_shared<Header>(type, token_->size(), code_type);
+  return NonemptyHeaderPtr(header_);
 }
 
-void MessageBuilder::addHeader(MessageType type, CodeType code_type,
-                               uint16_t message_id) {
+MessageBuilder::NonemptyHeaderPtr
+MessageBuilder::addHeader(MessageType type, CodeType code_type,
+                          uint16_t message_id) {
   if (token_) {
     header_ = make_shared<Header>(type, token_->size(), code_type, message_id);
+    return NonemptyHeaderPtr(header_);
   } else {
     string error_msg = "Could not build a CoAP Message Header for " + ip_ +
                        ":" + to_string(port_) + " no token was assigned";
@@ -59,30 +72,43 @@ void MessageBuilder::addHeader(MessageType type, CodeType code_type,
   }
 }
 
-void MessageBuilder::addHeader(MessageType type, CodeType code_type,
-                               uint16_t message_id,
-                               Token::TokenSize token_size) {
+MessageBuilder::NonemptyHeaderPtr
+MessageBuilder::addHeader(MessageType type, CodeType code_type,
+                          uint16_t message_id, Token::TokenSize token_size) {
   token_ = make_shared<Token>(token_size);
   header_ = make_shared<Header>(type, token_->size(), code_type, message_id);
+  return NonemptyHeaderPtr(header_);
 }
 
 void MessageBuilder::addOptions(Options options) {
   options_.insert(options.begin(), options.end());
 }
 
-void MessageBuilder::addOption(OptionNumber option, string value) {
-  options_ += build(option, value);
+OptionPtr MessageBuilder::addOption(OptionNumber option_number, string value) {
+  auto option = build(option_number, value);
+  options_ += option;
+  return option;
 }
 
-void MessageBuilder::addOption(OptionNumber option, uint16_t value) {
-  options_ += build(option, value);
+OptionPtr MessageBuilder::addOption(OptionNumber option_number,
+                                    uint16_t value) {
+  auto option = build(option_number, value);
+  options_ += option;
+  return option;
 }
 
-void MessageBuilder::addOption(OptionNumber option, uint32_t value) {
-  options_ += build(option, value);
+OptionPtr MessageBuilder::addOption(OptionNumber option_number,
+                                    uint32_t value) {
+  auto option = build(option_number, value);
+  options_ += option;
+  return option;
 }
-void MessageBuilder::addOption(OptionNumber option, OptionPtr value) {
-  options_ += build(option, value);
+
+OptionPtr MessageBuilder::addOption(OptionNumber option_number,
+                                    OptionPtr value) {
+  auto option = build(option_number, value);
+  options_ += option;
+  return option;
 }
 
 void MessageBuilder::addOption(OptionPtr value) { options_ += value; }
@@ -97,14 +123,18 @@ void MessageBuilder::addPayload(PayloadPtr payload) {
   addPayload(NonemptyPayloadPtr(payload));
 }
 
-void MessageBuilder::addPayload(uint16_t format_type_index,
-                                vector<uint8_t> bytes, bool set_byte_order) {
+MessageBuilder::NonemptyPayloadPtr
+MessageBuilder::addPayload(uint16_t format_type_index, vector<uint8_t> bytes,
+                           bool set_byte_order) {
   payload_ = make_shared<Payload>(format_type_index, bytes, set_byte_order);
+  return NonemptyPayloadPtr(payload_);
 }
 
-void MessageBuilder::addPayload(ContentFormatPtr content_format,
-                                vector<uint8_t> bytes, bool set_byte_order) {
+MessageBuilder::NonemptyPayloadPtr
+MessageBuilder::addPayload(ContentFormatPtr content_format,
+                           vector<uint8_t> bytes, bool set_byte_order) {
   payload_ = make_shared<Payload>(content_format, bytes, set_byte_order);
+  return NonemptyPayloadPtr(payload_);
 }
 
 MessagePtr MessageBuilder::getResult() {

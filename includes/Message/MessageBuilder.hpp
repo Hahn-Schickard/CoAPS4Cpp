@@ -34,16 +34,18 @@ struct MessageBuilder {
    * @brief Generates and asssings a random size and value CoAP Token. Overrides
    * any previous Token, that might have been assigned
    *
+   * @return NonemptyTokenPtr - Generated Token
    */
-  void addToken();
+  NonemptyTokenPtr addToken();
 
   /**
    * @brief Generates and asssings a random CoAP Token based on a given token
    * size value. Overrides any previous Token, that might have been assigned
    *
    * @param token_size
+   * @return NonemptyTokenPtr - Generated Token
    */
-  void addToken(Token::TokenSize token_size);
+  NonemptyTokenPtr addToken(Token::TokenSize token_size);
 
   /**
    * @brief Assigns a given CoAP Token to the message. Overrides any previous
@@ -73,8 +75,9 @@ struct MessageBuilder {
    * @see Token(std::vector<uint8_t>)
    *
    * @param bytes
+   * @return NonemptyTokenPtr - Converted Token
    */
-  void addToken(std::vector<uint8_t> bytes);
+  NonemptyTokenPtr addToken(std::vector<uint8_t> bytes);
 
   /**
    * @brief Assigns a given CoAP Header to the message. Overrides any previous
@@ -104,8 +107,9 @@ struct MessageBuilder {
    *
    * @param type
    * @param code_type
+   * @return NonemptyHeaderPtr - Created Header
    */
-  void addHeader(MessageType type, CodeType code_type);
+  NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type);
 
   /**
    * @brief Creates and assigns a CoAP Header with a given token size to to
@@ -118,9 +122,10 @@ struct MessageBuilder {
    * @param type
    * @param code_type
    * @param token_size
+   * @return NonemptyHeaderPtr - Created Header
    */
-  void addHeader(MessageType type, CodeType code_type,
-                 Token::TokenSize token_size);
+  NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type,
+                              Token::TokenSize token_size);
 
   /**
    * @brief Creates and assigns a CoAP Header with a given message id. Overrides
@@ -132,8 +137,10 @@ struct MessageBuilder {
    * @param type
    * @param code_type
    * @param message_id
+   * @return NonemptyHeaderPtr - Created Header
    */
-  void addHeader(MessageType type, CodeType code_type, uint16_t message_id);
+  NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type,
+                              uint16_t message_id);
 
   /**
    * @brief Creates and assigns a CoAP Header with a given message id and token
@@ -147,9 +154,10 @@ struct MessageBuilder {
    * @param code_type
    * @param message_id
    * @param token_size
+   * @return NonemptyHeaderPtr - Created Header
    */
-  void addHeader(MessageType type, CodeType code_type, uint16_t message_id,
-                 Token::TokenSize token_size);
+  NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type,
+                              uint16_t message_id, Token::TokenSize token_size);
 
   /**
    * @brief Assigns a given CoAP Option pack to the message. Does NOT overide
@@ -165,10 +173,11 @@ struct MessageBuilder {
    *
    * @see build(OptionNumber, std::string);
    *
-   * @param option
+   * @param option_number
    * @param value
+   * @return OptionPtr - Created Option
    */
-  void addOption(OptionNumber option, std::string value);
+  OptionPtr addOption(OptionNumber option_number, std::string value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
@@ -176,10 +185,11 @@ struct MessageBuilder {
    *
    * @see build(OptionNumber, std::vector<uint8_t>);
    *
-   * @param option
+   * @param option_number
    * @param value
+   * @return OptionPtr - Created Option
    */
-  void addOption(OptionNumber option, std::vector<uint8_t> value);
+  OptionPtr addOption(OptionNumber option_number, std::vector<uint8_t> value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
@@ -187,10 +197,11 @@ struct MessageBuilder {
    *
    * @see build(OptionNumber, uint16_t);
    *
-   * @param option
+   * @param option_number
    * @param value
+   * @return OptionPtr - Created Option
    */
-  void addOption(OptionNumber option, uint16_t value);
+  OptionPtr addOption(OptionNumber option_number, uint16_t value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
@@ -198,10 +209,11 @@ struct MessageBuilder {
    *
    * @see build(OptionNumber, uint32_t);
    *
-   * @param option
+   * @param option_number
    * @param value
+   * @return OptionPtr - Created Option
    */
-  void addOption(OptionNumber option, uint32_t value);
+  OptionPtr addOption(OptionNumber option_number, uint32_t value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
@@ -209,10 +221,11 @@ struct MessageBuilder {
    *
    * @see build(OptionNumber, OptionPtr);
    *
-   * @param option
+   * @param option_number
    * @param value
+   * @return OptionPtr - Created Option
    */
-  void addOption(OptionNumber option, OptionPtr value);
+  OptionPtr addOption(OptionNumber option_number, OptionPtr value);
 
   /**
    * @brief Expands current CoAP Option pack with a given Option
@@ -254,9 +267,11 @@ struct MessageBuilder {
    * @param format_type_index
    * @param bytes
    * @param set_byte_order
+   * @return NonemptyPayloadPtr - Encded Payload
    */
-  void addPayload(uint16_t format_type_index, std::vector<uint8_t> bytes,
-                  bool set_byte_order = true);
+  NonemptyPayloadPtr addPayload(uint16_t format_type_index,
+                                std::vector<uint8_t> bytes,
+                                bool set_byte_order = true);
 
   /**
    * @brief Creates and assigns a CoAP Payload to the message. Overrides any
@@ -267,9 +282,11 @@ struct MessageBuilder {
    * @param content_format
    * @param bytes
    * @param set_byte_order
+   * @return NonemptyPayloadPtr - Encded Payload
    */
-  void addPayload(ContentFormatPtr content_format, std::vector<uint8_t> bytes,
-                  bool set_byte_order = true);
+  NonemptyPayloadPtr addPayload(ContentFormatPtr content_format,
+                                std::vector<uint8_t> bytes,
+                                bool set_byte_order = true);
 
   /**
    * @brief Creates a CoAP Message based on assigned parts from add*(...) calls

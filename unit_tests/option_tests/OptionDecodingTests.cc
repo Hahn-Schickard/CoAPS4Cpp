@@ -6,16 +6,20 @@ using namespace CoAP;
 using namespace std;
 
 struct OptionDecodingTests : public testing::TestWithParam<TestParameter> {
+  static void SetUpTestSuite() { decoder_ = make_unique<MessageDecoder>(); }
+  static void TearDownTestSuite() { decoder_.reset(); }
+
   virtual void SetUp() {
-    decoder_ = make_unique<MessageDecoder>();
     expected = get<OptionPtr>(GetParam());
     input = get<ByteArray>(GetParam());
   }
 
-  unique_ptr<MessageDecoder> decoder_;
+  static unique_ptr<MessageDecoder> decoder_;
   OptionPtr expected;
   ByteArray input;
 };
+unique_ptr<MessageDecoder> OptionDecodingTests::decoder_ =
+    unique_ptr<MessageDecoder>();
 
 TEST_P(OptionDecodingTests, canDecode) {
   // decodeOptions() consumes the given value, so we need to make a copy of it

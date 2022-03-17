@@ -2,6 +2,7 @@
 #include "SupportedContentFormats.hpp"
 
 #include "HSCUL/ByteArray.hpp"
+#include "HSCUL/Integer.hpp"
 
 #include <limits>
 #include <stdexcept>
@@ -31,13 +32,7 @@ ContentFormat::ContentFormat(vector<uint8_t> value)
     : Option(OptionNumber::CONTENT_FORMAT, false, false, false, value.size(),
              2) {
   if (!value.empty()) {
-    uint16_t value_key;
-    if (value.size() == 2) {
-      value_key = value[0] << 8 | value[1];
-    } else {
-      value_key = value[0];
-    }
-    value_ = getContentFormatType(value_key);
+    value_ = getContentFormatType(toUnsignedInteger(value));
   } else {
     option_size_ = 0;
     auto default_index = ContentFormatEncodings::PlainText::index;

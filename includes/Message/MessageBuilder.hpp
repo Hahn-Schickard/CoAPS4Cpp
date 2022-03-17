@@ -31,6 +31,13 @@ struct MessageBuilder {
   MessageBuilder(std::string address_ip, unsigned int address_port);
 
   /**
+   * @brief Generates and asssings a random size and value CoAP Token. Overrides
+   * any previous Token, that might have been assigned
+   *
+   */
+  void addToken();
+
+  /**
    * @brief Generates and asssings a random CoAP Token based on a given token
    * size value. Overrides any previous Token, that might have been assigned
    *

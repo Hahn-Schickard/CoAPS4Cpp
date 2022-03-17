@@ -20,11 +20,17 @@ public:
   enum class TokenSize : uint8_t { _0 = 0, _1, _2, _3, _4, _5, _6, _7, _8 = 8 };
 
   /**
+   * @brief Creates a new random size and value Message Token
+   *
+   */
+  Token();
+
+  /**
    * @brief Generates a randomized Message Token, based on a given token size
    *
    * @param token_size
    */
-  Token(TokenSize token_size = TokenSize::_8);
+  Token(TokenSize token_size);
 
   /**
    * @brief Creates a Message Token, based on a given byte array

@@ -25,9 +25,7 @@ string toString(MessageType type) {
   case MessageType::RESET: {
     return "Reset";
   }
-  default: {
-    return "Malformated Type";
-  }
+  default: { return "Malformated Type"; }
   }
 }
 
@@ -99,6 +97,24 @@ string toString(CodeType type) {
   case CodeType::UNSUPPORTED_CONTENT_FORMAT: {
     return "415 Response: Unsupported Content";
   }
+  case CodeType::INTERNAL_SERVER_ERROR: {
+    return "500 Response: Internal Server Error";
+  }
+  case CodeType::NOT_IMPLEMENTED: {
+    return "501 Response: Not Implemented";
+  }
+  case CodeType::BAD_GATEWAY: {
+    return "502 Response: Bad Gateway";
+  }
+  case CodeType::SERVICE_UNAVAILABLE: {
+    return "503 Response: Service Unavailable";
+  }
+  case CodeType::GATEWAY_TIMEOUT: {
+    return "504 Response: Gateway Timeout";
+  }
+  case CodeType::PROXYING_NOT_SUPPORTED: {
+    return "505 Response: Proxying Not SUpported";
+  }
   case CodeType::CSM: {
     return "701 Signaling Code: CSM";
   }
@@ -114,9 +130,7 @@ string toString(CodeType type) {
   case CodeType::ABORT: {
     return "705 Signaling Code: Abort";
   }
-  default: {
-    return "Unhandled Response";
-  }
+  default: { return "Unhandled Response"; }
   }
 }
 

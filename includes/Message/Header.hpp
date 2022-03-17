@@ -107,14 +107,27 @@ enum class CodeType : uint8_t {
       0x8D, /*!< RFC7252 REQUEST ENTITY TOO LARGE class 4.13, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.9 */
   UNSUPPORTED_CONTENT_FORMAT =
-      0x8F,    /*!< RFC7252 UNSUPPORTED CONTENT-FORMAT class 4.15, see
-                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.10 */
-  CSM = 0xE1,  /*!< RFC8323 CSM class 7.01, see
-                  https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
-  PING = 0xE2, /*!< RFC8323 PING class 7.02, see
-                  https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
-  PONG = 0xE3, /*!< RFC8323 PONG class 7.03, see
-                  https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
+      0x8F, /*!< RFC7252 UNSUPPORTED CONTENT-FORMAT class 4.15, see
+               https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.10 */
+  INTERNAL_SERVER_ERROR =
+      0xA0,                   /*!< RFC7252 INTERNAL SERVER ERROR class 5.00, see
+                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.1 */
+  NOT_IMPLEMENTED = 0xA1,     /*!< RFC7252 NOT IMPLEMENTED class 5.01, see
+    https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.2 */
+  BAD_GATEWAY = 0xA2,         /*!< RFC7252 BAD GATEWAY class 5.02, see
+        https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.3 */
+  SERVICE_UNAVAILABLE = 0xA3, /*!< RFC7252 SERVICE UNAVAILABLE class 5.03, see
+https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.4 */
+  GATEWAY_TIMEOUT = 0xA4,     /*!< RFC7252 GATEWAY TIMEOUT class 5.04, see
+    https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.5 */
+  PROXYING_NOT_SUPPORTED = 0xA5, /*!< RFC7252 PROXYING NOT SUPPORTED class 5.05,
+see https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.6 */
+  CSM = 0xE1,                    /*!< RFC8323 CSM class 7.01, see
+                                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
+  PING = 0xE2,                   /*!< RFC8323 PING class 7.02, see
+                                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
+  PONG = 0xE3,                   /*!< RFC8323 PONG class 7.03, see
+                                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
   RELEASE =
       0xE4, /*!< RFC8323 RELEASE class 7.04, see
                https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */

@@ -8,6 +8,7 @@
 #include "LocationPath.hpp"
 #include "LocationQuery.hpp"
 #include "MaxAge.hpp"
+#include "Observe.hpp"
 #include "ProxyScheme.hpp"
 #include "ProxyUri.hpp"
 #include "Size1.hpp"
@@ -100,6 +101,16 @@ const vector<TestParameter> makeTestParams() {
   result.emplace_back(
       addTestParam("MaxAge_max_value", make_shared<MaxAge>(pow(2, 32) - 1),
                    ByteArray{0xD4, 0x01, 0xFF, 0xFF, 0xFF, 0xFF}));
+  // Observe
+  result.emplace_back(addTestParam("Observe_default", make_shared<Observe>(),
+                                   ByteArray{0x61, 0x00}));
+  result.emplace_back(addTestParam("Observe_1", make_shared<Observe>(1),
+                                   ByteArray{0x61, 0x01}));
+  result.emplace_back(addTestParam("Observe_1245", make_shared<Observe>(1245),
+                                   ByteArray{0x62, 0x04, 0xDD}));
+  result.emplace_back(addTestParam("Observe_max_value",
+                                   make_shared<Observe>(pow(2, 24) - 1),
+                                   ByteArray{0x63, 0xFF, 0xFF, 0xFF}));
   // ProxyScheme
   result.emplace_back(
       addTestParam("ProxyScheme_default", make_shared<ProxyScheme>(),

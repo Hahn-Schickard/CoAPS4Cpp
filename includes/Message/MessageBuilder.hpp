@@ -193,27 +193,15 @@ struct MessageBuilder {
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
-   * on a given option number and assigns it a uint16_t value
+   * on a given option number and assigns it an unsigned integer value
    *
-   * @see build(OptionNumber, uint16_t);
-   *
-   * @param option_number
-   * @param value
-   * @return OptionPtr - Created Option
-   */
-  OptionPtr addOption(OptionNumber option_number, uint16_t value);
-
-  /**
-   * @brief Expands current CoAP Option pack by creating a new CoAP option based
-   * on a given option number and assigns it a uint32_t value
-   *
-   * @see build(OptionNumber, uint32_t);
+   * @see build(OptionNumber, size_t);
    *
    * @param option_number
    * @param value
    * @return OptionPtr - Created Option
    */
-  OptionPtr addOption(OptionNumber option_number, uint32_t value);
+  OptionPtr addOption(OptionNumber option_number, size_t value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based

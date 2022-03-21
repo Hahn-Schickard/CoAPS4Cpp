@@ -90,15 +90,7 @@ OptionPtr MessageBuilder::addOption(OptionNumber option_number, string value) {
   return option;
 }
 
-OptionPtr MessageBuilder::addOption(OptionNumber option_number,
-                                    uint16_t value) {
-  auto option = build(option_number, value);
-  options_ += option;
-  return option;
-}
-
-OptionPtr MessageBuilder::addOption(OptionNumber option_number,
-                                    uint32_t value) {
+OptionPtr MessageBuilder::addOption(OptionNumber option_number, size_t value) {
   auto option = build(option_number, value);
   options_ += option;
   return option;

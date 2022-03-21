@@ -8,6 +8,7 @@
 #include "LocationPath.hpp"
 #include "LocationQuery.hpp"
 #include "MaxAge.hpp"
+#include "Observe.hpp"
 #include "ProxyScheme.hpp"
 #include "ProxyUri.hpp"
 #include "Size1.hpp"
@@ -47,7 +48,7 @@ OptionPtr build(OptionNumber option, string value) {
     return make_shared<IfNoneMatch>();
   }
   case OptionNumber::OBSERVE: {
-    throw OptionIsNotImplemented("Observe");
+    throw make_shared<Observe>((uint32_t)stoi(move(value)));
   }
   case OptionNumber::URI_PATH: {
     return make_shared<UriPath>(move(value));
@@ -137,6 +138,9 @@ OptionPtr build(OptionNumber option, size_t value) {
   }
   case OptionNumber::MAX_AGE: {
     return make_shared<MaxAge>(value);
+  }
+  case OptionNumber::OBSERVE: {
+    return make_shared<Observe>(value);
   }
   default: {
     string error_msg =

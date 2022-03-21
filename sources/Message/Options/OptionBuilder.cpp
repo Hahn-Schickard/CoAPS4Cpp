@@ -48,7 +48,7 @@ OptionPtr build(OptionNumber option, string value) {
     return make_shared<IfNoneMatch>();
   }
   case OptionNumber::OBSERVE: {
-    throw make_shared<Observe>((uint32_t)stoi(move(value)));
+    return make_shared<Observe>((uint32_t)stoi(move(value)));
   }
   case OptionNumber::URI_PATH: {
     return make_shared<UriPath>(move(value));

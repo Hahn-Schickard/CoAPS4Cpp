@@ -12,6 +12,7 @@
 #include "LocationPath.hpp"
 #include "LocationQuery.hpp"
 #include "MaxAge.hpp"
+#include "Observe.hpp"
 #include "ProxyScheme.hpp"
 #include "ProxyUri.hpp"
 #include "Size1.hpp"
@@ -321,6 +322,10 @@ OptionPtr makeOption(OptionNumber option_number, OptionHeaderPtr header,
   case OptionNumber::MAX_AGE: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<MaxAge>(option_value);
+  }
+  case OptionNumber::OBSERVE: {
+    auto option_value = makeByteArray(header, udp_datagram);
+    return make_shared<Observe>(option_value);
   }
   case OptionNumber::URI_QUERY: {
     auto option_value = makeString(header, udp_datagram);

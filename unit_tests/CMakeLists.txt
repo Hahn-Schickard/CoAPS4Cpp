@@ -5,6 +5,7 @@ set(THIS Unit_Tests_Runner)
 file(GLOB Socket_Config_Test_Suite "${CMAKE_CURRENT_LIST_DIR}/config_tests/*")
 file(GLOB Content_Format_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/content_format_tests/*")
 file(GLOB Option_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/option_tests/*")
+file(GLOB Message_Decoder_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/message_decoder_tests/*")
 
 
 find_package(GTest REQUIRED)
@@ -15,6 +16,7 @@ target_sources(${THIS} PRIVATE
                        ${Socket_Config_Test_Suite}
                        ${Content_Format_Tests_Suite}
                        ${Option_Tests_Suite}
+                       ${Message_Decoder_Tests_Suite}
 )
 
 target_link_libraries(${THIS} PUBLIC

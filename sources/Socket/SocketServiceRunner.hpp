@@ -39,7 +39,8 @@ class SocketServiceRunner : public SocketServiceInterface {
   shared_ptr<HaSLL::Logger> logger_;
 
   void handleResponse(MessagePtr message) {
-    auto request = requests_.find(message->getToken()->hash());
+    auto token_hash = message->getToken()->hash();
+    auto request = requests_.find(token_hash);
     if (request != requests_.end()) {
       request->second.set_value(message);
       requests_.erase(request);

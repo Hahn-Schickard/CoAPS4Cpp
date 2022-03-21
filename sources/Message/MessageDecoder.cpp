@@ -128,7 +128,7 @@ TokenPtr MessageDecoder::decodeToken(vector<uint8_t> &udp_datagram,
         SeverityLevel::WARNNING,
         "Could not extract Token from UDP datagram. UDP datagram is empty.");
   }
-  return TokenPtr();
+  return make_shared<Token>(Token::TokenSize::_0);
 }
 
 struct PayloadMarkerDetected : public exception {

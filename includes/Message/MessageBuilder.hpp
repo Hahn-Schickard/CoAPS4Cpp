@@ -34,9 +34,12 @@ struct MessageBuilder {
    * @brief Generates and asssings a random size and value CoAP Token. Overrides
    * any previous Token, that might have been assigned
    *
+   * @see Token(bool)
+   *
+   * @param allow_zero_sized
    * @return NonemptyTokenPtr - Generated Token
    */
-  NonemptyTokenPtr addToken();
+  NonemptyTokenPtr addToken(bool allow_zero_sized = false);
 
   /**
    * @brief Generates and asssings a random CoAP Token based on a given token

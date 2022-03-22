@@ -23,7 +23,7 @@ public:
    * @brief Creates a new random size and value Message Token
    *
    */
-  Token();
+  Token(bool allow_zero_sized = false);
 
   /**
    * @brief Generates a randomized Message Token, based on a given token size

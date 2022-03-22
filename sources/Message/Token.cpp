@@ -12,15 +12,23 @@ namespace CoAP {
 static constexpr uint8_t MAX_BYTE_VALUE = 255;
 static constexpr uint8_t MAX_TOKEN_SIZE = 8;
 
-Token::TokenSize generateTokenSize() {
+Token::TokenSize generateTokenSize(bool allow_zero_sized) {
   random_device randomization_device;
   mt19937 generator(randomization_device());
 
-  uniform_int_distribution<> token_size_value(0, MAX_TOKEN_SIZE);
-  return static_cast<Token::TokenSize>(token_size_value(generator));
+  unique_ptr<uniform_int_distribution<>> token_size_value;
+  if (allow_zero_sized) {
+    token_size_value =
+        make_unique<uniform_int_distribution<>>(0, MAX_TOKEN_SIZE);
+  } else {
+    token_size_value =
+        make_unique<uniform_int_distribution<>>(1, MAX_TOKEN_SIZE);
+  }
+  return static_cast<Token::TokenSize>(token_size_value->operator()(generator));
 }
 
-Token::Token() : Token(generateTokenSize()) {}
+Token::Token(bool allow_zero_sized)
+    : Token(generateTokenSize(allow_zero_sized)) {}
 
 Token::Token(TokenSize token_size) {
   if (token_size != TokenSize::_0) {

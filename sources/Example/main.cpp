@@ -1,7 +1,6 @@
 #include "Client.hpp"
 #include "ConfigSerializer.hpp"
 #include "LoggerRepository.hpp"
-#include "OptionBuilder.hpp"
 #include "Server.hpp"
 
 #include <chrono>

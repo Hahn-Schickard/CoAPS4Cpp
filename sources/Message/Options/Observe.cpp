@@ -24,16 +24,21 @@ Observe::Observe(size_t value)
        sizes for uint8_t; uint16_t; uint32_t and uint64_t*/
     : Option(OptionNumber::OBSERVE, false, false, true, actualSize(value), 4),
       value_(value) {
-  /* However, to limit the cases where value is larger than 24 bits, we check it
-   * inside the ctor and throw overflow_error in case value is too large*/
-  if (value_ > MAX_24_BIT_VALUE) {
-    throw overflow_error(
-        "Observe option value can not be larger than 3 Bytes (24 bits)");
-  }
-  /* Set correct value size in case it does not fit into uint16_t */
-  else if ((value_ > numeric_limits<uint16_t>::max()) &&
-           (value_ <= MAX_24_BIT_VALUE)) {
-    option_size_ = 3;
+  if (value_ != 0) {
+    /* However, to limit the cases where value is larger than 24 bits, we check
+     * it inside the ctor and throw overflow_error in case value is too large*/
+    if (value_ > MAX_24_BIT_VALUE) {
+      throw overflow_error(
+          "Observe option value can not be larger than 3 Bytes (24 bits)");
+    }
+    /* Set correct value size in case it does not fit into uint16_t */
+    else if ((value_ > numeric_limits<uint16_t>::max()) &&
+             (value_ <= MAX_24_BIT_VALUE)) {
+      option_size_ = 3;
+    }
+  } else {
+    /* If value is 0, then it's length is 0 as well */
+    option_size_ = 0;
   }
 }
 

@@ -94,8 +94,8 @@ const vector<TestParameter> makeTestParams() {
   // MaxAge
   result.emplace_back(addTestParam("MaxAge_default", make_shared<MaxAge>(),
                                    ByteArray{0xD1, 0x01, 0x3C}));
-  result.emplace_back(addTestParam("MaxAge_0", make_shared<MaxAge>(0),
-                                   ByteArray{0xD1, 0x01, 0x00}));
+  result.emplace_back(
+      addTestParam("MaxAge_0", make_shared<MaxAge>(0), ByteArray{0xD0, 0x01}));
   result.emplace_back(addTestParam("MaxAge_10", make_shared<MaxAge>(10),
                                    ByteArray{0xD1, 0x01, 0x0A}));
   result.emplace_back(

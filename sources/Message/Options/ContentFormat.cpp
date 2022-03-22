@@ -21,25 +21,10 @@ pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
   }
 }
 
-ContentFormat::ContentFormat()
-    : Option(OptionNumber::CONTENT_FORMAT, false, false, false, 2, 2) {
-  auto default_index = ContentFormatEncodings::PlainText::index;
-  auto default_name = ContentFormatEncodings::PlainText::toString();
-  value_ = make_pair(default_index, default_name);
-}
+ContentFormat::ContentFormat() : ContentFormat(0) {}
 
 ContentFormat::ContentFormat(vector<uint8_t> value)
-    : Option(OptionNumber::CONTENT_FORMAT, false, false, false, value.size(),
-             2) {
-  if (!value.empty()) {
-    value_ = getContentFormatType(toUnsignedInteger(value));
-  } else {
-    option_size_ = 0;
-    auto default_index = ContentFormatEncodings::PlainText::index;
-    auto default_name = ContentFormatEncodings::PlainText::toString();
-    value_ = make_pair(default_index, default_name);
-  }
-}
+    : ContentFormat(toUnsignedInteger(value)) {}
 
 ContentFormat::ContentFormat(size_t value)
     : Option(OptionNumber::CONTENT_FORMAT, false, false, false,
@@ -52,13 +37,8 @@ ContentFormat::ContentFormat(size_t value)
 }
 
 vector<uint8_t> ContentFormat::encode() {
-  if (value_.first != ContentFormatEncodings::PlainText::index) {
-    auto result = HSCUL::toBytes(value_.first, ByteOrder::NetworkByteOrder);
-    return result;
-  } else {
-    // no need to encode plain text since it is default and set to 0
-    return vector<uint8_t>();
-  }
+  return HSCUL::toBytes(value_.first, option_size_,
+                        ByteOrder::NetworkByteOrder);
 }
 
 string ContentFormat::getValueAsString() {

@@ -11,14 +11,17 @@ MaxAge::MaxAge() : MaxAge(60) {}
 
 MaxAge::MaxAge(size_t value)
     : Option(OptionNumber::MAX_AGE, false, false, true, actualSize(value), 4),
-      value_(value) {}
+      value_(value) {
+  if (value == 0) {
+    option_size_ = 0;
+  }
+}
 
 MaxAge::MaxAge(vector<uint8_t> value)
-    : Option(OptionNumber::MAX_AGE, false, false, true, value.size(), 4),
-      value_(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
+    : MaxAge(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
 vector<uint8_t> MaxAge::encode() {
-  return toBytes(value_, ByteOrder::NetworkByteOrder);
+  return toBytes(value_, option_size_, ByteOrder::NetworkByteOrder);
 }
 
 string MaxAge::getValueAsString() { return to_string(value_); }

@@ -16,15 +16,10 @@ Size1::Size1(size_t value)
 }
 
 Size1::Size1(vector<uint8_t> value)
-    : Option(OptionNumber::SIZE_1, false, false, false, value.size(), 4),
-      value_(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
+    : Size1(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
 vector<uint8_t> Size1::encode() {
-  if (value_ != 0) {
-    return toBytes(value_, ByteOrder::NetworkByteOrder);
-  } else {
-    return vector<uint8_t>();
-  }
+  return toBytes(value_, option_size_, ByteOrder::NetworkByteOrder);
 }
 
 string Size1::getValueAsString() { return to_string(value_); }

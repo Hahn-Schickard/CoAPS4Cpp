@@ -125,9 +125,9 @@ TokenPtr MessageDecoder::decodeToken(vector<uint8_t> &udp_datagram,
                    "Token size is 0. Defaulting to a zero-sized Token.");
     }
   } else {
-    logger_->log(
-        SeverityLevel::WARNNING,
-        "Could not extract Token from UDP datagram. UDP datagram is empty.");
+    logger_->log(SeverityLevel::TRACE,
+                 "Could not extract Token from UDP datagram. UDP datagram is "
+                 "empty. Assigning zero sized Token");
   }
   return make_shared<Token>(Token::TokenSize::_0);
 }
@@ -418,9 +418,9 @@ Options MessageDecoder::decodeOptions(vector<uint8_t> &udp_datagram) {
                    udp_datagram.size());
     }
   } else {
-    logger_->log(SeverityLevel::WARNNING,
+    logger_->log(SeverityLevel::TRACE,
                  "Could not decode CoAP Options from a given UDP datagram. UDP "
-                 "datagram is empty.");
+                 "datagram is empty. Assigning an empty map of options.");
   }
   return options;
 }
@@ -454,9 +454,9 @@ PayloadPtr MessageDecoder::decodePayload(vector<uint8_t> &udp_datagram,
                   // Order
     }
   } else {
-    logger_->log(SeverityLevel::WARNNING,
+    logger_->log(SeverityLevel::TRACE,
                  "Could not decode CoAP Payload from a given UDP datagram. UDP "
-                 "datagram is empty.");
+                 "datagram is empty. Assigning empty payload.");
   }
   return PayloadPtr();
 }

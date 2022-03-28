@@ -208,6 +208,12 @@ OptionNumber makeOptionNumber(unsigned int number) {
   }
 }
 
+static constexpr auto BYTE_LONG = 13;
+static constexpr auto SHORT_LONG = 14;
+static constexpr auto RESERVED = 15;
+static constexpr auto BYTE_LONG_OFFSET = 13;
+static constexpr auto SHORT_LONG_OFFSET = 269;
+
 struct OptionHeader {
   unsigned short delta;
   unsigned short value_length;
@@ -228,13 +234,6 @@ struct OptionHeader {
       throw PayloadMarkerDetected();
     }
   }
-
-private:
-  static constexpr auto BYTE_LONG = 13;
-  static constexpr auto SHORT_LONG = 14;
-  static constexpr auto RESERVED = 15;
-  static constexpr auto BYTE_LONG_OFFSET = 13;
-  static constexpr auto SHORT_LONG_OFFSET = 269;
 
   unsigned short decodeField(uint8_t field, deque<uint8_t> &datagram) {
     unsigned short field_value;

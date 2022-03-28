@@ -54,9 +54,9 @@ vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
   return result;
 }
 
-MessageDecoder::MessageDecoder()
+MessageDecoder::MessageDecoder(string socket_name)
     : logger_(LoggerRepository::getInstance().registerLoger(
-          "CoAP::UDP_MessageDecoder")) {}
+          "CoAP::Socket::" + socket_name + "::UDP_MessageDecoder")) {}
 
 MessageDecoder::~MessageDecoder() {
   LoggerRepository::getInstance().deregisterLoger(logger_->getName());

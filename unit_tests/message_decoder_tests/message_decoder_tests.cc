@@ -35,7 +35,7 @@ TEST(MessageDecoderTests, canDecode) {
 
   MessagePtr tested;
   {
-    auto decoder = make_unique<MessageDecoder>();
+    auto decoder = make_unique<MessageDecoder>("EncoderTestSocket");
     vector<uint8_t> input{0x63, 0x45, 0xd9, 0xa0, 0x0a, 0xe2, 0x39, 0x60,
                           0x62, 0x2d, 0x16, 0xff, 0xc1, 0x09, 0x15};
     try {

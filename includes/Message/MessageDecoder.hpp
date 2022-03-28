@@ -11,7 +11,7 @@ namespace CoAP {
  *
  */
 struct MessageDecoder {
-  MessageDecoder();
+  MessageDecoder(std::string socket_name);
   ~MessageDecoder();
 
   /**

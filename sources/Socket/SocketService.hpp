@@ -33,7 +33,8 @@ struct SocketService {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
                  socket_->local_endpoint().port(),
                  socket_->local_endpoint().address().to_string());
-    decoder_ = make_unique<MessageDecoder>();
+    decoder_ = make_unique<MessageDecoder>(
+        to_string(socket_->local_endpoint().port()));
     tryReceive(); // Queue up initial async operation so io_context has
                   // something to run
   }

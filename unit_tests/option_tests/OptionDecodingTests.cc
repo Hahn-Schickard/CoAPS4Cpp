@@ -6,7 +6,9 @@ using namespace CoAP;
 using namespace std;
 
 struct OptionDecodingTests : public testing::TestWithParam<TestParameter> {
-  static void SetUpTestSuite() { decoder_ = make_unique<MessageDecoder>(); }
+  static void SetUpTestSuite() {
+    decoder_ = make_unique<MessageDecoder>("DecoderTestSocket");
+  }
   static void TearDownTestSuite() { decoder_.reset(); }
 
   virtual void SetUp() {

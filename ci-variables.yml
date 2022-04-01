@@ -1,4 +1,4 @@
 variables:
   RUN_VALGRIND: "true"
-  VALGRIND_TARGET: "build/sources/Example/Example"
+  VALGRIND_TARGET: "build/sources/Example/CoAPS4Cpp_Example"
   VALGRIND_TARGET_ARGS: ""

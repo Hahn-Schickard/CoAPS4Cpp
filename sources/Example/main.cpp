@@ -103,9 +103,10 @@ int main() {
       cout << "Started CoAP Server and Client!" << endl;
       logger->log(SeverityLevel::INFO, "Started CoAP Server and Client!");
 
-      thread([&]() {
+      auto client_request_future = async(launch::async, [&]() -> string {
         client->writeRequest(server->getAddress(), server->getPort());
-      }).detach();
+        return "Client Request Dispatched and Server Response Handled!";
+      });
 
       this_thread::sleep_for(5s);
 
@@ -125,11 +126,13 @@ int main() {
         cout << "CoAP Client was destroyed!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Client was destroyed!");
       }
+      cout << client_request_future.get() << endl;
 
     } catch (exception &e) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
       cerr << "Received an exception: " << e.what();
     }
+
     cout << "Program finished" << endl;
     exit(EXIT_SUCCESS);
   } catch (const exception &ex) {

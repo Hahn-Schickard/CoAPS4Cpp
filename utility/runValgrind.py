@@ -60,7 +60,7 @@ if __name__ == "__main__":
                         help="add an argument to the list of arguments, that are used by the target binary")
     args = parser.parse_args()
     try:
-        run_memory_analysis("valgrind", ["--leak-check=full", "--show-leak-kinds=all", "--track-origins=yes", "--verbose"],
+        run_memory_analysis("valgrind", ["--leak-check=full", "--show-leak-kinds=all", "--trace-children=yes", "--track-origins=yes", "--verbose"],
                             "ERROR SUMMARY: ", "errors", args.target, args.arguments)
     except Exception as exception:
         exception_type = "{} exception occurred while trying to run memory analysis.".format(

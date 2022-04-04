@@ -42,7 +42,7 @@ def run_memory_analysis(analyzer: str, settings: List[str], error_beggining_mark
         analyzer, ' '.join(settings)))
     print('On target {} with args {}'.format(target, arguments))
     output = run_process(
-        analyzer, settings, throw_on_failure=False)
+        analyzer, settings, throw_on_failure=False, live_print_errors=True)
     print(output.stderr)
     save_output(output.stderr, analyzer+"-results.log")
     error_count = count_errors(

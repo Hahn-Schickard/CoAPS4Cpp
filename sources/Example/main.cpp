@@ -100,6 +100,7 @@ int main() {
 
       server->start();
       client->start();
+      cout << "Started CoAP Server and Client!" << endl;
       logger->log(SeverityLevel::INFO, "Started CoAP Server and Client!");
 
       thread([&]() {
@@ -110,24 +111,29 @@ int main() {
 
       if (server) {
         server->stop();
+        cout << "CoAP Server was stopped!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Server was stopped!");
         server.reset();
+        cout << "CoAP Server was destroyed!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Server was destroyed!");
       }
       if (client) {
         client->stop();
+        cout << "CoAP Client was stopped!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Client was stopped!");
         client.reset();
+        cout << "CoAP Client was destroyed!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Client was destroyed!");
       }
 
     } catch (exception &e) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
-      cerr << e.what();
+      cerr << "Received an exception: " << e.what();
     }
+    cout << "Program finished" << endl;
     exit(EXIT_SUCCESS);
   } catch (const exception &ex) {
-    cerr << ex.what();
+    cerr << "Received an exception: " << ex.what();
     exit(EXIT_FAILURE);
   }
 }

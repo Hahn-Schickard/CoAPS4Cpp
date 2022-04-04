@@ -38,7 +38,8 @@ def run_memory_analysis(analyzer: str, settings: List[str], error_beggining_mark
     settings.append(target)
     if arguments:
         settings.extend(arguments)
-    print("Runing memory analysis with {} {}".format(analyzer, settings))
+    print("Runing memory analysis with {} {}".format(
+        analyzer, ' '.join(settings)))
     print('On target {} with args {}'.format(target, arguments))
     output = run_process(
         analyzer, settings, throw_on_failure=False)

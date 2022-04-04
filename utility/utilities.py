@@ -41,9 +41,11 @@ def run_process(executable: str, arguments: List[str] = [], encoding='utf-8', th
         process = subprocess.Popen(command, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, encoding=encoding, universal_newlines=True)
         stdout = str()
+        stderr = str()
         if live_print:
             while True:
                 line = process.stdout.readline()
+                e_line = str()
                 if live_print_errors:
                     e_line = process.stderr.readline()
                 if process.poll() is not None:

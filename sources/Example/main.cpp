@@ -109,6 +109,7 @@ int main() {
       });
 
       this_thread::sleep_for(5s);
+      cout << client_request_future.get() << endl;
 
       if (server) {
         server->stop();
@@ -126,8 +127,6 @@ int main() {
         cout << "CoAP Client was destroyed!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Client was destroyed!");
       }
-      cout << client_request_future.get() << endl;
-
     } catch (exception &e) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
       cerr << "Received an exception: " << e.what();

@@ -112,16 +112,26 @@ public:
                       udp::endpoint socket_endpoint)
       : SocketServiceInterface(handler, send_timeout), socket_context_(),
         application_context_(),
-        socket_(make_shared<udp::socket>(socket_context_, socket_endpoint)),
-        service_(make_unique<SocketService>(
-            socket_,
-            bind(&SocketServiceRunner::handleIncoming, this,
-                 std::placeholders::_1),
-            inbox_)),
-        application_work_guard_(application_context_.get_executor()),
-        logger_(LoggerRepository::getInstance().registerLoger(
-            "CoAP::Socket_" + to_string(socket_->local_endpoint().port()) +
-            "_Runner")) {}
+        application_work_guard_(application_context_.get_executor()) {
+    try {
+      socket_ = make_shared<udp::socket>(socket_context_, socket_endpoint);
+      service_ =
+          make_unique<SocketService>(socket_,
+                                     bind(&SocketServiceRunner::handleIncoming,
+                                          this, std::placeholders::_1),
+                                     inbox_);
+
+      logger_ = LoggerRepository::getInstance().registerLoger(
+          "CoAP::Socket_" + to_string(socket_->local_endpoint().port()) +
+          "_Runner");
+    } catch (exception &ex) {
+      string error_msg = "Could not create a socket for " +
+                         socket_endpoint.address().to_string() + ":" +
+                         to_string(socket_endpoint.port()) +
+                         " due to an exception: " + ex.what();
+      throw runtime_error(error_msg);
+    }
+  }
 
   SocketServiceRunner(ApplicationCallback handler,
                       std::chrono::milliseconds send_timeout,

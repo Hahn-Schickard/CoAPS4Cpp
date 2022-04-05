@@ -103,6 +103,7 @@ int main() {
       cout << "Started CoAP Server and Client!" << endl;
       logger->log(SeverityLevel::INFO, "Started CoAP Server and Client!");
 
+      cout << "Client Dispatching a Write Request" << endl;
       auto client_request_future = async(launch::async, [&]() -> string {
         client->writeRequest(server->getAddress(), server->getPort());
         return "Client Request Dispatched and Server Response Handled!";

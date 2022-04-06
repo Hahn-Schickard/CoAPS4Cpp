@@ -40,7 +40,7 @@ TEST_P(CoRE_Link_Passing_Tests, canBuild) {
         }
       }
     }
-  } catch (exception &ex) {
+  } catch (const exception &ex) {
     FAIL() << "Encountered an exception while building a simple CoRE Link. "
               "Exception: "
            << ex.what() << endl;

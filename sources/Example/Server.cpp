@@ -66,7 +66,7 @@ void Server::handleReceived(MessagePtr message) {
                        response->getAddressIP(), response->getAddressPort());
           printer_->printMessage(response, false);
           respond(response);
-        } catch (exception &ex) {
+        } catch (const exception &ex) {
           logger_->log(SeverityLevel::CRITICAL,
                        "Caught an unhandled exception: {}", ex.what());
         }
@@ -120,7 +120,7 @@ void Server::writeCancelableRequest(std::string receiver_ip,
                  request->getAddressIP(), request->getAddressPort(),
                  request->getHeader()->getMessageID());
     this->cancelRequest(request);
-  } catch (exception &ex) {
+  } catch (const exception &ex) {
     logger_->log(SeverityLevel::ERROR, "Failed to cancel a request: {}",
                  ex.what());
   }
@@ -134,7 +134,7 @@ void Server::writeCancelableRequest(std::string receiver_ip,
                  toString(request->getHeader()->getCodeType()),
                  request->getAddressIP(), request->getAddressPort(),
                  request->getHeader()->getMessageID());
-  } catch (exception &ex) {
+  } catch (const exception &ex) {
     logger_->log(SeverityLevel::ERROR,
                  "Encountered an error while handling {} {} response from "
                  "{}:{}. Exception: {}",

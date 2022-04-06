@@ -52,7 +52,7 @@ void Client::handleReceived(MessagePtr message) {
                 logger_->log(SeverityLevel::INFO, "Response sent to {}:{}",
                              response->getAddressIP(),
                              response->getAddressPort());
-              } catch (exception &ex) {
+              } catch (const exception &ex) {
                 logger_->log(SeverityLevel::CRITICAL,
                              "Caught an unhandled exception: {}", ex.what());
               }

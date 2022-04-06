@@ -41,7 +41,7 @@ TEST(MessageDecoderTests, canDecode) {
     try {
       auto header = decoder->decodeHeader(input);
       tested = decoder->decodeMessage(header, ip, port, input);
-    } catch (exception &ex) {
+    } catch (const exception &ex) {
       FAIL() << "Failed to decode message due to exception: " << ex.what();
     }
 

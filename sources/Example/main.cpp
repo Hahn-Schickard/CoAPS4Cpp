@@ -128,7 +128,7 @@ int main() {
         cout << "CoAP Client was destroyed!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Client was destroyed!");
       }
-    } catch (exception &e) {
+    } catch (const exception &e) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
       cerr << "Received an exception: " << e.what();
     }

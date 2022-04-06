@@ -118,7 +118,7 @@ private:
           SeverityLevel::ERROR,
           "Received a domain error when processing datagram from {}:{}. {}",
           sender_ip, sender_port, ex.what());
-    } catch (exception &ex) {
+    } catch (const exception &ex) {
       logger_->log(SeverityLevel::CRITICAL,
                    "Received an unhandled exception while receiving a message. "
                    "Exception: {}",

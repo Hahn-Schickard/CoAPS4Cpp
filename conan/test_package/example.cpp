@@ -92,7 +92,7 @@ int main() {
       socket->notify(mesage_builder->getResult());
       this_thread::sleep_for(chrono::seconds(1));
       socket->stop();
-    } catch (exception &ex) {
+    } catch (const exception &ex) {
       logger->log(SeverityLevel::ERROR, "Received an exception {}", ex.what());
     }
     logger->log(SeverityLevel::INFO, "CoAP Socket was stopped!");

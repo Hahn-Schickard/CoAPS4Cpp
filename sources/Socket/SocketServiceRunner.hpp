@@ -71,7 +71,7 @@ class SocketServiceRunner : public SocketServiceInterface {
       try {
         handler_(message_);
         inbox_->pop(message_);
-      } catch (exception &ex) {
+      } catch (const exception &ex) {
         logger_->log(SeverityLevel::ERROR,
                      "An exception was thrown while dispatching a request to "
                      "the application layer. Exception: {}",
@@ -124,7 +124,7 @@ public:
       logger_ = LoggerRepository::getInstance().registerLoger(
           "CoAP::Socket_" + to_string(socket_->local_endpoint().port()) +
           "_Runner");
-    } catch (exception &ex) {
+    } catch (const exception &ex) {
       string error_msg = "Could not create a socket for " +
                          socket_endpoint.address().to_string() + ":" +
                          to_string(socket_endpoint.port()) +

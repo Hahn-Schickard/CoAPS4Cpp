@@ -15,9 +15,8 @@ Client::Client(const std::string &name, std::chrono::milliseconds handle_delay)
 Client::Client(const std::string &name, MessageObjectType request,
                MessageObjectType response,
                std::chrono::milliseconds handle_delay)
-    : Socket("0.0.0.0", 56583), request_type_(request),
-      response_type_(response), printer_(make_unique<Printer>(name)),
-      delay_(handle_delay),
+    : Socket(false, 56583), request_type_(request), response_type_(response),
+      printer_(make_unique<Printer>(name)), delay_(handle_delay),
       logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
 
 Client::~Client() {

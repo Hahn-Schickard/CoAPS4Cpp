@@ -31,7 +31,7 @@ Server::Server(const string &name, chrono::milliseconds handle_delay)
 
 Server::Server(const string &name, MessageObjectType request,
                MessageObjectType response, chrono::milliseconds handle_delay)
-    : Socket("0.0.0.0", 5683), request_type_(request), response_type_(response),
+    : Socket(false, 5683), request_type_(request), response_type_(response),
       printer_(make_unique<Printer>(name)), delay_(handle_delay),
       logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
 

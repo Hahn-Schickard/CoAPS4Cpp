@@ -103,15 +103,25 @@ int main() {
       cout << "Started CoAP Server and Client!" << endl;
       logger->log(SeverityLevel::INFO, "Started CoAP Server and Client!");
 
-      cout << "Client Dispatching a Write Request" << endl;
-      auto client_request_future = async(launch::async, [&]() -> string {
-        client->writeRequest(server->getAddress(), server->getPort());
-        return "Client Request Dispatched and Server Response Handled!";
-      });
+      try {
+        auto client_request_future = async(
+            launch::async,
+            [&](string ip, size_t port) -> string {
+              cout << "Client is Dispatching a Write Request to " << ip << ":"
+                   << to_string(port) << endl;
+              client->writeRequest(ip, port);
+              return "Client Request Dispatched and Server Response Handled!";
+            },
+            server->getAddress(), server->getPort());
 
-      this_thread::sleep_for(5s);
-      cout << client_request_future.get() << endl;
-
+        this_thread::sleep_for(5s);
+        cout << client_request_future.get() << endl;
+      } catch (const exception &ex) {
+        cerr
+            << "Client could not dispatch a write request due to an exception: "
+            << ex.what() << endl;
+        exit(EXIT_FAILURE);
+      }
       if (server) {
         server->stop();
         cout << "CoAP Server was stopped!" << endl;

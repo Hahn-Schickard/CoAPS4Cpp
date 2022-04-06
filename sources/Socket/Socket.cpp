@@ -23,30 +23,59 @@ using asio::ip::udp;
 namespace CoAP {
 
 MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
-    : runtime_error(
-          "Message with token: " + message->getToken()->hexify() +
-          " and id: " + to_string(message->getHeader()->getMessageID()) +
-          " was already dispatched"),
+    : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
+                    toString(message->getHeader()->getCodeType()) + " with " +
+                    (message->getToken()
+                         ? "token: " + message->getToken()->hexify() + " and "
+                         : string()) +
+                    "id: " + to_string(message->getHeader()->getMessageID()) +
+                    " was already dispatched."),
       message_(message) {}
 
 RequestNotFound::RequestNotFound(MessagePtr message)
-    : runtime_error(
-          "Request with token: " + message->getToken()->hexify() +
-          " and id: " + to_string(message->getHeader()->getMessageID()) +
-          " could not be found in the current request queue"),
+    : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
+                    toString(message->getHeader()->getCodeType()) + " with " +
+                    (message->getToken()
+                         ? "token: " + message->getToken()->hexify() + " and "
+                         : string()) +
+                    "id: " + to_string(message->getHeader()->getMessageID()) +
+                    " could not be found in the current request queue."),
       message_(message) {}
 
 RequestCanceled::RequestCanceled(MessagePtr message)
-    : runtime_error(
-          "Request with token: " + message->getToken()->hexify() +
-          " and id: " + to_string(message->getHeader()->getMessageID()) +
-          " was canceled by the caller"),
+    : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
+                    toString(message->getHeader()->getCodeType()) + " with " +
+                    (message->getToken()
+                         ? "token: " + message->getToken()->hexify() + " and "
+                         : string()) +
+                    "id: " + to_string(message->getHeader()->getMessageID()) +
+                    " was canceled by the caller."),
       message_(message) {}
 
 FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
-    : runtime_error("Failed to dispatch message with token: " +
-                    message->getToken()->hexify() + " and id: " +
-                    to_string(message->getHeader()->getMessageID())),
+    : runtime_error(
+          "Failled to send a " +
+          toString(message->getHeader()->getMesageType()) + " " +
+          toString(message->getHeader()->getCodeType()) + " Message with ID " +
+          to_string(message->getHeader()->getMessageID()) +
+          (message->getToken() ? " and Token " + message->getToken()->hexify()
+                               : string()) +
+          " to " + message->getAddressIP() + ":" +
+          to_string(message->getAddressPort())),
+      message_(message) {}
+
+FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message,
+                                                 const exception &ex)
+    : runtime_error(
+          "Failled to send a " +
+          toString(message->getHeader()->getMesageType()) + " " +
+          toString(message->getHeader()->getCodeType()) + " Message with ID " +
+          to_string(message->getHeader()->getMessageID()) +
+          (message->getToken() ? " and Token " + message->getToken()->hexify()
+                               : string()) +
+          " to " + message->getAddressIP() + ":" +
+          to_string(message->getAddressPort()) +
+          " due to exception: " + ex.what()),
       message_(message) {}
 
 NotARequest::NotARequest(MessagePtr message)

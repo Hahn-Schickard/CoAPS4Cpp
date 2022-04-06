@@ -39,6 +39,7 @@ struct RequestCanceled : std::runtime_error {
 
 struct FailedToDespatchMessage : std::runtime_error {
   FailedToDespatchMessage(MessagePtr message);
+  FailedToDespatchMessage(MessagePtr message, const std::exception &ex);
 
   MessagePtr message_;
 };

@@ -204,6 +204,9 @@ void Socket::start() { socket_->start(); }
 void Socket::stop() { socket_->stop(); }
 
 future<MessagePtr> Socket::request(MessagePtr message) {
+  if (!message) {
+    throw invalid_argument("Message argument can not be a nullptr!");
+  }
   if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
     return socket_->request(message);
   } else {
@@ -212,6 +215,9 @@ future<MessagePtr> Socket::request(MessagePtr message) {
 }
 
 void Socket::cancelRequest(MessagePtr message) {
+  if (!message) {
+    throw invalid_argument("Message argument can not be a nullptr!");
+  }
   if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
     socket_->cancelRequest(message);
   } else {
@@ -220,6 +226,9 @@ void Socket::cancelRequest(MessagePtr message) {
 }
 
 void Socket::respond(MessagePtr message) {
+  if (!message) {
+    throw invalid_argument("Message argument can not be a nullptr!");
+  }
   if (message->getHeader()->getMesageType() != MessageType::CONFIRMABLE) {
     socket_->respond(message);
   } else {
@@ -228,6 +237,9 @@ void Socket::respond(MessagePtr message) {
 }
 
 void Socket::notify(MessagePtr message) {
+  if (!message) {
+    throw invalid_argument("Message argument can not be a nullptr!");
+  }
   if (message->getHeader()->getMesageType() == MessageType::NON_CONFIRMABLE) {
     socket_->respond(message);
   } else {

@@ -94,7 +94,7 @@ MessagePtr Client::writeResponse(MessagePtr message) {
 
 void Client::writeRequest(std::string address, std::size_t port) {
   MessagePtr request;
-  {
+  try {
     auto builder = make_unique<MessageBuilder>(address, port);
 
     builder->addHeader(CoAP::MessageType::CONFIRMABLE,
@@ -109,6 +109,10 @@ void Client::writeRequest(std::string address, std::size_t port) {
     }
 
     request = builder->getResult();
+  } catch (const exception &ex) {
+    string error_msg = "Could not build a CoAP Request for " + address + ":" +
+                       to_string(port) + " due to exception: " + ex.what();
+    throw runtime_error(error_msg);
   }
   printer_->printMessage(request, false);
   auto response_future = this->request(request);

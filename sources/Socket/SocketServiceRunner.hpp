@@ -172,15 +172,29 @@ public:
 
   future<MessagePtr> request(MessagePtr message) override {
     if (!message->getToken()) {
-      string error_msg = "CoAP::MessagePtr for " + message->getAddressIP() +
-                         ":" + to_string(message->getAddressPort()) +
-                         " does not have a Token";
-      throw domain_error(error_msg);
+      string error_msg =
+          toString(message->getHeader()->getMesageType()) + " " +
+          toString(message->getHeader()->getCodeType()) + " with Message ID" +
+          to_string(message->getHeader()->getMessageID()) + " for " +
+          message->getAddressIP() + to_string(message->getAddressPort()) +
+          " does not have a Token.";
+      auto exception = domain_error(error_msg);
+      logger_->log(SeverityLevel::TRACE, "Can not dispatch Message. {}",
+                   exception.what());
+      throw exception;
     }
     auto token = message->getToken()->hash();
 
     // Check if request was already dispatched
     if (requests_.find(token) == requests_.end()) {
+      logger_->log(SeverityLevel::INFO,
+                   "Creating A response future and adding {} Message with ID "
+                   "{} and Token {} for {}:{} to the "
+                   "list of dispatched requests",
+                   toString(message->getHeader()->getCodeType()),
+                   message->getHeader()->getMessageID(),
+                   message->getToken()->hexify(), message->getAddressIP(),
+                   message->getAddressPort());
       promise<MessagePtr> response_promise;
       auto response_future = response_promise.get_future();
 
@@ -190,21 +204,44 @@ public:
 
       return response_future;
     } else {
-      throw MessageAlreadyDispatched(message);
+      auto exception = MessageAlreadyDispatched(message);
+      logger_->log(SeverityLevel::WARNNING, "{}", exception.what());
+      throw exception;
     }
   }
 
   void cancelRequest(MessagePtr message) override {
     if (!message->getToken()) {
-      string error_msg = "CoAP::MessagePtr for " + message->getAddressIP() +
-                         ":" + to_string(message->getAddressPort()) +
-                         " does not have a Token";
-      throw domain_error(error_msg);
+      string error_msg =
+          toString(message->getHeader()->getMesageType()) + " " +
+          toString(message->getHeader()->getCodeType()) + " with Message ID" +
+          to_string(message->getHeader()->getMessageID()) + " for " +
+          message->getAddressIP() + to_string(message->getAddressPort()) +
+          " does not have a Token.";
+      auto exception = domain_error(error_msg);
+      logger_->log(SeverityLevel::TRACE, "Can not cancel Message. {}",
+                   exception.what());
+      throw exception;
     }
     auto token = message->getToken()->hash();
 
+    logger_->log(SeverityLevel::TRACE,
+                 "Searching for {} {} with Token {} and Message ID {} for "
+                 "{}:{} in a list of dispatched requests.",
+                 toString(message->getHeader()->getMesageType()),
+                 toString(message->getHeader()->getCodeType()),
+                 message->getToken()->hexify(),
+                 message->getHeader()->getMessageID(), message->getAddressIP(),
+                 message->getAddressPort());
     auto request = requests_.find(token);
     if (request != requests_.end()) {
+      logger_->log(SeverityLevel::TRACE,
+                   "Canceling {} {} with Token {} and Message ID {} for {}:{}",
+                   toString(message->getHeader()->getMesageType()),
+                   toString(message->getHeader()->getCodeType()),
+                   message->getToken()->hexify(),
+                   message->getHeader()->getMessageID(),
+                   message->getAddressIP(), message->getAddressPort());
       // silently drop this request from the request queue
       // if a response to this request is received after it was dropped, the
       // response will be logged as an orphaned response as a WARNING message in
@@ -212,19 +249,52 @@ public:
       request->second.set_exception(
           make_exception_ptr(RequestCanceled(message)));
       requests_.erase(request);
+      logger_->log(SeverityLevel::TRACE,
+                   "{} {} with Token {} and Message ID {} for {}:{} canceled. "
+                   "Any response for this request will now be orphaned.",
+                   toString(message->getHeader()->getMesageType()),
+                   toString(message->getHeader()->getCodeType()),
+                   message->getToken()->hexify(),
+                   message->getHeader()->getMessageID(),
+                   message->getAddressIP(), message->getAddressPort());
     } else {
-      throw RequestNotFound(message);
+      auto exception = RequestNotFound(message);
+      logger_->log(SeverityLevel::ERROR, "Could not cancel request: {}",
+                   exception.what());
+      throw exception;
     }
   }
 
   void respond(MessagePtr message) override {
-
+    logger_->log(SeverityLevel::INFO,
+                 "Dispatching {} Message with ID "
+                 "{} and Token {} for {}:{} as a response",
+                 toString(message->getHeader()->getCodeType()),
+                 message->getHeader()->getMessageID(),
+                 message->getToken()->hexify(), message->getAddressIP(),
+                 message->getAddressPort());
     auto bytes_sent = service_->send(message);
 
     if (bytes_sent.wait_for(delay_) == future_status::timeout) {
-      throw FailedToDespatchMessage(message);
+      auto exception = FailedToDespatchMessage(message);
+      logger_->log(SeverityLevel::ERROR, "{} due to send time-out",
+                   exception.what());
+      throw exception;
     } else {
-      bytes_sent.get();
+      try {
+        logger_->log(SeverityLevel::INFO,
+                     "Checking if {} Message with ID "
+                     "{} and Token {} for {}:{} was sent.",
+                     toString(message->getHeader()->getCodeType()),
+                     message->getHeader()->getMessageID(),
+                     message->getToken()->hexify(), message->getAddressIP(),
+                     message->getAddressPort());
+        bytes_sent.get();
+      } catch (const exception &ex) {
+        auto exception = FailedToDespatchMessage(message, ex);
+        logger_->log(SeverityLevel::ERROR, "{}", exception.what());
+        throw exception;
+      }
     }
   }
   string getAddress() override final { return service_->getAddress(); }

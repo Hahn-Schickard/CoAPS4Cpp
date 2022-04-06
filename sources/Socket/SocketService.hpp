@@ -47,17 +47,51 @@ struct SocketService {
     logger_->log(SeverityLevel::TRACE,
                  "Prepearing to send a {} Message with ID {} to {}:{}",
                  toString(message->getHeader()->getCodeType()),
-                 message->getHeader()->getMessageID(),
-                 sender_endpoint_.address().to_string(),
-                 sender_endpoint_.port());
-    const auto outgoing_datagram = message->toPacket();
-    auto buffer = asio::buffer(outgoing_datagram);
-    auto bytes_sent = socket_->async_send_to(
-        buffer,
-        udp::endpoint(asio::ip::make_address(message->getAddressIP()),
-                      message->getAddressPort()),
-        asio::use_future);
-    return bytes_sent;
+                 message->getHeader()->getMessageID(), message->getAddressIP(),
+                 message->getAddressPort());
+    try {
+      auto endpoint =
+          udp::endpoint(asio::ip::make_address(message->getAddressIP()),
+                        message->getAddressPort());
+      logger_->log(SeverityLevel::TRACE,
+                   "Assigned an Endpoint for {} Message with ID {} to {}:{} ",
+                   toString(message->getHeader()->getCodeType()),
+                   message->getHeader()->getMessageID(),
+                   message->getAddressIP(), message->getAddressPort());
+      const auto outgoing_datagram = message->toPacket();
+      logger_->log(SeverityLevel::TRACE,
+                   "Created UDP Packet for {} Message with ID {} to {}:{}",
+                   toString(message->getHeader()->getCodeType()),
+                   message->getHeader()->getMessageID(),
+                   message->getAddressIP(), message->getAddressPort());
+      auto buffer = asio::buffer(outgoing_datagram);
+      logger_->log(
+          SeverityLevel::TRACE,
+          "Assigned a Buffer for UDP Packet for {} Message with ID {} to {}:{}",
+          toString(message->getHeader()->getCodeType()),
+          message->getHeader()->getMessageID(), message->getAddressIP(),
+          message->getAddressPort());
+      auto bytes_sent =
+          socket_->async_send_to(buffer, endpoint, asio::use_future);
+      logger_->log(
+          SeverityLevel::TRACE,
+          "Queued up an async send command for {} Message with ID {} to {}:{}",
+          toString(message->getHeader()->getCodeType()),
+          message->getHeader()->getMessageID(), message->getAddressIP(),
+          message->getAddressPort());
+      return bytes_sent;
+    } catch (const exception &ex) {
+      string error_msg =
+          "Could not send " + toString(message->getHeader()->getCodeType()) +
+          " Message with ID " +
+          to_string(message->getHeader()->getMessageID()) + " to " +
+          message->getAddressIP() + ":" + to_string(message->getAddressPort()) +
+          " due to "
+          "an exception: " +
+          ex.what();
+      logger_->log(SeverityLevel::ERROR, error_msg);
+      throw runtime_error(error_msg);
+    }
   }
 
   string getAddress() {

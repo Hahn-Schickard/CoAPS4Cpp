@@ -230,7 +230,7 @@ package:stable:
 
 pages:
   stage: deploy
-  needs: ["build:debian-buster", "run_tests:debian-buster", "check_code_coverage:debian-buster", "generate_autodoc"]
+  needs: ["build:debian-buster", "run_tests:debian-buster", "check_code_coverage", "generate_autodoc"]
   tags:
     - conan
   script:

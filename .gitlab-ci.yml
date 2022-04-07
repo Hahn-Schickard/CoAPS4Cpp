@@ -189,7 +189,7 @@ check_code_formatting:
       - clang-format-fixes/
     expire_in: 1 days
   allow_failure: true
-  needs: ["build:debian-buster", "run_tests:debian-buster"]
+  needs: ["build:debian-buster"]
 
 generate_autodoc:
   stage: document

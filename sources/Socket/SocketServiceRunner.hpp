@@ -135,7 +135,7 @@ public:
 
   SocketServiceRunner(ApplicationCallback handler,
                       std::chrono::milliseconds send_timeout,
-                      const string &address, unsigned int port_id)
+                      const char *address, unsigned int port_id)
       : SocketServiceRunner(handler, send_timeout,
                             udp::endpoint(ip::make_address(address), port_id)) {
   }

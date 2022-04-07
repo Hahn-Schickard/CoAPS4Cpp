@@ -134,6 +134,19 @@ struct Socket {
          unsigned int port_id);
 
   /**
+   * @brief Used as a stand-alone class. Opens a socket at a given addres, port
+   * and a amount of time before a send command times out
+   *
+   * @param application_callback
+   * @param send_timeout
+   * @param ip_address
+   * @param port_id
+   */
+  Socket(ApplicationCallbackPtr application_callback,
+         std::chrono::milliseconds send_timeout, const char *ip_address,
+         unsigned int port_id);
+
+  /**
    * @brief Used when implementing a parametrized ctor for inheriting child
    * class. Opens a socket at a given addres, port and a amount of time before a
    * send command times out
@@ -143,6 +156,18 @@ struct Socket {
    * @param port_id
    */
   Socket(std::chrono::milliseconds send_timeout, const std::string &ip_address,
+         unsigned int port_id);
+
+  /**
+   * @brief Used when implementing a parametrized ctor for inheriting child
+   * class. Opens a socket at a given addres, port and a amount of time before a
+   * send command times out
+   *
+   * @param send_timeout
+   * @param ip_address
+   * @param port_id
+   */
+  Socket(std::chrono::milliseconds send_timeout, const char *ip_address,
          unsigned int port_id);
 
   /**
@@ -156,6 +181,17 @@ struct Socket {
          const std::string &ip_address, unsigned int port_id);
 
   /**
+   * @brief Used as a stand-alone class. Opens a socket at a given addres and
+   * port
+   *
+   * @param application_callback
+   * @param ip_address
+   * @param port_id
+   */
+  Socket(ApplicationCallbackPtr application_callback, const char *ip_address,
+         unsigned int port_id);
+
+  /**
    * @brief Used when implementing a parametrized ctor for inheriting child
    * class. Opens a socket at a given addres and port
    *
@@ -163,6 +199,15 @@ struct Socket {
    * @param port_id
    */
   Socket(const std::string &ip_address, unsigned int port_id);
+
+  /**
+   * @brief Used when implementing a parametrized ctor for inheriting child
+   * class. Opens a socket at a given addres and port
+   *
+   * @param ip_address
+   * @param port_id
+   */
+  Socket(const char *ip_address, unsigned int port_id);
 
   /**
    * @brief Used as a stand-alone class. Opens a socket at a given addres, port

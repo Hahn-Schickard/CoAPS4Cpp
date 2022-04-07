@@ -113,6 +113,12 @@ Socket::Socket(ApplicationCallbackPtr application_callback)
 Socket::Socket(ApplicationCallbackPtr application_callback,
                std::chrono::milliseconds send_timeout, const string &ip_address,
                unsigned int port_id)
+    : Socket(move(application_callback), send_timeout, ip_address.c_str(),
+             port_id) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               std::chrono::milliseconds send_timeout, const char *ip_address,
+               unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           *application_callback.get(), send_timeout, ip_address, port_id)),
       application_cb_(move(application_callback)) {
@@ -120,6 +126,10 @@ Socket::Socket(ApplicationCallbackPtr application_callback,
 }
 
 Socket::Socket(std::chrono::milliseconds send_timeout, const string &ip_address,
+               unsigned int port_id)
+    : Socket(send_timeout, ip_address.c_str(), port_id) {}
+
+Socket::Socket(std::chrono::milliseconds send_timeout, const char *ip_address,
                unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           bind(&Socket::handleReceived, this, std::placeholders::_1),
@@ -129,10 +139,17 @@ Socket::Socket(std::chrono::milliseconds send_timeout, const string &ip_address,
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
                const string &ip_address, unsigned int port_id)
+    : Socket(move(application_callback), ip_address.c_str(), port_id) {}
+
+Socket::Socket(ApplicationCallbackPtr application_callback,
+               const char *ip_address, unsigned int port_id)
     : Socket(move(application_callback), std::chrono::milliseconds(ACK_TIMEOUT),
              ip_address, port_id) {}
 
 Socket::Socket(const string &ip_address, unsigned int port_id)
+    : Socket(std::chrono::milliseconds(ACK_TIMEOUT), ip_address, port_id) {}
+
+Socket::Socket(const char *ip_address, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), ip_address, port_id) {}
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
@@ -183,9 +200,9 @@ Socket::Socket(ApplicationCallbackPtr application_callback,
     send_timeout = std::chrono::milliseconds(ACK_TIMEOUT);
   }
   if (config.address_) {
-    socket_ =
-        make_unique<SocketServiceRunner>(*application_callback, send_timeout,
-                                         config.address_.value(), config.port_);
+    socket_ = make_unique<SocketServiceRunner>(
+        *application_callback, send_timeout, config.address_.value().c_str(),
+        config.port_);
   } else {
     socket_ = make_unique<SocketServiceRunner>(
         *application_callback, send_timeout, config.ipv6_, config.port_);

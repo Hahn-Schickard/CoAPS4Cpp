@@ -13,3 +13,4 @@ clang-tidy-suggested-fixes.yml
 *.cmake.in
 utility/__pycache__
 *.log
+clang-format-fixes

@@ -1,5 +1,8 @@
 include: "ci-variables.yml"
 
+variables:
+  ARTIFACT_COMPRESSION_LEVEL: "slow"
+
 stages:
   - build
   - test

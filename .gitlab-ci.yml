@@ -158,11 +158,13 @@ analyze_memory_usage:fedora-34:
     entrypoint: ["/bin/sh", "-c"]
   needs: ["build:fedora-34"]
 
-.check_code_coverage:
+check_code_coverage:
   extends: .setup
   stage: analyze
   tags:
     - conan
+  image: ${DOCKER_REGISTRY}/hs-conan-debian-buster-slim:latest
+  needs: ["build:debian-buster", "run_tests:debian-buster"]
   script:
     - python3 utility/checkCodeCoverage.py build ${RUN_VALGRIND} ${VALGRIND_TARGET} ${VALGRIND_TARGET_ARGS}
   artifacts:
@@ -170,38 +172,6 @@ analyze_memory_usage:fedora-34:
     paths:
       - code_coverage_report/
     expire_in: 1 days
-
-check_code_coverage:debian-buster:
-  extends: .check_code_coverage
-  image: ${DOCKER_REGISTRY}/hs-conan-debian-buster-slim:latest
-  needs: ["build:debian-buster", "run_tests:debian-buster"]
-
-check_code_coverage:debian-bullseye:
-  extends: .check_code_coverage
-  image: ${DOCKER_REGISTRY}/hs-conan-debian-bullseye-slim:latest
-  needs: ["build:debian-bullseye", "run_tests:debian-bullseye"]
-
-check_code_coverage:ubuntu-18.04:
-  extends: .check_code_coverage
-  image: ${DOCKER_REGISTRY}/hs-conan-ubuntu-18.04:latest
-  needs: ["build:ubuntu-18.04", "run_tests:ubuntu-18.04"]
-
-check_code_coverage:ubuntu-20.04:
-  extends: .check_code_coverage
-  image: ${DOCKER_REGISTRY}/hs-conan-ubuntu-20.04:latest
-  needs: ["build:ubuntu-20.04", "run_tests:ubuntu-20.04"]
-
-check_code_coverage:fedora-32:
-  extends: .check_code_coverage
-  image: ${DOCKER_REGISTRY}/hs-conan-fedora-32:latest
-  needs: ["build:fedora-32", "run_tests:fedora-32"]
-
-check_code_coverage:fedora-34:
-  extends: .check_code_coverage
-  image: 
-    name: ${DOCKER_REGISTRY}/hs-conan-fedora-34:latest
-    entrypoint: ["/bin/sh", "-c"]
-  needs: ["build:fedora-34", "run_tests:fedora-34"]
 
 check_code_formatting:
   extends: .setup

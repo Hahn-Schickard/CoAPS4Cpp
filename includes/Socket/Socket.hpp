@@ -358,9 +358,8 @@ struct Socket {
    *
    * @throws FailedToDespatchMessage when internal socket could not send a
    * message within alloted time
-   * @throws NotAResponse if a given message is not of
-   * MessageType::NON_CONFIRMABLE,  MessageType::ACKNOWLEDGMENT or
-   * MessageType::RESET type
+   * @throws NotANotification if a given message is not of
+   * MessageType::NON_CONFIRMABLE
    *
    * @param message
    */

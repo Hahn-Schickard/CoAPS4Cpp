@@ -7,6 +7,7 @@ stages:
   - build
   - test
   - analyze
+  - check
   - document
   - package
   - deploy
@@ -160,7 +161,7 @@ analyze_memory_usage:fedora-34:
 
 check_code_coverage:
   extends: .setup
-  stage: analyze
+  stage: check
   tags:
     - conan
   image: ${DOCKER_REGISTRY}/hs-conan-debian-buster-slim:latest
@@ -175,7 +176,7 @@ check_code_coverage:
 
 check_code_formatting:
   extends: .setup
-  stage: analyze
+  stage: check
   tags:
     - conan
   script:

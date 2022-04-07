@@ -1,25 +1,105 @@
-## [0.3.1] - 2022.02.03
-### Added
+## [0.4.0] - 2022.04.07
+### Added 
+ - nlohman_json v3.7.3 dependancy 
  - `CoAP::Configuratio` class
  - `getConfig(string)` to deserialize a json file into `CoAP::Configuration`
- - `CoAP::Socket` ctors that use `CoAP::Configuration` class
+ - example SocketConfig.json
  - unit tests to test config deserialization 
+ - `RequestNotFound` exception 
+ - `RequestCanceled` exception
+ - `NotANotification` exception
+ - `SocketServiceInterface::cancelRequest(MessagePtr)` definition
+ - `Socket::cancelRequest(MessagePtr)` facade
+ - `SocketServiceRunner::cancelRequest(MessagePtr)` implementation
+ - `CoRELinkAttribute::VERSSION` enum value
+ - `CoRE_LinkTargetNotFound` exception 
+ - `CoRE_LinkTargetNotTerminated` exception
+ - `CoRE_LinkAttributeNotTerminated` exception
+ - `CoRE_LinkAttribute` struct
+ - `CoRE_Link::getAttributes()` 
  - unit tests to test CoRE Link encoding
- - a way to cancel issued requests that have not been handled yet
- - an example of how cancel requests mechanism work
- - `CoRE_LinkTargetNotFound`  expectation
- - `CoRE_LinkTargetNotTerminated`  expectation
- - `CoRE_LinkAttributeNotTerminated`  expectation
- - `CoRE_LinkAttribute`  class
- - `toTokenSize()` conversion function for safe conversion from `uint8_t` to TokenSize enum
- - `build(OptionNumber,OptionPtr)` function to `OptionBuilder`
+ - HSCUL v0.2.0 dependancy
+ - `INTERNAL_SERVER_ERROR`, `NOT_IMPLEMENTED`, `BAD_GATEWAY`, `SERVICE_UNAVAILABLE`, `GATEWAY_TIMEOUT` and `PROXYING_NOT_SUPPORTED`  definitions to `CodeType` enum 
+ - Doxygen module groups
+ - `Token` class to group all `Message::getToken*` methods under one class
+ - Nonempty_Pointer v0.1.1 dependancy
+ - `MessageBuilder` class to replace `Message& Message::operator+=(...)` methods 
+ - `MessageDecoder` class to simplify internal `SocketServiceInterface` implementation
+ - `Accept::getValue()` method
+ - `ContentFormat::getName()` method
+ - `ETag::getValue()` method
+ - `IfMatch::getValue()` method
+ - `LocationPath::getValue()` method
+ - `LocationQuery::getValue()` method
+ - `ProxyScheme::getValue()` method
+ - `ProxyUri::getValue()` method
+ - `UriHost::getValue()` method
+ - `UriPath::getValue()` method
+ - `UriPort::getValue()` method
+ - `UriQuery::getValue()` method
+ - `Observe` option
+ - `OptionPtr build(OptionNumber option, size_t value)`
+ - `OptionPtr build(OptionNumber option, OptionPtr value)`
+ - `OptionPtr build(OptionNumber option, std::vector<uint8_t> value)`
+ - `Payload` ctor with `ContentFormatPtr` as an argument
+ - `Payload::encode()`
+ - `Socket` ctors that accept `const char*` as a given IP 
+ - `Socket::notify(MessagePtr)` method to dispatch a notification 
+ - logging capabilities to various internal modules
 
 ### Changed
- - `WrongContentFormatTypeDecoder` to save actual `ContentFormatPtr` for later use
- - CoRE Link Format encoding/decoding
- - Token encoding for 0 sized tokens
- - Threadsafe_Containers to v0.4.0
- - loggerConfig.json to be under config dir, which is packaged as a default config
+ - `CoAP::Socket` ctors to use `CoAP::Configuration` class 
+ - `CoRE_Link` implementation
+ - `CoRE_Link::toString()` into `CoRE_Link::encode()`
+ - Threadsafe_Containers to v0.5.0 
+ - `TokenSize` enum to be defined inside `Token` class   
+ - `CoRE_Links::splitTarget()` to use `HSCUL::split()` function
+ - `Header` ctors to use `uint8_t` as token length argument 
+ - `Header::toPacket()` into `Header::encode()`
+ - `Message::toHexString()` to use `HSCUL::hexify()` function
+ - `Message` ctor to accept `TokenPtr`, `HeaderPtr`, `Options` and `PayloadPtr` as it's arguments 
+ - `Option::getValue()` into `Option::encode()` 
+ - `Option::getAsString()` into `Option::getValueAsString()`
+ - `Option::option_size_` field modifier to be `protected` instead of `private`
+ - `Option` ctor argument order
+ - `Accept` option ctor implementation to use `HSCUL::actualSize()` function when detectin argument data size
+ - default `Accept` value to be `PlainText`
+ - `ContentFormat` option ctor implementation to use `HSCUL::actualSize()` function when detectin argument data size
+ - `ETag` option implementation to be conformant with the RFC7252 standard
+ - `IfMatch` option implementation to be conformant with the RFC7252 standard
+ - `IfNoneMatch` option implementation to be conformant with the RFC7252 standard
+ - default `MaxAge` value to be 60 seconds
+ - `MaxAge::getValue()` method to return `uint32_t` bit value
+ - `ProxyScheme` default to be set to `"coap"` 
+ - `ProxyUri` default to be `"coap://localhost"`
+ - `Size1` default to be 0
+ - `Size1::value_` field to be saved as `uint32_t` bits
+ - `UriHost` default to be `"localhost"`
+ - `UriPath` default to be an empty string
+ - `UriQuery` default to be an empty string
+ - `Payload` ctors to set Network Byte Order for given byte vectors by default 
+ - `Payload` ctor to accept a falg for `HSCUL::setByteOrder()` 
+ - `Payload::getBytes()` to accept a flag for `HSCUL::setByteOrder()`
+ - Example `Server` and `Client` implementations to showcase `MessageBuilder`
+ - `Header` implementation to use unit-wide `static constexpr` instead of pre-procesor macro definitions
+ - `Message` implementation to use unit-wide `static constexpr` instead of pre-procesor macro definitions
+
+### Fixed
+ - IPv6 deserilzation
+
+### Removed
+ - Utilities module
+ - `ContentFormat::getValue()` 
+ - `Header::fromPacket()` method
+ - `Message& Message::operator+=(...)` methods
+ - `Message::getTokenHash()` method
+ - `Message::getTokenAsHexString()` method
+ - `Message::getTokensize()` method
+ - `OptionPtr build(OptionNumber option, uint16_t value)` 
+ - `OptionPtr build(OptionNumber option, uint64_t value)`
+ - `OptionPtr build(OptionPtr previous, std::deque<uint8_t> &options)`
+ - `Size1::getAsLong`
+ - `UriPort::getAsShort`
 
 ## [0.3.0] - 2021.07.06
 ### Added 

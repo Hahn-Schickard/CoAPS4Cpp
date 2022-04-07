@@ -26,5 +26,5 @@ vector<uint8_t> MaxAge::encode() {
 
 string MaxAge::getValueAsString() { return to_string(value_); }
 
-uint64_t MaxAge::getValue() { return value_; }
+uint32_t MaxAge::getValue() { return value_; }
 } // namespace CoAP

@@ -50,7 +50,7 @@ public:
   std::vector<uint8_t> encode() final;
   std::string getValueAsString() final;
 
-  uint64_t getValue();
+  uint32_t getValue();
 };
 /** @}*/
 } // namespace CoAP

@@ -14,7 +14,7 @@ Message::Message(string address_ip, unsigned int address_port, HeaderPtr header)
     : address_ip_(address_ip), address_port_(address_port), header_(header) {}
 
 Message::Message(string address_ip, unsigned int address_port, TokenPtr token,
-                 HeaderPtr header, Options options, PayloadPtr payload)
+    HeaderPtr header, Options options, PayloadPtr payload)
     : address_ip_(address_ip), address_port_(address_port), token_(token),
       header_(header), options_(options), payload_(payload) {}
 
@@ -53,7 +53,7 @@ size_t Message::hash() const {
   size_t address_offset = sizeof(address_port_) + port_offset;
 
   return (address_hash << address_offset) | (address_port_ << port_offset) |
-         token_hash << token_offset | header_hash;
+      token_hash << token_offset | header_hash;
 }
 
 string Message::getAddressIP() const { return address_ip_; }
@@ -85,20 +85,19 @@ size_t Message::size() const {
   return result;
 }
 
-bool operator==(const Message &lhs, const Message &rhs) {
+bool operator==(const Message& lhs, const Message& rhs) {
   return (lhs.address_ip_ == rhs.address_ip_) &&
-         (lhs.address_port_ == rhs.address_port_) &&
-         (lhs.header_ == rhs.header_);
+      (lhs.address_port_ == rhs.address_port_) && (lhs.header_ == rhs.header_);
 }
 
-bool operator<(const Message &lhs, const Message &rhs) {
+bool operator<(const Message& lhs, const Message& rhs) {
   return lhs.hash() < rhs.hash();
 }
 
 } // namespace CoAP
 
 namespace std {
-size_t hash<CoAP::Message>::operator()(const CoAP::Message &value) const {
+size_t hash<CoAP::Message>::operator()(const CoAP::Message& value) const {
   size_t ip_hash = hash<string>{}(value.getAddressIP());
   size_t port_hash = hash<unsigned int>{}(value.getAddressPort());
   size_t header_hash = hash<CoAP::Header>{}(*(value.getHeader()));

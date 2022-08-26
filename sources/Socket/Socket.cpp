@@ -24,37 +24,36 @@ namespace CoAP {
 
 MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
     : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
-                    toString(message->getHeader()->getCodeType()) + " with " +
-                    (message->getToken()
-                         ? "token: " + message->getToken()->hexify() + " and "
-                         : string()) +
-                    "id: " + to_string(message->getHeader()->getMessageID()) +
-                    " was already dispatched."),
+          toString(message->getHeader()->getCodeType()) + " with " +
+          (message->getToken()
+                  ? "token: " + message->getToken()->hexify() + " and "
+                  : string()) +
+          "id: " + to_string(message->getHeader()->getMessageID()) +
+          " was already dispatched."),
       message_(message) {}
 
 RequestNotFound::RequestNotFound(MessagePtr message)
     : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
-                    toString(message->getHeader()->getCodeType()) + " with " +
-                    (message->getToken()
-                         ? "token: " + message->getToken()->hexify() + " and "
-                         : string()) +
-                    "id: " + to_string(message->getHeader()->getMessageID()) +
-                    " could not be found in the current request queue."),
+          toString(message->getHeader()->getCodeType()) + " with " +
+          (message->getToken()
+                  ? "token: " + message->getToken()->hexify() + " and "
+                  : string()) +
+          "id: " + to_string(message->getHeader()->getMessageID()) +
+          " could not be found in the current request queue."),
       message_(message) {}
 
 RequestCanceled::RequestCanceled(MessagePtr message)
     : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
-                    toString(message->getHeader()->getCodeType()) + " with " +
-                    (message->getToken()
-                         ? "token: " + message->getToken()->hexify() + " and "
-                         : string()) +
-                    "id: " + to_string(message->getHeader()->getMessageID()) +
-                    " was canceled by the caller."),
+          toString(message->getHeader()->getCodeType()) + " with " +
+          (message->getToken()
+                  ? "token: " + message->getToken()->hexify() + " and "
+                  : string()) +
+          "id: " + to_string(message->getHeader()->getMessageID()) +
+          " was canceled by the caller."),
       message_(message) {}
 
 FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
-    : runtime_error(
-          "Failled to send a " +
+    : runtime_error("Failled to send a " +
           toString(message->getHeader()->getMesageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " Message with ID " +
           to_string(message->getHeader()->getMessageID()) +
@@ -64,10 +63,9 @@ FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
           to_string(message->getAddressPort())),
       message_(message) {}
 
-FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message,
-                                                 const exception &ex)
-    : runtime_error(
-          "Failled to send a " +
+FailedToDespatchMessage::FailedToDespatchMessage(
+    MessagePtr message, const exception& ex)
+    : runtime_error("Failled to send a " +
           toString(message->getHeader()->getMesageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " Message with ID " +
           to_string(message->getHeader()->getMessageID()) +
@@ -111,26 +109,26 @@ Socket::Socket(ApplicationCallbackPtr application_callback)
 }
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
-               std::chrono::milliseconds send_timeout, const string &ip_address,
-               unsigned int port_id)
+    std::chrono::milliseconds send_timeout, const string& ip_address,
+    unsigned int port_id)
     : Socket(move(application_callback), send_timeout, ip_address.c_str(),
-             port_id) {}
+          port_id) {}
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
-               std::chrono::milliseconds send_timeout, const char *ip_address,
-               unsigned int port_id)
+    std::chrono::milliseconds send_timeout, const char* ip_address,
+    unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           *application_callback.get(), send_timeout, ip_address, port_id)),
       application_cb_(move(application_callback)) {
   addContentTypes();
 }
 
-Socket::Socket(std::chrono::milliseconds send_timeout, const string &ip_address,
-               unsigned int port_id)
+Socket::Socket(std::chrono::milliseconds send_timeout, const string& ip_address,
+    unsigned int port_id)
     : Socket(send_timeout, ip_address.c_str(), port_id) {}
 
-Socket::Socket(std::chrono::milliseconds send_timeout, const char *ip_address,
-               unsigned int port_id)
+Socket::Socket(std::chrono::milliseconds send_timeout, const char* ip_address,
+    unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           bind(&Socket::handleReceived, this, std::placeholders::_1),
           send_timeout, ip_address, port_id)) {
@@ -138,23 +136,23 @@ Socket::Socket(std::chrono::milliseconds send_timeout, const char *ip_address,
 }
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
-               const string &ip_address, unsigned int port_id)
+    const string& ip_address, unsigned int port_id)
     : Socket(move(application_callback), ip_address.c_str(), port_id) {}
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
-               const char *ip_address, unsigned int port_id)
+    const char* ip_address, unsigned int port_id)
     : Socket(move(application_callback), std::chrono::milliseconds(ACK_TIMEOUT),
-             ip_address, port_id) {}
+          ip_address, port_id) {}
 
-Socket::Socket(const string &ip_address, unsigned int port_id)
+Socket::Socket(const string& ip_address, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), ip_address, port_id) {}
 
-Socket::Socket(const char *ip_address, unsigned int port_id)
+Socket::Socket(const char* ip_address, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), ip_address, port_id) {}
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
-               std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
-               unsigned int port_id)
+    std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
+    unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           *application_callback.get(), send_timeout, is_IPv6_socket, port_id)),
       application_cb_(move(application_callback)) {
@@ -162,7 +160,7 @@ Socket::Socket(ApplicationCallbackPtr application_callback,
 }
 
 Socket::Socket(std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
-               unsigned int port_id)
+    unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           bind(&Socket::handleReceived, this, std::placeholders::_1),
           send_timeout, is_IPv6_socket, port_id)) {
@@ -170,29 +168,29 @@ Socket::Socket(std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
 }
 
 Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
-               unsigned int port_id)
+    unsigned int port_id)
     : Socket(move(application_callback), std::chrono::milliseconds(ACK_TIMEOUT),
-             is_IPv6_socket, port_id) {}
+          is_IPv6_socket, port_id) {}
 
 Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_IPv6_socket, port_id) {}
 
-Socket::Socket(const std::string &filepath)
+Socket::Socket(const std::string& filepath)
     : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
                  bind(&Socket::handleReceived, this, std::placeholders::_1)),
-             filepath) {}
+          filepath) {}
 
-Socket::Socket(ApplicationCallbackPtr application_callback,
-               const std::string &filepath)
+Socket::Socket(
+    ApplicationCallbackPtr application_callback, const std::string& filepath)
     : Socket(move(application_callback), getConfig(filepath)) {}
 
-Socket::Socket(const Configuration &config)
+Socket::Socket(const Configuration& config)
     : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
                  bind(&Socket::handleReceived, this, std::placeholders::_1)),
-             config) {}
+          config) {}
 
-Socket::Socket(ApplicationCallbackPtr application_callback,
-               const Configuration &config) {
+Socket::Socket(
+    ApplicationCallbackPtr application_callback, const Configuration& config) {
   std::chrono::milliseconds send_timeout;
   if (config.send_timeout_) {
     send_timeout = std::chrono::milliseconds(config.send_timeout_.value());
@@ -200,9 +198,8 @@ Socket::Socket(ApplicationCallbackPtr application_callback,
     send_timeout = std::chrono::milliseconds(ACK_TIMEOUT);
   }
   if (config.address_) {
-    socket_ = make_unique<SocketServiceRunner>(
-        *application_callback, send_timeout, config.address_.value().c_str(),
-        config.port_);
+    socket_ = make_unique<SocketServiceRunner>(*application_callback,
+        send_timeout, config.address_.value().c_str(), config.port_);
   } else {
     socket_ = make_unique<SocketServiceRunner>(
         *application_callback, send_timeout, config.ipv6_, config.port_);

@@ -31,7 +31,7 @@ struct Message {
   Message() = default;
   Message(std::string address_ip, unsigned int address_port, HeaderPtr header);
   Message(std::string address_ip, unsigned int address_port, TokenPtr token,
-          HeaderPtr header, Options options, PayloadPtr payload);
+      HeaderPtr header, Options options, PayloadPtr payload);
 
   /**
    * @brief Creates a udp datagram from the current message, byte order is set
@@ -64,8 +64,8 @@ struct Message {
   PayloadPtr getPayload() const;
   size_t size() const;
 
-  friend bool operator==(const Message &lhs, const Message &rhs);
-  friend bool operator<(const Message &lhs, const Message &rhs);
+  friend bool operator==(const Message& lhs, const Message& rhs);
+  friend bool operator<(const Message& lhs, const Message& rhs);
 
 private:
   std::string address_ip_ = std::string();
@@ -85,7 +85,7 @@ namespace std {
  * @ingroup  CoAP_Message
  */
 template <> struct hash<CoAP::Message> {
-  size_t operator()(const CoAP::Message &value) const;
+  size_t operator()(const CoAP::Message& value) const;
 };
 } // namespace std
 #endif //__COAP_MESSAGE_DEFINITION_HPP

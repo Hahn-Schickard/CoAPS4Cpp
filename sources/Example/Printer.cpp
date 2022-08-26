@@ -5,7 +5,7 @@
 using namespace CoAP_Example;
 using namespace std;
 
-Printer::Printer(const std::string &name)
+Printer::Printer(const std::string& name)
     : name_(name), stream_(name_ + ".log", ios::out) {
   uint8_t filler_length = 100;
   if (name_.size() + 8 < 100) {

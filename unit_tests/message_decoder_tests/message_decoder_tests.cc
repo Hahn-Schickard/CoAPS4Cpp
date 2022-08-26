@@ -22,13 +22,13 @@ TEST(MessageDecoderTests, canDecode) {
   {
     auto message_builder = make_unique<MessageBuilder>(ip, port);
     auto token = message_builder->addToken(vector<uint8_t>{0x0A, 0xE2, 0x39});
-    auto header = message_builder->addHeader(MessageType::ACKNOWLEDGMENT,
-                                             CodeType::CONTENT, 55712);
+    auto header = message_builder->addHeader(
+        MessageType::ACKNOWLEDGMENT, CodeType::CONTENT, 55712);
     message_builder->addOption(OptionNumber::OBSERVE, 0);
-    message_builder->addOption(OptionNumber::CONTENT_FORMAT,
-                               ContentFormatEncodings::LwM2M_TLV::index);
+    message_builder->addOption(
+        OptionNumber::CONTENT_FORMAT, ContentFormatEncodings::LwM2M_TLV::index);
     message_builder->addPayload(ContentFormatEncodings::LwM2M_TLV::index,
-                                vector<uint8_t>{0xC1, 0x09, 0x15}, false);
+        vector<uint8_t>{0xC1, 0x09, 0x15}, false);
 
     expected = message_builder->getResult();
   }
@@ -36,12 +36,12 @@ TEST(MessageDecoderTests, canDecode) {
   MessagePtr tested;
   {
     auto decoder = make_unique<MessageDecoder>("EncoderTestSocket");
-    vector<uint8_t> input{0x63, 0x45, 0xd9, 0xa0, 0x0a, 0xe2, 0x39, 0x60,
-                          0x62, 0x2d, 0x16, 0xff, 0xc1, 0x09, 0x15};
+    vector<uint8_t> input{0x63, 0x45, 0xd9, 0xa0, 0x0a, 0xe2, 0x39, 0x60, 0x62,
+        0x2d, 0x16, 0xff, 0xc1, 0x09, 0x15};
     try {
       auto header = decoder->decodeHeader(input);
       tested = decoder->decodeMessage(header, ip, port, input);
-    } catch (const exception &ex) {
+    } catch (const exception& ex) {
       FAIL() << "Failed to decode message due to exception: " << ex.what();
     }
 
@@ -49,11 +49,11 @@ TEST(MessageDecoderTests, canDecode) {
       auto expected_header = expected->getHeader();
       auto tested_header = tested->getHeader();
 
-      EXPECT_EQ(expected_header->getMesageType(),
-                tested_header->getMesageType());
+      EXPECT_EQ(
+          expected_header->getMesageType(), tested_header->getMesageType());
       EXPECT_EQ(expected_header->getCodeType(), tested_header->getCodeType());
-      EXPECT_EQ(expected_header->getTokenLength(),
-                tested_header->getTokenLength());
+      EXPECT_EQ(
+          expected_header->getTokenLength(), tested_header->getTokenLength());
       EXPECT_EQ(expected_header->getMessageID(), tested_header->getMessageID());
       EXPECT_EQ(expected_header->size(), tested_header->size());
       EXPECT_EQ(expected_header->hash(), tested_header->hash());
@@ -76,7 +76,7 @@ TEST(MessageDecoderTests, canDecode) {
       auto expected_option = expected_options.begin();
       auto tested_option = tested_options.begin();
       while (expected_option != expected_options.end() &&
-             tested_option != tested_options.end()) {
+          tested_option != tested_options.end()) {
 
         EXPECT_EQ(expected_option->first, tested_option->first);
 
@@ -116,7 +116,7 @@ TEST(MessageDecoderTests, canDecode) {
       auto tested_payload = tested->getPayload();
 
       EXPECT_EQ(expected_payload->getContentFormat(),
-                tested_payload->getContentFormat());
+          tested_payload->getContentFormat());
 
       auto expected_size = expected_payload->getBytes().size();
       auto tested_size = tested_payload->getBytes().size();

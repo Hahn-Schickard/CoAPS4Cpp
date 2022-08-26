@@ -6,13 +6,13 @@ using namespace std;
 using namespace HSCUL;
 
 namespace CoAP {
-Payload::Payload(uint16_t format_type_index, vector<uint8_t> bytes,
-                 bool set_byte_order)
+Payload::Payload(
+    uint16_t format_type_index, vector<uint8_t> bytes, bool set_byte_order)
     : Payload(make_shared<ContentFormat>(format_type_index), bytes,
-              set_byte_order) {}
+          set_byte_order) {}
 
-Payload::Payload(ContentFormatPtr content_format, vector<uint8_t> bytes,
-                 bool set_byte_order)
+Payload::Payload(
+    ContentFormatPtr content_format, vector<uint8_t> bytes, bool set_byte_order)
     : format_type_(content_format) {
   if (set_byte_order) {
     byte_pack_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);
@@ -33,14 +33,14 @@ vector<uint8_t> Payload::getBytes(bool as_nbo) const {
   }
 }
 
-bool operator==(Payload &lhs, Payload &rhs) {
-  return (lhs.format_type_ == rhs.format_type_ &&
-          lhs.byte_pack_ == rhs.byte_pack_);
+bool operator==(Payload& lhs, Payload& rhs) {
+  return (
+      lhs.format_type_ == rhs.format_type_ && lhs.byte_pack_ == rhs.byte_pack_);
 }
 } // namespace CoAP
 
 namespace std {
-size_t hash<CoAP::Payload>::operator()(CoAP::Payload &value) const {
+size_t hash<CoAP::Payload>::operator()(CoAP::Payload& value) const {
   size_t format_hash = value.getContentFormat()->getIndex();
   size_t payload_hash = hash<vector<uint8_t>>{}(value.getBytes());
   size_t format_hash_offset = value.getBytes().size() + 2;

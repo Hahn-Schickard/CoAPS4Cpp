@@ -19,8 +19,8 @@ struct Client : public Socket {
    * @param name
    * @param handle_delay
    */
-  Client(const std::string &name,
-         std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
+  Client(const std::string& name,
+      std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
 
   /**
    * @brief Creates a CoAP::Client with given request and response types
@@ -30,9 +30,9 @@ struct Client : public Socket {
    * @param response
    * @param handle_delay
    */
-  Client(const std::string &name, MessageObjectType request,
-         MessageObjectType response,
-         std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
+  Client(const std::string& name, MessageObjectType request,
+      MessageObjectType response,
+      std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
   ~Client();
 
   /**

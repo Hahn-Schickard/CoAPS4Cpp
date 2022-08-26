@@ -17,9 +17,9 @@ Configuration makeConfig(string address, unsigned int port) {
 
 Configuration makeConfig(string address, unsigned int port, int send_timout) {
   return Configuration{.address_ = address,
-                       .ipv6_ = false,
-                       .port_ = port,
-                       .send_timeout_ = send_timout};
+      .ipv6_ = false,
+      .port_ = port,
+      .send_timeout_ = send_timout};
 }
 
 Configuration makeConfig(bool ipv6, unsigned int port) {
@@ -28,17 +28,17 @@ Configuration makeConfig(bool ipv6, unsigned int port) {
 
 Configuration makeConfig(bool ipv6, unsigned int port, int send_timout) {
   return Configuration{.address_ = nullopt,
-                       .ipv6_ = ipv6,
-                       .port_ = port,
-                       .send_timeout_ = send_timout};
+      .ipv6_ = ipv6,
+      .port_ = port,
+      .send_timeout_ = send_timout};
 }
 
-Configuration makeConfig(string address, bool ipv6, unsigned int port,
-                         int send_timout) {
+Configuration makeConfig(
+    string address, bool ipv6, unsigned int port, int send_timout) {
   return Configuration{.address_ = address,
-                       .ipv6_ = ipv6,
-                       .port_ = port,
-                       .send_timeout_ = send_timout};
+      .ipv6_ = ipv6,
+      .port_ = port,
+      .send_timeout_ = send_timout};
 }
 
 void expectEquals(Configuration tested, Configuration expected) {

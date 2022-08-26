@@ -116,7 +116,7 @@ int main() {
 
         this_thread::sleep_for(5s);
         cout << client_request_future.get() << endl;
-      } catch (const exception &ex) {
+      } catch (const exception& ex) {
         cerr
             << "Client could not dispatch a write request due to an exception: "
             << ex.what() << endl;
@@ -138,14 +138,14 @@ int main() {
         cout << "CoAP Client was destroyed!" << endl;
         logger->log(SeverityLevel::INFO, "CoAP Client was destroyed!");
       }
-    } catch (const exception &e) {
+    } catch (const exception& e) {
       logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
       cerr << "Received an exception: " << e.what();
     }
 
     cout << "Program finished" << endl;
     exit(EXIT_SUCCESS);
-  } catch (const exception &ex) {
+  } catch (const exception& ex) {
     cerr << "Received an exception: " << ex.what();
     exit(EXIT_FAILURE);
   }

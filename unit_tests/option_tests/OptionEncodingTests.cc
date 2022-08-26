@@ -23,5 +23,4 @@ TEST_P(OptionEncodingTests, canEncode) {
 }
 
 INSTANTIATE_TEST_SUITE_P(OptionTestsSuite, OptionEncodingTests,
-                         testing::ValuesIn(makeTestParams()),
-                         OptionTestNameGenerator());
+    testing::ValuesIn(makeTestParams()), OptionTestNameGenerator());

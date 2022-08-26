@@ -8,7 +8,7 @@ namespace CoAP {
 static constexpr auto MAX_MESSAGE_ID = 65535;
 static constexpr uint8_t MAX_TOKEN_SIZE = 8;
 
-Network_IO_Exception::Network_IO_Exception(string const &message)
+Network_IO_Exception::Network_IO_Exception(string const& message)
     : runtime_error(message) {}
 
 string toString(MessageType type) {
@@ -25,7 +25,9 @@ string toString(MessageType type) {
   case MessageType::RESET: {
     return "Reset";
   }
-  default: { return "Malformated Type"; }
+  default: {
+    return "Malformated Type";
+  }
   }
 }
 
@@ -130,7 +132,9 @@ string toString(CodeType type) {
   case CodeType::ABORT: {
     return "705 Signaling Code: Abort";
   }
-  default: { return "Unhandled Response"; }
+  default: {
+    return "Unhandled Response";
+  }
   }
 }
 
@@ -146,12 +150,12 @@ Header::Header(MessageType type, uint8_t token_length, CodeType code_type)
     : Header(type, token_length, code_type, generateMessageID()) {}
 
 Header::Header(MessageType type, uint8_t token_length, CodeType code_type,
-               uint16_t message_id)
+    uint16_t message_id)
     : type_(type), token_length_(token_length), code_(code_type),
       message_id_(message_id) {
   if (token_length > MAX_TOKEN_SIZE) {
     string error_msg = "Given token length of " + to_string(token_length) +
-                       " bytes exceeds maximum token size of 8 bytes";
+        " bytes exceeds maximum token size of 8 bytes";
     throw overflow_error(error_msg);
   }
 }
@@ -168,11 +172,11 @@ uint64_t Header::hash() const {
 
 size_t Header::size() const { return 4; }
 
-bool operator==(const Header &lhs, const Header &rhs) {
+bool operator==(const Header& lhs, const Header& rhs) {
   return lhs.hash() == rhs.hash();
 }
 
-bool operator<(const Header &lhs, const Header &rhs) {
+bool operator<(const Header& lhs, const Header& rhs) {
   return lhs.hash() < rhs.hash();
 }
 
@@ -180,9 +184,9 @@ vector<uint8_t> Header::encode() const {
   vector<uint8_t> result(4);
   result[0] = 0x40; // set CoAP version to 1
   result[0] = result[0] | (static_cast<int>(type_) << 4); // set message type;
-  result[0] = result[0] | token_length_;                  // set token length
+  result[0] = result[0] | token_length_; // set token length
   result[1] = static_cast<int>(code_);
-  result[2] = message_id_ >> 8;   // set id MSB
+  result[2] = message_id_ >> 8; // set id MSB
   result[3] = message_id_ & 0xFF; // set id LSB
 
   return result;
@@ -199,7 +203,7 @@ uint16_t Header::getMessageID() const { return message_id_; }
 } // namespace CoAP
 
 namespace std {
-size_t hash<CoAP::Header>::operator()(const CoAP::Header &value) const {
+size_t hash<CoAP::Header>::operator()(const CoAP::Header& value) const {
   return value.hash();
 }
 } // namespace std

@@ -14,7 +14,7 @@ namespace CoAP {
  */
 
 struct Network_IO_Exception : public std::runtime_error {
-  Network_IO_Exception(std::string const &message);
+  Network_IO_Exception(std::string const& message);
 };
 
 /**
@@ -32,7 +32,7 @@ enum class MessageType : uint8_t {
                          request was handled  */
   RESET = 3, /*!< A response, which specifies that either CON or NCN request is
                 missing some context */
-  UNKNOWN    /*!< Fallback value, DO NOT USE */
+  UNKNOWN /*!< Fallback value, DO NOT USE */
 };
 
 std::string toString(MessageType type);
@@ -45,17 +45,17 @@ std::string toString(MessageType type);
  */
 enum class CodeType : uint8_t {
   // Requests
-  GET = 0x01,  /*!< RFC7252 GET class 0.01, see
-                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.1 */
+  GET = 0x01, /*!< RFC7252 GET class 0.01, see
+                 https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.1 */
   POST = 0x02, /*!< RFC7252 POST class 0.02, see
                   https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.2 */
-  PUT = 0x03,  /*!< RFC7252 PUT class 0.03, see
-                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.3 */
+  PUT = 0x03, /*!< RFC7252 PUT class 0.03, see
+                 https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.3 */
   DELETE =
-      0x04,      /*!< RFC7252 DELETE class 0.04, see
-                    https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.4 */
-  FETCH = 0x05,  /*!< RFC8132 FETCH class 0.05, see
-                    https://datatracker.ietf.org/doc/html/rfc8132#section-1.1 */
+      0x04, /*!< RFC7252 DELETE class 0.04, see
+               https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.4 */
+  FETCH = 0x05, /*!< RFC8132 FETCH class 0.05, see
+                   https://datatracker.ietf.org/doc/html/rfc8132#section-1.1 */
   iPATCH = 0x07, /*!< RFC8132 iPATCH class 0.07, see
                     https://datatracker.ietf.org/doc/html/rfc8132#section-1.2 */
   // Responses
@@ -110,24 +110,24 @@ enum class CodeType : uint8_t {
       0x8F, /*!< RFC7252 UNSUPPORTED CONTENT-FORMAT class 4.15, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.10 */
   INTERNAL_SERVER_ERROR =
-      0xA0,                   /*!< RFC7252 INTERNAL SERVER ERROR class 5.00, see
-                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.1 */
-  NOT_IMPLEMENTED = 0xA1,     /*!< RFC7252 NOT IMPLEMENTED class 5.01, see
-    https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.2 */
-  BAD_GATEWAY = 0xA2,         /*!< RFC7252 BAD GATEWAY class 5.02, see
-        https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.3 */
+      0xA0, /*!< RFC7252 INTERNAL SERVER ERROR class 5.00, see
+https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.1 */
+  NOT_IMPLEMENTED = 0xA1, /*!< RFC7252 NOT IMPLEMENTED class 5.01, see
+https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.2 */
+  BAD_GATEWAY = 0xA2, /*!< RFC7252 BAD GATEWAY class 5.02, see
+https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.3 */
   SERVICE_UNAVAILABLE = 0xA3, /*!< RFC7252 SERVICE UNAVAILABLE class 5.03, see
 https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.4 */
-  GATEWAY_TIMEOUT = 0xA4,     /*!< RFC7252 GATEWAY TIMEOUT class 5.04, see
-    https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.5 */
+  GATEWAY_TIMEOUT = 0xA4, /*!< RFC7252 GATEWAY TIMEOUT class 5.04, see
+https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.5 */
   PROXYING_NOT_SUPPORTED = 0xA5, /*!< RFC7252 PROXYING NOT SUPPORTED class 5.05,
 see https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.6 */
-  CSM = 0xE1,                    /*!< RFC8323 CSM class 7.01, see
-                                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
-  PING = 0xE2,                   /*!< RFC8323 PING class 7.02, see
-                                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
-  PONG = 0xE3,                   /*!< RFC8323 PONG class 7.03, see
-                                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
+  CSM = 0xE1, /*!< RFC8323 CSM class 7.01, see
+                 https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
+  PING = 0xE2, /*!< RFC8323 PING class 7.02, see
+                  https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
+  PONG = 0xE3, /*!< RFC8323 PONG class 7.03, see
+                  https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
   RELEASE =
       0xE4, /*!< RFC8323 RELEASE class 7.04, see
                https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
@@ -162,10 +162,10 @@ public:
   Header() = default;
   Header(MessageType type, uint8_t token_length, CodeType code_type);
   Header(MessageType type, uint8_t token_length, CodeType code_type,
-         uint16_t message_id);
+      uint16_t message_id);
 
-  friend bool operator==(const Header &lhs, const Header &rhs);
-  friend bool operator<(const Header &lhs, const Header &rhs);
+  friend bool operator==(const Header& lhs, const Header& rhs);
+  friend bool operator<(const Header& lhs, const Header& rhs);
 
   uint64_t hash() const;
   size_t size() const;
@@ -187,7 +187,7 @@ namespace std {
  * @ingroup  CoAP_Message
  */
 template <> struct hash<CoAP::Header> {
-  size_t operator()(const CoAP::Header &value) const;
+  size_t operator()(const CoAP::Header& value) const;
 };
 } // namespace std
 #endif //__COAP_HEADER_DEFINITION_HPP

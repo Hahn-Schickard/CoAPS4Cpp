@@ -43,12 +43,12 @@ static constexpr auto COAP_VERSION_RIGHT_SHIFT = 6;
 static constexpr auto MESSAGE_TYPE_RIGHT_SHIFT = 4;
 static constexpr auto MESSAGE_ID_LEFT_SHIFT = 8;
 
-vector<uint8_t> extractSubvector(vector<uint8_t> &parent, size_t end_index,
-                                 size_t start_index = 0) {
+vector<uint8_t> extractSubvector(
+    vector<uint8_t>& parent, size_t end_index, size_t start_index = 0) {
   vector<uint8_t> result;
   if (!parent.empty()) {
-    result = vector<uint8_t>(parent.begin() + start_index,
-                             parent.begin() + end_index);
+    result = vector<uint8_t>(
+        parent.begin() + start_index, parent.begin() + end_index);
     parent.erase(parent.begin() + start_index, parent.begin() + end_index);
   }
   return result;
@@ -62,7 +62,7 @@ MessageDecoder::~MessageDecoder() {
   LoggerRepository::getInstance().deregisterLoger(logger_->getName());
 }
 
-HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t> &udp_datagram) {
+HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
   auto header_datagram = extractSubvector(udp_datagram, HEADER_SIZE);
 
   HeaderPtr result;
@@ -71,7 +71,7 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t> &udp_datagram) {
         (COAP_VERSION_MASK & header_datagram[0]) >> COAP_VERSION_RIGHT_SHIFT;
     if ((coap_ver != 1)) {
       string error_msg = "Malformated header: CoAP version " +
-                         to_string(coap_ver) + " is not supported.";
+          to_string(coap_ver) + " is not supported.";
       throw Network_IO_Exception(error_msg);
     } else if (header_datagram.size() != HEADER_SIZE) {
       string error_msg =
@@ -87,53 +87,49 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t> &udp_datagram) {
         (header_datagram[2] << MESSAGE_ID_LEFT_SHIFT) | (header_datagram[3]);
     return make_shared<Header>(type, token_length, code, message_id);
   } else {
-    logger_->log(
-        SeverityLevel::WARNNING,
+    logger_->log(SeverityLevel::WARNNING,
         "Failed to exctract header from UDP datagram. UDP Datagram is empty.");
   }
   return result;
 }
 
 MessagePtr MessageDecoder::decodeMessage(HeaderPtr header,
-                                         string sender_address,
-                                         size_t sender_port,
-                                         vector<uint8_t> &udp_datagram) {
-  logger_->log(
-      SeverityLevel::TRACE, "Decoding message {} {} {} from {}:{}",
+    string sender_address, size_t sender_port, vector<uint8_t>& udp_datagram) {
+  logger_->log(SeverityLevel::TRACE, "Decoding message {} {} {} from {}:{}",
       to_string(header->getMessageID()), toString(header->getMesageType()),
       toString(header->getCodeType()), sender_address, to_string(sender_port));
   auto token = decodeToken(udp_datagram, header->getTokenLength());
   auto options = decodeOptions(udp_datagram);
   auto payload = decodePayload(udp_datagram, options);
-  return make_shared<Message>(sender_address, sender_port, token, header,
-                              options, payload);
+  return make_shared<Message>(
+      sender_address, sender_port, token, header, options, payload);
 }
 
-TokenPtr MessageDecoder::decodeToken(vector<uint8_t> &udp_datagram,
-                                     uint8_t token_length) {
+TokenPtr MessageDecoder::decodeToken(
+    vector<uint8_t>& udp_datagram, uint8_t token_length) {
   if (!udp_datagram.empty()) {
     if (token_length > 0) {
       logger_->log(SeverityLevel::TRACE,
-                   "Extracting {} bytes from UDP datagram", token_length);
+          "Extracting {} bytes from UDP datagram", token_length);
       auto token_datagram = extractSubvector(udp_datagram, token_length);
       logger_->log(SeverityLevel::TRACE, "Building CoAP::Token from {} bytes",
-                   ("{" + hexify(token_datagram, false, ",") + "}"));
+          ("{" + hexify(token_datagram, false, ",") + "}"));
       // extracted datagram MUST be set to Network Byte Order
       return make_shared<Token>(token_datagram);
     } else {
       logger_->log(SeverityLevel::TRACE,
-                   "Token size is 0. Defaulting to a zero-sized Token.");
+          "Token size is 0. Defaulting to a zero-sized Token.");
     }
   } else {
     logger_->log(SeverityLevel::TRACE,
-                 "Could not extract Token from UDP datagram. UDP datagram is "
-                 "empty. Assigning zero sized Token");
+        "Could not extract Token from UDP datagram. UDP datagram is "
+        "empty. Assigning zero sized Token");
   }
   return make_shared<Token>(Token::TokenSize::_0);
 }
 
 struct PayloadMarkerDetected : public exception {
-  const char *what() const throw() { return "Payload Marker Detected"; }
+  const char* what() const throw() { return "Payload Marker Detected"; }
 };
 
 OptionNumber makeOptionNumber(unsigned int number) {
@@ -235,7 +231,7 @@ struct OptionHeader {
     }
   }
 
-  unsigned short decodeField(uint8_t field, deque<uint8_t> &datagram) {
+  unsigned short decodeField(uint8_t field, deque<uint8_t>& datagram) {
     unsigned short field_value;
     switch (field) {
     case BYTE_LONG: {
@@ -266,26 +262,25 @@ struct OptionHeader {
 
 using OptionHeaderPtr = shared_ptr<OptionHeader>;
 
-vector<uint8_t> makeOpaque(OptionHeaderPtr header,
-                           deque<uint8_t> &udp_datagram) {
+vector<uint8_t> makeOpaque(
+    OptionHeaderPtr header, deque<uint8_t>& udp_datagram) {
   return vector<uint8_t>(udp_datagram.begin() + header->size,
-                         udp_datagram.begin() + header->size +
-                             header->value_length);
+      udp_datagram.begin() + header->size + header->value_length);
 }
 
-string makeString(OptionHeaderPtr header, deque<uint8_t> &udp_datagram) {
+string makeString(OptionHeaderPtr header, deque<uint8_t>& udp_datagram) {
   auto opaque = makeOpaque(header, udp_datagram);
   return HSCUL::toString(opaque);
 }
 
-vector<uint8_t> makeByteArray(OptionHeaderPtr header,
-                              deque<uint8_t> &udp_datagram) {
+vector<uint8_t> makeByteArray(
+    OptionHeaderPtr header, deque<uint8_t>& udp_datagram) {
   auto option_value = makeOpaque(header, udp_datagram);
   return HSCUL::setByteOrder(option_value, ByteOrder::NetworkByteOrder);
 }
 
 OptionPtr makeOption(OptionNumber option_number, OptionHeaderPtr header,
-                     deque<uint8_t> &udp_datagram) {
+    deque<uint8_t>& udp_datagram) {
   switch (option_number) {
   case OptionNumber::IF_MATCH: {
     auto option_value = makeOpaque(header, udp_datagram);
@@ -351,11 +346,13 @@ OptionPtr makeOption(OptionNumber option_number, OptionHeaderPtr header,
     return make_shared<Size1>(option_value);
   }
   case OptionNumber::RESERVED:
-  default: { throw runtime_error("Option number was not set"); }
+  default: {
+    throw runtime_error("Option number was not set");
+  }
   }
 }
 
-OptionPtr build(OptionPtr previous, deque<uint8_t> &udp_datagram) {
+OptionPtr build(OptionPtr previous, deque<uint8_t>& udp_datagram) {
   if (!udp_datagram.empty()) {
     auto header = make_shared<OptionHeader>(udp_datagram);
     OptionNumber option_number;
@@ -370,12 +367,11 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &udp_datagram) {
 
     auto option_size = header->size + option->size();
     if (option_size <= udp_datagram.size()) {
-      udp_datagram.erase(udp_datagram.begin(),
-                         udp_datagram.begin() + option_size);
+      udp_datagram.erase(
+          udp_datagram.begin(), udp_datagram.begin() + option_size);
       return option;
     } else {
-      string error_msg =
-          "Decoded option: " + toString(option_number) +
+      string error_msg = "Decoded option: " + toString(option_number) +
           " is larger than entire UDP datagram. Decoded option size: " +
           to_string(option_size) +
           " datagram size: " + to_string(udp_datagram.size());
@@ -386,7 +382,7 @@ OptionPtr build(OptionPtr previous, deque<uint8_t> &udp_datagram) {
   }
 }
 
-Options MessageDecoder::decodeOptions(vector<uint8_t> &udp_datagram) {
+Options MessageDecoder::decodeOptions(vector<uint8_t>& udp_datagram) {
   Options options;
   if (!udp_datagram.empty()) {
     logger_->log(SeverityLevel::TRACE, "Begin decoding CoAP Options");
@@ -398,13 +394,12 @@ Options MessageDecoder::decodeOptions(vector<uint8_t> &udp_datagram) {
         current = build(previous, payload);
         options.emplace(current->getOptionNumber(), current);
         previous = current;
-        logger_->log(
-            SeverityLevel::TRACE, "Decoded CoAP Option {} {}",
+        logger_->log(SeverityLevel::TRACE, "Decoded CoAP Option {} {}",
             toString(current->getOptionNumber()),
             (current->encode().empty() ? "" : current->getValueAsString()));
-      } catch (PayloadMarkerDetected &exp) {
+      } catch (PayloadMarkerDetected& exp) {
         logger_->log(SeverityLevel::TRACE,
-                     "Detected payload marker. Stopping CoAP Option decoding.");
+            "Detected payload marker. Stopping CoAP Option decoding.");
         payload.erase(payload.begin(), payload.begin() + PAYLOAD_MARKER_SIZE);
         break;
       }
@@ -413,37 +408,35 @@ Options MessageDecoder::decodeOptions(vector<uint8_t> &udp_datagram) {
     udp_datagram = vector<uint8_t>(payload.begin(), payload.end());
     if (!udp_datagram.empty()) {
       logger_->log(SeverityLevel::TRACE,
-                   "Reassigned remaining {} bytes as UDP datagram.",
-                   udp_datagram.size());
+          "Reassigned remaining {} bytes as UDP datagram.",
+          udp_datagram.size());
     }
   } else {
     logger_->log(SeverityLevel::TRACE,
-                 "Could not decode CoAP Options from a given UDP datagram. UDP "
-                 "datagram is empty. Assigning an empty map of options.");
+        "Could not decode CoAP Options from a given UDP datagram. UDP "
+        "datagram is empty. Assigning an empty map of options.");
   }
   return options;
 }
 
-PayloadPtr MessageDecoder::decodePayload(vector<uint8_t> &udp_datagram,
-                                         Options options) {
+PayloadPtr MessageDecoder::decodePayload(
+    vector<uint8_t>& udp_datagram, Options options) {
   if (!udp_datagram.empty()) {
     auto content_format_it = options.find(OptionNumber::CONTENT_FORMAT);
-    logger_->log(
-        SeverityLevel::TRACE,
+    logger_->log(SeverityLevel::TRACE,
         "Looking for Content-Format Option to identify payload format.");
     if (content_format_it != options.end()) {
       auto content_format =
           static_pointer_cast<ContentFormat>(content_format_it->second);
       logger_->log(SeverityLevel::TRACE,
-                   "Found Content-Format Option. Setting {} bytes as {}",
-                   udp_datagram.size(), content_format->getName());
+          "Found Content-Format Option. Setting {} bytes as {}",
+          udp_datagram.size(), content_format->getName());
       return make_shared<Payload>(content_format->getIndex(),
-                                  move(udp_datagram),
-                                  false); // extraced payload datagram MUST be
-                                          // set to Network Byte Order
+          move(udp_datagram),
+          false); // extraced payload datagram MUST be
+                  // set to Network Byte Order
     } else {
-      logger_->log(
-          SeverityLevel::TRACE,
+      logger_->log(SeverityLevel::TRACE,
           "No Content-Format Option found. Setting {} bytes as Octet Stream",
           udp_datagram.size());
       return make_shared<Payload>(
@@ -454,8 +447,8 @@ PayloadPtr MessageDecoder::decodePayload(vector<uint8_t> &udp_datagram,
     }
   } else {
     logger_->log(SeverityLevel::TRACE,
-                 "Could not decode CoAP Payload from a given UDP datagram. UDP "
-                 "datagram is empty. Assigning empty payload.");
+        "Could not decode CoAP Payload from a given UDP datagram. UDP "
+        "datagram is empty. Assigning empty payload.");
   }
   return PayloadPtr();
 }

@@ -8,16 +8,16 @@
 #include <tuple>
 
 using ByteArray = std::vector<uint8_t>;
-using TestParameter = std::tuple<ByteArray,       // Binary UDP representation
-                                 CoAP::OptionPtr, // Decoded CoAP representation
-                                 std::string      // test parameter name
-                                 >;
+using TestParameter = std::tuple<ByteArray, // Binary UDP representation
+    CoAP::OptionPtr, // Decoded CoAP representation
+    std::string // test parameter name
+    >;
 
 const std::vector<TestParameter> makeTestParams();
 
 struct OptionTestNameGenerator {
-  std::string
-  operator()(const testing::TestParamInfo<TestParameter> &parameter) const {
+  std::string operator()(
+      const testing::TestParamInfo<TestParameter>& parameter) const {
     return std::get<std::string>(parameter.param);
   }
 };

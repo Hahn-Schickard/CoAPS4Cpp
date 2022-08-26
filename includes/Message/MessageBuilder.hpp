@@ -127,8 +127,8 @@ struct MessageBuilder {
    * @param token_size
    * @return NonemptyHeaderPtr - Created Header
    */
-  NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type,
-                              Token::TokenSize token_size);
+  NonemptyHeaderPtr addHeader(
+      MessageType type, CodeType code_type, Token::TokenSize token_size);
 
   /**
    * @brief Creates and assigns a CoAP Header with a given message id. Overrides
@@ -142,8 +142,8 @@ struct MessageBuilder {
    * @param message_id
    * @return NonemptyHeaderPtr - Created Header
    */
-  NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type,
-                              uint16_t message_id);
+  NonemptyHeaderPtr addHeader(
+      MessageType type, CodeType code_type, uint16_t message_id);
 
   /**
    * @brief Creates and assigns a CoAP Header with a given message id and token
@@ -160,7 +160,7 @@ struct MessageBuilder {
    * @return NonemptyHeaderPtr - Created Header
    */
   NonemptyHeaderPtr addHeader(MessageType type, CodeType code_type,
-                              uint16_t message_id, Token::TokenSize token_size);
+      uint16_t message_id, Token::TokenSize token_size);
 
   /**
    * @brief Assigns a given CoAP Option pack to the message. Does NOT overide
@@ -261,8 +261,7 @@ struct MessageBuilder {
    * @return NonemptyPayloadPtr - Encded Payload
    */
   NonemptyPayloadPtr addPayload(uint16_t format_type_index,
-                                std::vector<uint8_t> bytes,
-                                bool set_byte_order = true);
+      std::vector<uint8_t> bytes, bool set_byte_order = true);
 
   /**
    * @brief Creates and assigns a CoAP Payload to the message. Overrides any
@@ -276,8 +275,7 @@ struct MessageBuilder {
    * @return NonemptyPayloadPtr - Encded Payload
    */
   NonemptyPayloadPtr addPayload(ContentFormatPtr content_format,
-                                std::vector<uint8_t> bytes,
-                                bool set_byte_order = true);
+      std::vector<uint8_t> bytes, bool set_byte_order = true);
 
   /**
    * @brief Creates a CoAP Message based on assigned parts from add*(...) calls

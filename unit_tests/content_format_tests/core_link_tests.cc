@@ -32,15 +32,15 @@ TEST_P(CoRE_Link_Passing_Tests, canBuild) {
       if (!expected_attributes.empty()) {
         for (size_t j = 0; j < expected_attributes.size(); ++j) {
           EXPECT_EQ(tested_attributes[j].type(), expected_attributes[j].type());
-          EXPECT_EQ(tested_attributes[j].value(),
-                    expected_attributes[j].value());
+          EXPECT_EQ(
+              tested_attributes[j].value(), expected_attributes[j].value());
           EXPECT_EQ(tested_attributes[j].hash(), expected_attributes[j].hash());
-          EXPECT_EQ(tested_attributes[j].encode(),
-                    expected_attributes[j].encode());
+          EXPECT_EQ(
+              tested_attributes[j].encode(), expected_attributes[j].encode());
         }
       }
     }
-  } catch (const exception &ex) {
+  } catch (const exception& ex) {
     FAIL() << "Encountered an exception while building a simple CoRE Link. "
               "Exception: "
            << ex.what() << endl;
@@ -123,5 +123,5 @@ TestParameter lwm2m_anjay() {
 }
 
 INSTANTIATE_TEST_SUITE_P(Buildable, CoRE_Link_Passing_Tests,
-                         testing::Values(attributless_targets(), lwm2m_leshan(),
-                                         lwm2m_anjay(), weirdTarget()));
+    testing::Values(
+        attributless_targets(), lwm2m_leshan(), lwm2m_anjay(), weirdTarget()));

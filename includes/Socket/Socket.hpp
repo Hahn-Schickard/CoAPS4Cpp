@@ -39,7 +39,7 @@ struct RequestCanceled : std::runtime_error {
 
 struct FailedToDespatchMessage : std::runtime_error {
   FailedToDespatchMessage(MessagePtr message);
-  FailedToDespatchMessage(MessagePtr message, const std::exception &ex);
+  FailedToDespatchMessage(MessagePtr message, const std::exception& ex);
 
   MessagePtr message_;
 };
@@ -71,8 +71,8 @@ struct NotAResponse : std::logic_error {
 struct SocketServiceInterface {
   using ApplicationCallback = std::function<void(MessagePtr)>;
 
-  SocketServiceInterface(ApplicationCallback handler,
-                         std::chrono::milliseconds send_timeout)
+  SocketServiceInterface(
+      ApplicationCallback handler, std::chrono::milliseconds send_timeout)
       : handler_(handler), delay_(send_timeout) {}
 
   virtual ~SocketServiceInterface() = default;
@@ -130,8 +130,8 @@ struct Socket {
    * @param port_id
    */
   Socket(ApplicationCallbackPtr application_callback,
-         std::chrono::milliseconds send_timeout, const std::string &ip_address,
-         unsigned int port_id);
+      std::chrono::milliseconds send_timeout, const std::string& ip_address,
+      unsigned int port_id);
 
   /**
    * @brief Used as a stand-alone class. Opens a socket at a given addres, port
@@ -143,8 +143,8 @@ struct Socket {
    * @param port_id
    */
   Socket(ApplicationCallbackPtr application_callback,
-         std::chrono::milliseconds send_timeout, const char *ip_address,
-         unsigned int port_id);
+      std::chrono::milliseconds send_timeout, const char* ip_address,
+      unsigned int port_id);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -155,8 +155,8 @@ struct Socket {
    * @param ip_address
    * @param port_id
    */
-  Socket(std::chrono::milliseconds send_timeout, const std::string &ip_address,
-         unsigned int port_id);
+  Socket(std::chrono::milliseconds send_timeout, const std::string& ip_address,
+      unsigned int port_id);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -167,8 +167,8 @@ struct Socket {
    * @param ip_address
    * @param port_id
    */
-  Socket(std::chrono::milliseconds send_timeout, const char *ip_address,
-         unsigned int port_id);
+  Socket(std::chrono::milliseconds send_timeout, const char* ip_address,
+      unsigned int port_id);
 
   /**
    * @brief Used as a stand-alone class. Opens a socket at a given addres and
@@ -178,7 +178,7 @@ struct Socket {
    * @param port_id
    */
   Socket(ApplicationCallbackPtr application_callback,
-         const std::string &ip_address, unsigned int port_id);
+      const std::string& ip_address, unsigned int port_id);
 
   /**
    * @brief Used as a stand-alone class. Opens a socket at a given addres and
@@ -188,8 +188,8 @@ struct Socket {
    * @param ip_address
    * @param port_id
    */
-  Socket(ApplicationCallbackPtr application_callback, const char *ip_address,
-         unsigned int port_id);
+  Socket(ApplicationCallbackPtr application_callback, const char* ip_address,
+      unsigned int port_id);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -198,7 +198,7 @@ struct Socket {
    * @param ip_address - IPv4 or IPv6 conformant string
    * @param port_id
    */
-  Socket(const std::string &ip_address, unsigned int port_id);
+  Socket(const std::string& ip_address, unsigned int port_id);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -207,7 +207,7 @@ struct Socket {
    * @param ip_address
    * @param port_id
    */
-  Socket(const char *ip_address, unsigned int port_id);
+  Socket(const char* ip_address, unsigned int port_id);
 
   /**
    * @brief Used as a stand-alone class. Opens a socket at a given addres, port
@@ -218,8 +218,8 @@ struct Socket {
    * @param port_id
    */
   Socket(ApplicationCallbackPtr application_callback,
-         std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
-         unsigned int port_id);
+      std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
+      unsigned int port_id);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -231,7 +231,7 @@ struct Socket {
    * @param port_id
    */
   Socket(std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
-         unsigned int port_id);
+      unsigned int port_id);
 
   /**
    * @brief Used as a stand-alone class. Opens a local socket at a given port
@@ -240,7 +240,7 @@ struct Socket {
    * @param port_id
    */
   Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
-         unsigned int port_id);
+      unsigned int port_id);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -259,7 +259,7 @@ struct Socket {
    *
    * @param filepath
    */
-  Socket(const std::string &filepath);
+  Socket(const std::string& filepath);
 
   /**
    * @brief Used as a stand-alone class. Uses a given filepath to create a
@@ -270,8 +270,8 @@ struct Socket {
    * @param application_callback
    * @param filepath
    */
-  Socket(ApplicationCallbackPtr application_callback,
-         const std::string &filepath);
+  Socket(
+      ApplicationCallbackPtr application_callback, const std::string& filepath);
 
   /**
    * @brief Used when implementing a parametrized ctor for inheriting child
@@ -279,7 +279,7 @@ struct Socket {
    *
    * @param config
    */
-  Socket(const Configuration &config);
+  Socket(const Configuration& config);
 
   /**
    * @brief Used as a stand-alone class. Uses a given configuration file to
@@ -288,8 +288,8 @@ struct Socket {
    * @param application_callback
    * @param config
    */
-  Socket(ApplicationCallbackPtr application_callback,
-         const Configuration &config);
+  Socket(
+      ApplicationCallbackPtr application_callback, const Configuration& config);
 
   ~Socket();
 

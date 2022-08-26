@@ -48,5 +48,4 @@ TEST_P(OptionDecodingTests, canDecode) {
 }
 
 INSTANTIATE_TEST_SUITE_P(OptionTestsSuite, OptionDecodingTests,
-                         testing::ValuesIn(makeTestParams()),
-                         OptionTestNameGenerator());
+    testing::ValuesIn(makeTestParams()), OptionTestNameGenerator());

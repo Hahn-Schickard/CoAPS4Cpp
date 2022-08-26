@@ -11,7 +11,7 @@ namespace CoAP_Example {
 using namespace CoAP;
 
 struct Printer {
-  Printer(const std::string &name);
+  Printer(const std::string& name);
 
   ~Printer();
 

@@ -19,8 +19,8 @@ struct Server : public Socket {
    * @param name
    * @param handle_delay
    */
-  Server(const std::string &name,
-         std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
+  Server(const std::string& name,
+      std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
 
   /**
    * @brief Creates a CoAP::Server with given request and response types
@@ -30,9 +30,9 @@ struct Server : public Socket {
    * @param response
    * @param handle_delay
    */
-  Server(const std::string &name, MessageObjectType request,
-         MessageObjectType response,
-         std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
+  Server(const std::string& name, MessageObjectType request,
+      MessageObjectType response,
+      std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
   ~Server();
 
   /**
@@ -64,8 +64,8 @@ private:
    * @param receiver_ip
    * @param receiver_port
    */
-  void writeCancelableRequest(std::string receiver_ip,
-                              unsigned int receiver_port);
+  void writeCancelableRequest(
+      std::string receiver_ip, unsigned int receiver_port);
 
   /**
    * @see CoAP::Socket::handleReceived(MessagePtr)

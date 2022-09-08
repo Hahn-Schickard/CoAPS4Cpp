@@ -10,11 +10,11 @@ class PackageConan(ConanFile):
     topics = ("socket", "coap")
     build_requires = "gtest/1.10.0"
     requires = [
-        "asio/1.18.2",
-        "nlohmann_json/3.7.3",
+        "asio/1.24.0",
+        "nlohmann_json/3.11.1",
         "HaSLL/0.3.0@hahn-schickard/stable",
         "HSCUL/0.2.0@hahn-schickard/stable",
-        "Nonempty_Pointer/0.1.1@hahn-schickard/stable",
+        "Nonempty_Pointer/0.1.2@hahn-schickard/stable",
         "Threadsafe_Containers/0.5.0@hahn-schickard/stable"
     ]
     settings = "cppstd", "os", "compiler", "build_type", "arch"

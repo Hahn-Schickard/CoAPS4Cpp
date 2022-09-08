@@ -23,13 +23,13 @@
 
 #include "HSCUL/ByteArray.hpp"
 #include "HSCUL/String.hpp"
-#include "LoggerRepository.hpp"
+#include "HaSLL/LoggerManager.hpp"
 
 #include <deque>
 
 using namespace std;
 using namespace HSCUL;
-using namespace HaSLL;
+using namespace HaSLI;
 
 namespace CoAP {
 
@@ -55,12 +55,8 @@ vector<uint8_t> extractSubvector(
 }
 
 MessageDecoder::MessageDecoder(string socket_name)
-    : logger_(LoggerRepository::getInstance().registerLoger(
+    : logger_(LoggerManager::registerLogger(
           "CoAP::Socket::" + socket_name + "::UDP_MessageDecoder")) {}
-
-MessageDecoder::~MessageDecoder() {
-  LoggerRepository::getInstance().deregisterLoger(logger_->getName());
-}
 
 HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
   auto header_datagram = extractSubvector(udp_datagram, HEADER_SIZE);
@@ -87,8 +83,8 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
         (header_datagram[2] << MESSAGE_ID_LEFT_SHIFT) | (header_datagram[3]);
     return make_shared<Header>(type, token_length, code, message_id);
   } else {
-    logger_->log(SeverityLevel::WARNNING,
-        "Failed to exctract header from UDP datagram. UDP Datagram is empty.");
+    logger_->log(SeverityLevel::WARNING,
+        "Failed to extract header from UDP datagram. UDP Datagram is empty.");
   }
   return result;
 }

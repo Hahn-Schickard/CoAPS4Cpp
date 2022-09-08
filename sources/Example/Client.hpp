@@ -1,7 +1,7 @@
 #ifndef __COAP_APPLICATION_EXAMPLE_CLIENT_HPP
 #define __COAP_APPLICATION_EXAMPLE_CLIENT_HPP
 
-#include "Logger.hpp"
+#include "HaSLL/Logger.hpp"
 #include "MessageObjectType.hpp"
 #include "Printer.hpp"
 #include "Socket.hpp"
@@ -33,7 +33,6 @@ struct Client : public Socket {
   Client(const std::string& name, MessageObjectType request,
       MessageObjectType response,
       std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
-  ~Client();
 
   /**
    * @see CoAP::Socket::getAddress()
@@ -93,7 +92,7 @@ private:
   MessageObjectType response_type_;
   std::unique_ptr<Printer> printer_;
   std::chrono::milliseconds delay_;
-  std::shared_ptr<HaSLL::Logger> logger_;
+  HaSLI::LoggerPtr logger_;
 };
 } // namespace CoAP_Example
 

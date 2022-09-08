@@ -1,11 +1,11 @@
 #include "Client.hpp"
-#include "LoggerRepository.hpp"
+#include "HaSLL/LoggerManager.hpp"
 #include "MessageBuilder.hpp"
 
 #include <thread>
 
 using namespace std;
-using namespace HaSLL;
+using namespace HaSLI;
 using namespace CoAP_Example;
 
 Client::Client(const std::string& name, std::chrono::milliseconds handle_delay)
@@ -16,11 +16,7 @@ Client::Client(const std::string& name, MessageObjectType request,
     MessageObjectType response, std::chrono::milliseconds handle_delay)
     : Socket(false, 56583), request_type_(request), response_type_(response),
       printer_(make_unique<Printer>(name)), delay_(handle_delay),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
-
-Client::~Client() {
-  LoggerRepository::getInstance().deregisterLoger(logger_->getName());
-}
+      logger_(LoggerManager::registerTypedLogger(this)) {}
 
 void Client::handleReceived(MessagePtr message) {
   if (delay_ > chrono::milliseconds(0)) {

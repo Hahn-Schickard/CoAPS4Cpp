@@ -5,6 +5,7 @@
 
 #include "MessageDecoder.hpp"
 
+#include "HaSLL/LoggerManager.hpp"
 #include "Threadsafe_Containers/HashSet.hpp"
 
 #include <asio.hpp>
@@ -13,7 +14,7 @@
 #include <vector>
 
 using namespace std;
-using namespace HaSLL;
+using namespace HaSLI;
 using namespace asio;
 using asio::ip::udp;
 
@@ -28,7 +29,7 @@ struct SocketService {
   SocketService(shared_ptr<udp::socket> socket,
       ReceptionHandler reception_handler, InboxPtr inbox)
       : socket_(socket), reception_handler_(reception_handler), inbox_(inbox),
-        logger_(LoggerRepository::getInstance().registerLoger(
+        logger_(LoggerManager::registerLogger(
             "CoAP::Socket::" + to_string(socket_->local_endpoint().port()))) {
     logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
         socket_->local_endpoint().port(),
@@ -37,10 +38,6 @@ struct SocketService {
         to_string(socket_->local_endpoint().port()));
     tryReceive(); // Queue up initial async operation so io_context has
                   // something to run
-  }
-
-  ~SocketService() {
-    LoggerRepository::getInstance().deregisterLoger(logger_->getName());
   }
 
   future<size_t> send(MessagePtr message) {
@@ -160,7 +157,7 @@ private:
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;
   unique_ptr<MessageDecoder> decoder_;
-  shared_ptr<Logger> logger_;
+  HaSLI::LoggerPtr logger_;
 };
 } // namespace CoAP
 

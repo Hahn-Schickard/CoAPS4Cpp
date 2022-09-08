@@ -1,6 +1,6 @@
 #include "Client.hpp"
-#include "ConfigSerializer.hpp"
-#include "LoggerRepository.hpp"
+#include "HaSLL/LoggerManager.hpp"
+#include "HaSLL/SPD_LoggerRepository.hpp"
 #include "Server.hpp"
 
 #include <chrono>
@@ -16,10 +16,9 @@ using namespace std;
 
 int main() {
   try {
-    auto hasll_config = deserializeConfig("config/loggerConfig.json");
-    LoggerRepository::initialise(hasll_config);
-    auto logger =
-        LoggerRepository::getInstance().registerLoger("Example_Runner");
+    auto repo = make_shared<SPD_LoggerRepository>();
+    LoggerManager::initialise(repo);
+    auto logger = LoggerManager::registerLogger("Example_Runner");
 
     cout << "CoAPS4Cpp Ping-Pong example" << endl;
     cout << "In this example two separate CoAP::Socket instances are created "
@@ -79,16 +78,6 @@ int main() {
          << endl;
     cout << "Server.log location: "
          << filesystem::current_path().generic_string() << "/Server.log"
-         << endl;
-    cout << "HaSLL log file location: "
-         << filesystem::current_path().generic_string() << "/"
-         << hasll_config.getLogfilePath() << endl;
-    cout << "Lattest HaSLL log file location: "
-         << filesystem::current_path().generic_string() << "/"
-         << hasll_config.getLogfilePath() << "/"
-         << hasll_config.getLogfileName() << endl;
-    cout << "HaSLL configuration is set via: "
-         << filesystem::current_path().generic_string() << "/loggerConfig.json"
          << endl;
 
     unique_ptr<Server> server;

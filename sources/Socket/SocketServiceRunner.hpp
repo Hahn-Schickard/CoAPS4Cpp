@@ -1,7 +1,6 @@
 #ifndef __COAP_SOCKET_SERVICE_RUNNER_HPP
 #define __COAP_SOCKET_SERVICE_RUNNER_HPP
 
-#include "LoggerRepository.hpp"
 #include "Socket.hpp"
 #include "SocketService.hpp"
 
@@ -11,6 +10,7 @@
 
 using namespace std;
 using namespace asio;
+using namespace HaSLI;
 using asio::ip::udp;
 
 namespace CoAP {
@@ -36,7 +36,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   WorkGuard application_work_guard_; // stops application_thread_ from returning
                                      // prematurely
   unordered_map<size_t, promise<MessagePtr>> requests_;
-  shared_ptr<HaSLL::Logger> logger_;
+  LoggerPtr logger_;
 
   void handleResponse(MessagePtr message) {
     auto token_hash = message->getToken()->hash();
@@ -46,7 +46,7 @@ class SocketServiceRunner : public SocketServiceInterface {
       requests_.erase(request);
       inbox_->pop(message);
     } else {
-      logger_->log(SeverityLevel::WARNNING,
+      logger_->log(SeverityLevel::WARNING,
           "Received an orphan upstream response: {} from {}:{}",
           message->getToken()->hash(), message->getAddressIP(),
           message->getAddressPort());
@@ -58,7 +58,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   struct RequestHandler {
     RequestHandler(
         SocketServiceInterface::ApplicationCallback application_handler,
-        InboxPtr inbox, shared_ptr<HaSLL::Logger> logger, MessagePtr message)
+        InboxPtr inbox, LoggerPtr logger, MessagePtr message)
         : handler_(application_handler), inbox_(inbox), logger_(logger),
           message_(message) {
       // asio::post takes complete ownership of this object, so we need to set
@@ -82,7 +82,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   private:
     SocketServiceInterface::ApplicationCallback handler_;
     InboxPtr inbox_;
-    shared_ptr<HaSLL::Logger> logger_;
+    LoggerPtr logger_;
     MessagePtr message_;
   };
 
@@ -119,7 +119,7 @@ public:
               std::placeholders::_1),
           inbox_);
 
-      logger_ = LoggerRepository::getInstance().registerLoger("CoAP::Socket_" +
+      logger_ = LoggerManager::registerLogger("CoAP::Socket_" +
           to_string(socket_->local_endpoint().port()) + "_Runner");
     } catch (const exception& ex) {
       string error_msg = "Could not create a socket for " +
@@ -141,10 +141,6 @@ public:
       unsigned int port_id)
       : SocketServiceRunner(handler, send_timeout,
             udp::endpoint(selectProtocol(ip_v6_handler), port_id)) {}
-
-  ~SocketServiceRunner() {
-    LoggerRepository::getInstance().deregisterLoger(logger_->getName());
-  }
 
   void start() override {
     socket_thread_ = make_unique<std::thread>(

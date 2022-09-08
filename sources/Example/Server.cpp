@@ -1,12 +1,12 @@
 #include "Server.hpp"
-#include "LoggerRepository.hpp"
+#include "HaSLL/LoggerManager.hpp"
 #include "MessageBuilder.hpp"
 
 #include <thread>
 
 using namespace std;
 using namespace CoAP_Example;
-using namespace HaSLL;
+using namespace HaSLI;
 
 MessagePtr buildRequest(string address, size_t port, MessageObjectType type) {
   auto builder = make_unique<MessageBuilder>(address, port);
@@ -33,11 +33,7 @@ Server::Server(const string& name, MessageObjectType request,
     MessageObjectType response, chrono::milliseconds handle_delay)
     : Socket("0.0.0.0", 5683), request_type_(request), response_type_(response),
       printer_(make_unique<Printer>(name)), delay_(handle_delay),
-      logger_(LoggerRepository::getInstance().registerTypedLoger(this)) {}
-
-Server::~Server() {
-  LoggerRepository::getInstance().deregisterLoger(logger_->getName());
-}
+      logger_(LoggerManager::registerTypedLogger(this)) {}
 
 void Server::handleReceived(MessagePtr message) {
   if (delay_ > chrono::milliseconds(0)) {

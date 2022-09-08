@@ -1,7 +1,7 @@
 #ifndef __COAP_MESSAGE_DECODER_HPP
 #define __COAP_MESSAGE_DECODER_HPP
 
-#include "Logger.hpp"
+#include "HaSLL/Logger.hpp"
 #include "Message.hpp"
 
 namespace CoAP {
@@ -12,7 +12,6 @@ namespace CoAP {
  */
 struct MessageDecoder {
   MessageDecoder(std::string socket_name);
-  ~MessageDecoder();
 
   /**
    * @brief Extracts the CoAP Header from a given UDP datagram.
@@ -93,7 +92,7 @@ struct MessageDecoder {
   PayloadPtr decodePayload(std::vector<uint8_t>& udp_datagram, Options options);
 
 private:
-  std::shared_ptr<HaSLL::Logger> logger_;
+  HaSLI::LoggerPtr logger_;
 };
 } // namespace CoAP
 

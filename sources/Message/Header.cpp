@@ -192,7 +192,7 @@ vector<uint8_t> Header::encode() const {
   return result;
 }
 
-MessageType Header::getMesageType() const { return type_; }
+MessageType Header::getMessageType() const { return type_; }
 
 uint8_t Header::getTokenLength() const { return token_length_; }
 

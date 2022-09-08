@@ -50,7 +50,7 @@ TEST(MessageDecoderTests, canDecode) {
       auto tested_header = tested->getHeader();
 
       EXPECT_EQ(
-          expected_header->getMesageType(), tested_header->getMesageType());
+          expected_header->getMessageType(), tested_header->getMessageType());
       EXPECT_EQ(expected_header->getCodeType(), tested_header->getCodeType());
       EXPECT_EQ(
           expected_header->getTokenLength(), tested_header->getTokenLength());

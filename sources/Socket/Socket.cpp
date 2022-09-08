@@ -23,7 +23,7 @@ using asio::ip::udp;
 namespace CoAP {
 
 MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
-    : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
+    : runtime_error(toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " with " +
           (message->getToken()
                   ? "token: " + message->getToken()->hexify() + " and "
@@ -33,7 +33,7 @@ MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
       message_(message) {}
 
 RequestNotFound::RequestNotFound(MessagePtr message)
-    : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
+    : runtime_error(toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " with " +
           (message->getToken()
                   ? "token: " + message->getToken()->hexify() + " and "
@@ -43,7 +43,7 @@ RequestNotFound::RequestNotFound(MessagePtr message)
       message_(message) {}
 
 RequestCanceled::RequestCanceled(MessagePtr message)
-    : runtime_error(toString(message->getHeader()->getMesageType()) + " " +
+    : runtime_error(toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " with " +
           (message->getToken()
                   ? "token: " + message->getToken()->hexify() + " and "
@@ -54,7 +54,7 @@ RequestCanceled::RequestCanceled(MessagePtr message)
 
 FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
     : runtime_error("Failled to send a " +
-          toString(message->getHeader()->getMesageType()) + " " +
+          toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " Message with ID " +
           to_string(message->getHeader()->getMessageID()) +
           (message->getToken() ? " and Token " + message->getToken()->hexify()
@@ -65,8 +65,8 @@ FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
 
 FailedToDespatchMessage::FailedToDespatchMessage(
     MessagePtr message, const exception& ex)
-    : runtime_error("Failled to send a " +
-          toString(message->getHeader()->getMesageType()) + " " +
+    : runtime_error("Failed to send a " +
+          toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " Message with ID " +
           to_string(message->getHeader()->getMessageID()) +
           (message->getToken() ? " and Token " + message->getToken()->hexify()
@@ -221,7 +221,7 @@ future<MessagePtr> Socket::request(MessagePtr message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
-  if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
+  if (message->getHeader()->getMessageType() == MessageType::CONFIRMABLE) {
     return socket_->request(message);
   } else {
     throw NotARequest(message);
@@ -232,7 +232,7 @@ void Socket::cancelRequest(MessagePtr message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
-  if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
+  if (message->getHeader()->getMessageType() == MessageType::CONFIRMABLE) {
     socket_->cancelRequest(message);
   } else {
     throw NotARequest(message);
@@ -243,7 +243,7 @@ void Socket::respond(MessagePtr message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
-  if (message->getHeader()->getMesageType() != MessageType::CONFIRMABLE) {
+  if (message->getHeader()->getMessageType() != MessageType::CONFIRMABLE) {
     socket_->respond(message);
   } else {
     throw NotAResponse(message);
@@ -254,7 +254,7 @@ void Socket::notify(MessagePtr message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
-  if (message->getHeader()->getMesageType() == MessageType::NON_CONFIRMABLE) {
+  if (message->getHeader()->getMessageType() == MessageType::NON_CONFIRMABLE) {
     socket_->respond(message);
   } else {
     throw NotANotification(message);

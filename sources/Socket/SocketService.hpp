@@ -42,7 +42,7 @@ struct SocketService {
 
   future<size_t> send(MessagePtr message) {
     logger_->log(SeverityLevel::TRACE,
-        "Prepearing to send a {} Message with ID {} to {}:{}",
+        "Preparing to send a {} Message with ID {} to {}:{}",
         toString(message->getHeader()->getCodeType()),
         message->getHeader()->getMessageID(), message->getAddressIP(),
         message->getAddressPort());
@@ -132,12 +132,12 @@ private:
       } else {
         logger_->log(SeverityLevel::TRACE,
             "Received a duplicate datagram {} {} with Message ID {} from {}:{}",
-            toString(header->getMesageType()), toString(header->getCodeType()),
+            toString(header->getMessageType()), toString(header->getCodeType()),
             header->getMessageID(), sender_ip, sender_port);
       }
     } catch (bad_alloc& ex) {
       logger_->log(SeverityLevel::ERROR,
-          "Failled to copy incoming datagram into local buffer: {}", ex.what());
+          "Failed to copy incoming datagram into local buffer: {}", ex.what());
     } catch (domain_error& ex) {
       logger_->log(SeverityLevel::ERROR,
           "Received a domain error when processing datagram from {}:{}. {}",

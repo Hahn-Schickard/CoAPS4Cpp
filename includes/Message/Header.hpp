@@ -172,7 +172,7 @@ public:
 
   std::vector<uint8_t> encode() const;
 
-  MessageType getMesageType() const;
+  MessageType getMessageType() const;
   uint8_t getTokenLength() const;
   CodeType getCodeType() const;
   uint16_t getMessageID() const;

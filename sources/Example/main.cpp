@@ -16,7 +16,7 @@ using namespace std;
 
 int main() {
   try {
-    auto repo = make_shared<SPD_LoggerRepository>();
+    auto repo = make_shared<SPD_LoggerRepository>("config/loggerConfig.json");
     LoggerManager::initialise(repo);
     auto logger = LoggerManager::registerLogger("Example_Runner");
 
@@ -56,7 +56,7 @@ int main() {
             "CoAP_Example::Server cancels it and discards the allocated future "
             "result"
          << endl;
-    cout << "8. CoAP_Example::Server Server responds to inital Ping reques by "
+    cout << "8. CoAP_Example::Server Server responds to inital Ping request by "
             "sending ACK CREATED Response with  URI-Path Option with value "
             "\"Pong\"."
          << endl;
@@ -66,7 +66,7 @@ int main() {
             "CoAP_Example::Server logs a warning for an orphaned response"
          << endl;
     cout << "10. CoAP_Example::Client receives a ACK CREATED Response with "
-            "URI-Path Option with value \"Pong\" and stops all comunication."
+            "URI-Path Option with value \"Pong\" and stops all communication."
          << endl;
     cout << "11. Main thread sleeps for 5 seconds" << endl;
     cout << "12. CoAP_Example::Client is stopped" << endl;

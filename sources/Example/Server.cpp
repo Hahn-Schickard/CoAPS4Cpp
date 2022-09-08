@@ -44,11 +44,11 @@ void Server::handleReceived(MessagePtr message) {
 
   if (message) {
     logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
-        toString(message->getHeader()->getMesageType()),
+        toString(message->getHeader()->getMessageType()),
         toString(message->getHeader()->getCodeType()), message->getAddressIP(),
         message->getAddressPort(), message->getHeader()->getMessageID());
     printer_->printMessage(message);
-    if (message->getHeader()->getMesageType() == MessageType::CONFIRMABLE) {
+    if (message->getHeader()->getMessageType() == MessageType::CONFIRMABLE) {
       auto request = buildRequest(
           message->getAddressIP(), message->getAddressPort(), request_type_);
       writeRequest(request);
@@ -75,7 +75,7 @@ void Server::handleReceived(MessagePtr message) {
 void Server::writeRequest(MessagePtr request) {
   if (request) {
     logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
-        toString(request->getHeader()->getMesageType()),
+        toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), request->getHeader()->getMessageID());
     printer_->printMessage(request, false);
@@ -83,7 +83,7 @@ void Server::writeRequest(MessagePtr request) {
 
     auto response = response_future.get();
     logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
-        toString(response->getHeader()->getMesageType()),
+        toString(response->getHeader()->getMessageType()),
         toString(response->getHeader()->getCodeType()),
         response->getAddressIP(), response->getAddressPort(),
         response->getHeader()->getMessageID());
@@ -100,7 +100,7 @@ void Server::writeCancelableRequest(
 
   logger_->log(SeverityLevel::INFO,
       "Sending a cancelable {} {} to {}:{} with ID {}",
-      toString(request->getHeader()->getMesageType()),
+      toString(request->getHeader()->getMessageType()),
       toString(request->getHeader()->getCodeType()), request->getAddressIP(),
       request->getAddressPort(), request->getHeader()->getMessageID());
   printer_->printMessage(request, false);
@@ -109,7 +109,7 @@ void Server::writeCancelableRequest(
   this_thread::sleep_for(10us);
   try {
     logger_->log(SeverityLevel::TRACE, "Canceling {} {} for {}:{} with id {} ",
-        toString(request->getHeader()->getMesageType()),
+        toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), request->getHeader()->getMessageID());
     this->cancelRequest(request);
@@ -123,14 +123,14 @@ void Server::writeCancelableRequest(
     printer_->printMessage(response);
   } catch (RequestCanceled& canceled) {
     logger_->log(SeverityLevel::INFO, "{} {} to {}:{} Message {} was canceled",
-        toString(request->getHeader()->getMesageType()),
+        toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), request->getHeader()->getMessageID());
   } catch (const exception& ex) {
     logger_->log(SeverityLevel::ERROR,
         "Encountered an error while handling {} {} response from "
         "{}:{}. Exception: {}",
-        toString(request->getHeader()->getMesageType()),
+        toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), ex.what());
   }

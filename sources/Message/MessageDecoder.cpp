@@ -66,7 +66,7 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
     int coap_ver =
         (COAP_VERSION_MASK & header_datagram[0]) >> COAP_VERSION_RIGHT_SHIFT;
     if ((coap_ver != 1)) {
-      string error_msg = "Malformated header: CoAP version " +
+      string error_msg = "Malformed header: CoAP version " +
           to_string(coap_ver) + " is not supported.";
       throw Network_IO_Exception(error_msg);
     } else if (header_datagram.size() != HEADER_SIZE) {
@@ -92,7 +92,7 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
 MessagePtr MessageDecoder::decodeMessage(HeaderPtr header,
     string sender_address, size_t sender_port, vector<uint8_t>& udp_datagram) {
   logger_->log(SeverityLevel::TRACE, "Decoding message {} {} {} from {}:{}",
-      to_string(header->getMessageID()), toString(header->getMesageType()),
+      to_string(header->getMessageID()), toString(header->getMessageType()),
       toString(header->getCodeType()), sender_address, to_string(sender_port));
   auto token = decodeToken(udp_datagram, header->getTokenLength());
   auto options = decodeOptions(udp_datagram);
@@ -243,7 +243,7 @@ struct OptionHeader {
       break;
     }
     case RESERVED: {
-      string error_msg = "Malformated CoAP option: Delta set to 0xF, but the "
+      string error_msg = "Malformed CoAP option: Delta set to 0xF, but the "
                          "byte is not equal to 0xFF";
       throw domain_error(move(error_msg));
     }
@@ -429,7 +429,7 @@ PayloadPtr MessageDecoder::decodePayload(
           udp_datagram.size(), content_format->getName());
       return make_shared<Payload>(content_format->getIndex(),
           move(udp_datagram),
-          false); // extraced payload datagram MUST be
+          false); // extracted payload datagram MUST be
                   // set to Network Byte Order
     } else {
       logger_->log(SeverityLevel::TRACE,
@@ -438,7 +438,7 @@ PayloadPtr MessageDecoder::decodePayload(
       return make_shared<Payload>(
           static_cast<uint16_t>(ContentFormatEncodings::Octet_Stream::index),
           move(udp_datagram),
-          false); // extraced payload datagram MUST be set to Network Byte
+          false); // extracted payload datagram MUST be set to Network Byte
                   // Order
     }
   } else {

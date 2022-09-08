@@ -92,7 +92,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   }
 
   void handleIncoming(MessagePtr message) {
-    auto message_type = message->getHeader()->getMesageType();
+    auto message_type = message->getHeader()->getMessageType();
     if (message_type == MessageType::ACKNOWLEDGMENT ||
         message_type == MessageType::RESET) {
       handleResponse(move(message));
@@ -163,11 +163,11 @@ public:
 
   future<MessagePtr> request(MessagePtr message) override {
     if (!message->getToken()) {
-      string error_msg = toString(message->getHeader()->getMesageType()) + " " +
-          toString(message->getHeader()->getCodeType()) + " with Message ID" +
-          to_string(message->getHeader()->getMessageID()) + " for " +
-          message->getAddressIP() + to_string(message->getAddressPort()) +
-          " does not have a Token.";
+      string error_msg = toString(message->getHeader()->getMessageType()) +
+          " " + toString(message->getHeader()->getCodeType()) +
+          " with Message ID" + to_string(message->getHeader()->getMessageID()) +
+          " for " + message->getAddressIP() +
+          to_string(message->getAddressPort()) + " does not have a Token.";
       auto exception = domain_error(error_msg);
       logger_->log(SeverityLevel::TRACE, "Can not dispatch Message. {}",
           exception.what());
@@ -194,18 +194,18 @@ public:
       return response_future;
     } else {
       auto exception = MessageAlreadyDispatched(message);
-      logger_->log(SeverityLevel::WARNNING, "{}", exception.what());
+      logger_->log(SeverityLevel::WARNING, "{}", exception.what());
       throw exception;
     }
   }
 
   void cancelRequest(MessagePtr message) override {
     if (!message->getToken()) {
-      string error_msg = toString(message->getHeader()->getMesageType()) + " " +
-          toString(message->getHeader()->getCodeType()) + " with Message ID" +
-          to_string(message->getHeader()->getMessageID()) + " for " +
-          message->getAddressIP() + to_string(message->getAddressPort()) +
-          " does not have a Token.";
+      string error_msg = toString(message->getHeader()->getMessageType()) +
+          " " + toString(message->getHeader()->getCodeType()) +
+          " with Message ID" + to_string(message->getHeader()->getMessageID()) +
+          " for " + message->getAddressIP() +
+          to_string(message->getAddressPort()) + " does not have a Token.";
       auto exception = domain_error(error_msg);
       logger_->log(
           SeverityLevel::TRACE, "Can not cancel Message. {}", exception.what());
@@ -216,7 +216,7 @@ public:
     logger_->log(SeverityLevel::TRACE,
         "Searching for {} {} with Token {} and Message ID {} for "
         "{}:{} in a list of dispatched requests.",
-        toString(message->getHeader()->getMesageType()),
+        toString(message->getHeader()->getMessageType()),
         toString(message->getHeader()->getCodeType()),
         message->getToken()->hexify(), message->getHeader()->getMessageID(),
         message->getAddressIP(), message->getAddressPort());
@@ -224,7 +224,7 @@ public:
     if (request != requests_.end()) {
       logger_->log(SeverityLevel::TRACE,
           "Canceling {} {} with Token {} and Message ID {} for {}:{}",
-          toString(message->getHeader()->getMesageType()),
+          toString(message->getHeader()->getMessageType()),
           toString(message->getHeader()->getCodeType()),
           message->getToken()->hexify(), message->getHeader()->getMessageID(),
           message->getAddressIP(), message->getAddressPort());
@@ -238,7 +238,7 @@ public:
       logger_->log(SeverityLevel::TRACE,
           "{} {} with Token {} and Message ID {} for {}:{} canceled. "
           "Any response for this request will now be orphaned.",
-          toString(message->getHeader()->getMesageType()),
+          toString(message->getHeader()->getMessageType()),
           toString(message->getHeader()->getCodeType()),
           message->getToken()->hexify(), message->getHeader()->getMessageID(),
           message->getAddressIP(), message->getAddressPort());

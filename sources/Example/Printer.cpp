@@ -46,7 +46,7 @@ void Printer::printMessage(MessagePtr message, bool incoming) {
 }
 
 void Printer::printHeader(HeaderPtr header) {
-  stream_ << " " << toString(header->getMesageType()) << " "
+  stream_ << " " << toString(header->getMessageType()) << " "
           << toString(header->getCodeType())
           << " with ID: " << header->getMessageID() << endl;
 }

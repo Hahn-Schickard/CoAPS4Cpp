@@ -27,11 +27,11 @@ void Client::handleReceived(MessagePtr message) {
 
   if (message) {
     logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
-        toString(message->getHeader()->getMesageType()),
+        toString(message->getHeader()->getMessageType()),
         toString(message->getHeader()->getCodeType()), message->getAddressIP(),
         message->getAddressPort(), message->getHeader()->getMessageID());
     printer_->printMessage(message);
-    if (message->getHeader()->getMesageType() != MessageType::ACKNOWLEDGMENT) {
+    if (message->getHeader()->getMessageType() != MessageType::ACKNOWLEDGMENT) {
       std::thread(
           [this](MessagePtr message) {
             auto response = writeResponse(message);
@@ -112,7 +112,7 @@ void Client::writeRequest(std::string address, std::size_t port) {
   auto response = response_future.get();
   if (response) {
     logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
-        toString(response->getHeader()->getMesageType()),
+        toString(response->getHeader()->getMessageType()),
         toString(response->getHeader()->getCodeType()),
         response->getAddressIP(), response->getAddressPort(),
         response->getHeader()->getMessageID());
@@ -122,7 +122,7 @@ void Client::writeRequest(std::string address, std::size_t port) {
 
 void Client::writeRequest(MessagePtr request) {
   logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
-      toString(request->getHeader()->getMesageType()),
+      toString(request->getHeader()->getMessageType()),
       toString(request->getHeader()->getCodeType()), request->getAddressIP(),
       request->getAddressPort(), request->getHeader()->getMessageID());
   printer_->printMessage(request, false);
@@ -131,7 +131,7 @@ void Client::writeRequest(MessagePtr request) {
   auto response = response_future.get();
   if (response) {
     logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
-        toString(response->getHeader()->getMesageType()),
+        toString(response->getHeader()->getMessageType()),
         toString(response->getHeader()->getCodeType()),
         response->getAddressIP(), response->getAddressPort(),
         response->getHeader()->getMessageID());
@@ -141,7 +141,7 @@ void Client::writeRequest(MessagePtr request) {
 
 void Client::writeNotification(MessagePtr notification) {
   logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
-      toString(notification->getHeader()->getMesageType()),
+      toString(notification->getHeader()->getMessageType()),
       toString(notification->getHeader()->getCodeType()),
       notification->getAddressIP(), notification->getAddressPort(),
       notification->getHeader()->getMessageID());

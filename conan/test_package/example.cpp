@@ -1,7 +1,8 @@
 #include "CoAPS4Cpp/MessageBuilder.hpp"
 #include "CoAPS4Cpp/Socket.hpp"
 #include "CoAPS4Cpp/SupportedContentFormats.hpp"
-#include "LoggerRepository.hpp"
+#include "HaSLL/LoggerManager.hpp"
+#include "HaSLL/SPD_LoggerRepository.hpp"
 
 #include <chrono>
 #include <functional>
@@ -17,7 +18,7 @@ using namespace CoAP;
 using namespace std;
 
 void handleReceived(MessagePtr message) {
-  cout << "Received " << toString(message->getHeader()->getMesageType()) << " "
+  cout << "Received " << toString(message->getHeader()->getMessageType()) << " "
        << toString(message->getHeader()->getCodeType())
        << " from: " << message->getAddressIP() << ":"
        << message->getAddressPort() << " with Token "
@@ -67,9 +68,10 @@ void handleReceived(MessagePtr message) {
 
 int main() {
   try {
-    LoggerRepository::initialise("loggerConfig.json");
-    auto logger =
-        LoggerRepository::getInstance().registerLoger("Example_Runner");
+    auto repo = make_shared<SPD_LoggerRepository>("loggerConfig.json");
+    LoggerManager::initialise(repo);
+    auto logger = LoggerManager::registerLogger("Example_Runner");
+
     unique_ptr<Socket> socket;
     try {
       logger->log(SeverityLevel::INFO, "Instantiating CoAP Socket!");
@@ -92,12 +94,12 @@ int main() {
       socket->notify(mesage_builder->getResult());
       this_thread::sleep_for(chrono::seconds(1));
       socket->stop();
-    } catch (const exception &ex) {
+    } catch (const exception& ex) {
       logger->log(SeverityLevel::ERROR, "Received an exception {}", ex.what());
     }
     logger->log(SeverityLevel::INFO, "CoAP Socket was stopped!");
     exit(EXIT_SUCCESS);
-  } catch (const exception &ex) {
+  } catch (const exception& ex) {
     cerr << ex.what();
     exit(EXIT_FAILURE);
   }

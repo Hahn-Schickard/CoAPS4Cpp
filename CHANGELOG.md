@@ -1,7 +1,24 @@
+## [0.5.0] - 2022.09.14
+### Changed
+- nlohman_json dependency to v3.11.1
+- HaSLL dependency to v0.3.0
+- asio dependency to v1.24.0
+- `MessageType::getMesageType()` into `MessageType::getMessageType()`
+- Logger.hpp includes into HaSLL/Logger.hpp
+- LoggerRepository.hpp includes into HaSLL/LoggerManager.hpp
+- `HaSLL` namespace usage into `HaSLI` namespace, where relevant
+- `LoggerRepository::getInstance().*` calls into `LoggerManager::*`
+- `std::shared_ptr<HaSLL::Logger>` into `HaSLI::LoggerPtr`
+
+### Removed
+ - explicit `~MessageDecoder()`
+ - explicit `~SocketService()`
+ - explicit `~SocketServiceRunner()` 
+
 ## [0.4.0] - 2022.04.07
 ### Added 
- - nlohman_json v3.7.3 dependancy 
- - `CoAP::Configuratio` class
+ - nlohman_json v3.7.3 dependency 
+ - `CoAP::Configuration` class
  - `getConfig(string)` to deserialize a json file into `CoAP::Configuration`
  - example SocketConfig.json
  - unit tests to test config deserialization 
@@ -18,11 +35,11 @@
  - `CoRE_LinkAttribute` struct
  - `CoRE_Link::getAttributes()` 
  - unit tests to test CoRE Link encoding
- - HSCUL v0.2.0 dependancy
+ - HSCUL v0.2.0 dependency
  - `INTERNAL_SERVER_ERROR`, `NOT_IMPLEMENTED`, `BAD_GATEWAY`, `SERVICE_UNAVAILABLE`, `GATEWAY_TIMEOUT` and `PROXYING_NOT_SUPPORTED`  definitions to `CodeType` enum 
  - Doxygen module groups
  - `Token` class to group all `Message::getToken*` methods under one class
- - Nonempty_Pointer v0.1.1 dependancy
+ - Nonempty_Pointer v0.1.1 dependency
  - `MessageBuilder` class to replace `Message& Message::operator+=(...)` methods 
  - `MessageDecoder` class to simplify internal `SocketServiceInterface` implementation
  - `Accept::getValue()` method
@@ -62,9 +79,9 @@
  - `Option::getAsString()` into `Option::getValueAsString()`
  - `Option::option_size_` field modifier to be `protected` instead of `private`
  - `Option` ctor argument order
- - `Accept` option ctor implementation to use `HSCUL::actualSize()` function when detectin argument data size
+ - `Accept` option ctor implementation to use `HSCUL::actualSize()` function when detecting argument data size
  - default `Accept` value to be `PlainText`
- - `ContentFormat` option ctor implementation to use `HSCUL::actualSize()` function when detectin argument data size
+ - `ContentFormat` option ctor implementation to use `HSCUL::actualSize()` function when detecting argument data size
  - `ETag` option implementation to be conformant with the RFC7252 standard
  - `IfMatch` option implementation to be conformant with the RFC7252 standard
  - `IfNoneMatch` option implementation to be conformant with the RFC7252 standard
@@ -81,11 +98,11 @@
  - `Payload` ctor to accept a falg for `HSCUL::setByteOrder()` 
  - `Payload::getBytes()` to accept a flag for `HSCUL::setByteOrder()`
  - Example `Server` and `Client` implementations to showcase `MessageBuilder`
- - `Header` implementation to use unit-wide `static constexpr` instead of pre-procesor macro definitions
- - `Message` implementation to use unit-wide `static constexpr` instead of pre-procesor macro definitions
+ - `Header` implementation to use unit-wide `static constexpr` instead of pre-processor macro definitions
+ - `Message` implementation to use unit-wide `static constexpr` instead of pre-processor macro definitions
 
 ### Fixed
- - IPv6 deserilzation
+ - IPv6 deserialization
 
 ### Removed
  - Utilities module

@@ -40,7 +40,7 @@ class PIPE_Value:
         self.stderr = stderr
 
 
-def run_process(executable: str, arguments: List[str] = [], encoding='utf-8', throw_on_failure=False, live_print=True, live_print_errors=False):
+def run_process(executable: str, arguments: List[str] = [], encoding='utf-8', throw_on_failure=True, live_print=True, live_print_errors=False):
     command = [executable]
     if arguments:
         command.extend(arguments)
@@ -173,3 +173,4 @@ if __name__ == "__main__":
         args.build_directory))
     is_installed('lcov')
     generate_coverage_report('lcov', args.build_directory)
+

@@ -1,4 +1,4 @@
-## [0.5.0] - 2022.09.19
+## [0.5.0] - 2022.09.29
 ### Changed
 - nlohman_json dependency to v3.11.1
 - HaSLL dependency to v0.3.0

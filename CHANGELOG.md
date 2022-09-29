@@ -1,8 +1,10 @@
 ## [0.5.0] - 2022.09.29
 ### Changed
 - nlohman_json dependency to v3.11.1
-- HaSLL dependency to v0.3.0
+- HaSLL dependency to v0.3.1
 - asio dependency to v1.24.0
+- Threadsafe_Containers to v0.6.0
+- Nonempty_Pointer to v0.1.2
 - `MessageType::getMesageType()` into `MessageType::getMessageType()`
 - Logger.hpp includes into HaSLL/Logger.hpp
 - LoggerRepository.hpp includes into HaSLL/LoggerManager.hpp

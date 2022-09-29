@@ -75,4 +75,3 @@ if __name__ == "__main__":
     except RuntimeError as error:
         print(error.args)
         sys.exit(1)
-(1)

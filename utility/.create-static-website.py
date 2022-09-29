@@ -226,4 +226,3 @@ if __name__ == "__main__":
 
     create_amalgam_website(root_dir_loc, project_name, project_version,
                            workspace_name, workspace_loc, homepage)
-ge)

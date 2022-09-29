@@ -115,4 +115,3 @@ if __name__ == "__main__":
         print(exception_type)
         print(exception_message)
         sys.exit(1)
-exit(1)

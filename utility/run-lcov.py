@@ -173,5 +173,3 @@ if __name__ == "__main__":
         args.build_directory))
     is_installed('lcov')
     generate_coverage_report('lcov', args.build_directory)
-ectory)
-

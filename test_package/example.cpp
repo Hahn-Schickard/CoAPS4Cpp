@@ -98,9 +98,11 @@ int main() {
       logger->log(SeverityLevel::ERROR, "Received an exception {}", ex.what());
     }
     logger->log(SeverityLevel::INFO, "CoAP Socket was stopped!");
+    logger->log(SeverityLevel::INFO, "Integration test succeeded.");
     exit(EXIT_SUCCESS);
   } catch (const exception& ex) {
     cerr << ex.what();
+    logger->log(SeverityLevel::INFO, "Integration test failed.");
     exit(EXIT_FAILURE);
   }
 }

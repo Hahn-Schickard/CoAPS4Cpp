@@ -1,6 +1,6 @@
 {
     "project_template": "cpp",
-    "project_template_version": "Release_v0.0.0",
+    "project_template_version": "0.1.14",
     "project_name_long": "Constrained Application Protocol Socket for C++",
     "project_name_short": "CoAPS4Cpp",
     "project_description": "Asynchronous C++17 standard based CoAP Socket implementation as defined [RFC7252](https://tools.ietf.org/html/rfc7252) and the accompanying standards. Requires [std::thread](https://en.cppreference.com/w/cpp/thread/thread) library. This is not a full CoAP Server or Client implementation, but rather a core building block for either one. ",

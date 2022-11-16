@@ -70,7 +70,7 @@ int main() {
   try {
     auto repo = make_shared<SPD_LoggerRepository>("loggerConfig.json");
     LoggerManager::initialise(repo);
-    HaSLI::LoggerPtr logger = LoggerManager::registerLogger("Example_Runner");
+    auto logger = LoggerManager::registerLogger("Integration_Runner");
 
     unique_ptr<Socket> socket;
     try {

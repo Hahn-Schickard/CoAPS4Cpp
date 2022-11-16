@@ -1,3 +1,12 @@
+# Changelog 
+## [0.5.1] - 2022.11.16
+### Changed
+ - conan packaging recipe
+ - HaSLL dependency to fuzzy v0.3
+ - HSCUL dependency to fuzzy v0.2
+ - Nonempty_Pointer dependency to fuzzy v0.1
+ - Threadsafe_Containers dependency to fuzzy v0.6
+
 ## [0.5.0] - 2022.09.29
 ### Changed
 - nlohman_json dependency to v3.11.1

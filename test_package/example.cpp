@@ -68,7 +68,7 @@ void handleReceived(MessagePtr message) {
 
 int main() {
   try {
-    auto repo = make_shared<SPD_LoggerRepository>("loggerConfig.json");
+    auto repo = make_shared<SPD_LoggerRepository>();
     LoggerManager::initialise(repo);
     auto logger = LoggerManager::registerLogger("Integration_Runner");
 

@@ -19,13 +19,6 @@ set_target_properties(example PROPERTIES
 
 add_custom_command(TARGET example POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy
-                        "${PROJECT_SOURCE_DIR}/loggerConfig.json"
-                        $<TARGET_FILE_DIR:example>
-                    COMMENT "Copying Logger Configuration."
-                        VERBATIM
-)
-add_custom_command(TARGET example POST_BUILD
-                    COMMAND ${CMAKE_COMMAND} -E copy
                         "${PROJECT_SOURCE_DIR}/SocketConfig.json"
                         $<TARGET_FILE_DIR:example>
                     COMMENT "Copying Socket Configuration."

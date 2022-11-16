@@ -101,8 +101,8 @@ int main() {
     logger->log(SeverityLevel::INFO, "Integration test succeeded.");
     exit(EXIT_SUCCESS);
   } catch (const exception& ex) {
-    cerr << ex.what();
-    logger->log(SeverityLevel::INFO, "Integration test failed.");
+    cerr << "Integration test failed due to an exception: " << ex.what()
+         << endl;
     exit(EXIT_FAILURE);
   }
 }

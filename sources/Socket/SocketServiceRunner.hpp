@@ -46,11 +46,10 @@ class SocketServiceRunner : public SocketServiceInterface {
       requests_.erase(request);
       inbox_->pop(message);
     } else {
-      logger_->log(SeverityLevel::WARNING,
-          "Received an orphan upstream response: {} from {}:{}",
+      logger_->warning("Received an orphan upstream response: {} from {}:{}",
           message->getToken()->hash(), message->getAddressIP(),
           message->getAddressPort());
-      logger_->log(SeverityLevel::DEBUG, "Orphan message {} contains: {}",
+      logger_->debug("Orphan message {} contains: {}",
           message->getToken()->hash(), message->toHexString());
     }
   }
@@ -72,9 +71,8 @@ class SocketServiceRunner : public SocketServiceInterface {
         handler_(message_);
         inbox_->pop(message_);
       } catch (const exception& ex) {
-        logger_->log(SeverityLevel::ERROR,
-            "An exception was thrown while dispatching a request to "
-            "the application layer. Exception: {}",
+        logger_->error("An exception was thrown while dispatching a request to "
+                       "the application layer. Exception: {}",
             ex.what());
       }
     }
@@ -169,8 +167,7 @@ public:
           " for " + message->getAddressIP() +
           to_string(message->getAddressPort()) + " does not have a Token.";
       auto exception = domain_error(error_msg);
-      logger_->log(SeverityLevel::TRACE, "Can not dispatch Message. {}",
-          exception.what());
+      logger_->trace("Can not dispatch Message. {}", exception.what());
       throw exception;
     }
     auto token = message->getToken()->hash();
@@ -193,7 +190,7 @@ public:
       return response_future;
     } else {
       auto exception = MessageAlreadyDispatched(message);
-      logger_->log(SeverityLevel::WARNING, "{}", exception.what());
+      logger_->warning("{}", exception.what());
       throw exception;
     }
   }
@@ -206,22 +203,20 @@ public:
           " for " + message->getAddressIP() +
           to_string(message->getAddressPort()) + " does not have a Token.";
       auto exception = domain_error(error_msg);
-      logger_->log(
-          SeverityLevel::TRACE, "Can not cancel Message. {}", exception.what());
+      logger_->trace("Can not cancel Message. {}", exception.what());
       throw exception;
     }
     auto token = message->getToken()->hash();
 
-    logger_->log(SeverityLevel::TRACE,
-        "Searching for {} {} with Token {} and Message ID {} for "
-        "{}:{} in a list of dispatched requests.",
+    logger_->trace("Searching for {} {} with Token {} and Message ID {} for "
+                   "{}:{} in a list of dispatched requests.",
         toString(message->getHeader()->getMessageType()),
         toString(message->getHeader()->getCodeType()),
         message->getToken()->hexify(), message->getHeader()->getMessageID(),
         message->getAddressIP(), message->getAddressPort());
     auto request = requests_.find(token);
     if (request != requests_.end()) {
-      logger_->log(SeverityLevel::TRACE,
+      logger_->trace(
           "Canceling {} {} with Token {} and Message ID {} for {}:{}",
           toString(message->getHeader()->getMessageType()),
           toString(message->getHeader()->getCodeType()),
@@ -234,7 +229,7 @@ public:
       request->second.set_exception(
           make_exception_ptr(RequestCanceled(message)));
       requests_.erase(request);
-      logger_->log(SeverityLevel::TRACE,
+      logger_->trace(
           "{} {} with Token {} and Message ID {} for {}:{} canceled. "
           "Any response for this request will now be orphaned.",
           toString(message->getHeader()->getMessageType()),
@@ -243,8 +238,7 @@ public:
           message->getAddressIP(), message->getAddressPort());
     } else {
       auto exception = RequestNotFound(message);
-      logger_->log(SeverityLevel::ERROR, "Could not cancel request: {}",
-          exception.what());
+      logger_->error("Could not cancel request: {}", exception.what());
       throw exception;
     }
   }
@@ -259,8 +253,7 @@ public:
 
     if (bytes_sent.wait_for(delay_) == future_status::timeout) {
       auto exception = FailedToDespatchMessage(message);
-      logger_->log(
-          SeverityLevel::ERROR, "{} due to send time-out", exception.what());
+      logger_->error("{} due to send time-out", exception.what());
       throw exception;
     } else {
       try {
@@ -272,7 +265,13 @@ public:
         bytes_sent.get();
       } catch (const exception& ex) {
         auto exception = FailedToDespatchMessage(message, ex);
-        logger_->log(SeverityLevel::ERROR, "{}", exception.what());
+        logger_->error(
+            "An exception occurred while responding to {} Message with ID "
+            "{} and Token {} for {}:{} Exception: {}",
+            toString(message->getHeader()->getCodeType()),
+            message->getHeader()->getMessageID(), message->getToken()->hexify(),
+            message->getAddressIP(), message->getAddressPort(),
+            exception.what());
         throw exception;
       }
     }

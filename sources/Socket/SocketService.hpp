@@ -31,8 +31,7 @@ struct SocketService {
       : socket_(socket), reception_handler_(reception_handler), inbox_(inbox),
         logger_(LoggerManager::registerLogger(
             "CoAP::Socket::" + to_string(socket_->local_endpoint().port()))) {
-    logger_->log(SeverityLevel::INFO, "Opening a {} port on {}",
-        socket_->local_endpoint().port(),
+    logger_->info("Opening a {} port on {}", socket_->local_endpoint().port(),
         socket_->local_endpoint().address().to_string());
     decoder_ = make_unique<MessageDecoder>(
         to_string(socket_->local_endpoint().port()));
@@ -41,8 +40,7 @@ struct SocketService {
   }
 
   future<size_t> send(MessagePtr message) {
-    logger_->log(SeverityLevel::TRACE,
-        "Preparing to send a {} Message with ID {} to {}:{}",
+    logger_->trace("Preparing to send a {} Message with ID {} to {}:{}",
         toString(message->getHeader()->getCodeType()),
         message->getHeader()->getMessageID(), message->getAddressIP(),
         message->getAddressPort());
@@ -50,26 +48,24 @@ struct SocketService {
       auto endpoint =
           udp::endpoint(asio::ip::make_address(message->getAddressIP()),
               message->getAddressPort());
-      logger_->log(SeverityLevel::TRACE,
-          "Assigned an Endpoint for {} Message with ID {} to {}:{} ",
+      logger_->trace("Assigned an Endpoint for {} Message with ID {} to {}:{} ",
           toString(message->getHeader()->getCodeType()),
           message->getHeader()->getMessageID(), message->getAddressIP(),
           message->getAddressPort());
       const auto outgoing_datagram = message->toPacket();
-      logger_->log(SeverityLevel::TRACE,
-          "Created UDP Packet for {} Message with ID {} to {}:{}",
+      logger_->trace("Created UDP Packet for {} Message with ID {} to {}:{}",
           toString(message->getHeader()->getCodeType()),
           message->getHeader()->getMessageID(), message->getAddressIP(),
           message->getAddressPort());
       auto buffer = asio::buffer(outgoing_datagram);
-      logger_->log(SeverityLevel::TRACE,
+      logger_->trace(
           "Assigned a Buffer for UDP Packet for {} Message with ID {} to {}:{}",
           toString(message->getHeader()->getCodeType()),
           message->getHeader()->getMessageID(), message->getAddressIP(),
           message->getAddressPort());
       auto bytes_sent =
           socket_->async_send_to(buffer, endpoint, asio::use_future);
-      logger_->log(SeverityLevel::TRACE,
+      logger_->trace(
           "Queued up an async send command for {} Message with ID {} to {}:{}",
           toString(message->getHeader()->getCodeType()),
           message->getHeader()->getMessageID(), message->getAddressIP(),
@@ -83,7 +79,7 @@ struct SocketService {
           " due to "
           "an exception: " +
           ex.what();
-      logger_->log(SeverityLevel::ERROR, error_msg);
+      logger_->error(error_msg);
       throw runtime_error(error_msg);
     }
   }
@@ -99,7 +95,7 @@ private:
     socket_->async_receive_from(asio::buffer(incoming_datagram_),
         sender_endpoint_, [this](error_code error, size_t bytes_received) {
           if (error) {
-            logger_->log(SeverityLevel::ERROR,
+            logger_->error(
                 "Received an error while trying to receive a message. "
                 "Error Code {}:{}",
                 error.value(), error.message());
@@ -116,9 +112,8 @@ private:
     auto sender_ip = sender_endpoint_.address().to_string();
     auto sender_port = sender_endpoint_.port();
     try {
-      logger_->log(SeverityLevel::TRACE,
-          "Processing a message from {}:{} of {} bytes", sender_ip, sender_port,
-          bytes_received);
+      logger_->trace("Processing a message from {}:{} of {} bytes", sender_ip,
+          sender_port, bytes_received);
       // copy incoming bytes into local buffer
       vector<uint8_t> udp_datagram(incoming_datagram_.begin(),
           incoming_datagram_.begin() + bytes_received);
@@ -130,23 +125,23 @@ private:
         inbox_->push(message);
         reception_handler_(move(message));
       } else {
-        logger_->log(SeverityLevel::TRACE,
+        logger_->trace(
             "Received a duplicate datagram {} {} with Message ID {} from {}:{}",
             toString(header->getMessageType()), toString(header->getCodeType()),
             header->getMessageID(), sender_ip, sender_port);
       }
     } catch (bad_alloc& ex) {
-      logger_->log(SeverityLevel::ERROR,
+      logger_->error(
           "Failed to copy incoming datagram into local buffer: {}", ex.what());
     } catch (domain_error& ex) {
-      logger_->log(SeverityLevel::ERROR,
+      logger_->error(
           "Received a domain error when processing datagram from {}:{}. {}",
           sender_ip, sender_port, ex.what());
     } catch (const exception& ex) {
-      logger_->log(SeverityLevel::CRITICAL,
-          "Received an unhandled exception while receiving a message. "
-          "Exception: {}",
-          ex.what());
+      logger_->critical("Received an unhandled exception while receiving a "
+                        "message from {}:{}. "
+                        "Exception: {}",
+          sender_ip, sender_port, ex.what());
     }
   }
 

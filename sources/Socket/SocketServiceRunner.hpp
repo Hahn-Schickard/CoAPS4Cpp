@@ -46,11 +46,12 @@ class SocketServiceRunner : public SocketServiceInterface {
       requests_.erase(request);
       inbox_->pop(message);
     } else {
-      logger_->warning("Received an orphan upstream response: {} from {}:{}",
-          message->getToken()->hash(), message->getAddressIP(),
-          message->getAddressPort());
+      logger_->warning("Received an orphan upstream response with Message ID "
+                       "{} and Token {} from {}:{}",
+          message->getHeader()->getMessageID(), message->getToken()->hexify(),
+          message->getAddressIP(), message->getAddressPort());
       logger_->debug("Orphan message {} contains: {}",
-          message->getToken()->hash(), message->toHexString());
+          message->getToken()->hexify(), message->toHexString());
     }
   }
 

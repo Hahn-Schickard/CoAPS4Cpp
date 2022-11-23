@@ -23,7 +23,7 @@ void from_json(const json& j, CoAP::Configuration& config) {
 } // namespace nlohmann
 
 namespace CoAP {
-Configuration getConfig(const string filepath) {
+Configuration getConfig(const string& filepath) {
   ifstream input_file_stream(filepath);
   if (input_file_stream) {
     json j;

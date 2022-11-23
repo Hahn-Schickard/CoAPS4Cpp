@@ -22,7 +22,7 @@ struct Configuration {
   std::optional<int> send_timeout_ = std::nullopt;
 };
 
-Configuration getConfig(const std::string filepath);
+Configuration getConfig(const std::string& filepath);
 /** @}*/
 } // namespace CoAP
 #endif //__COAP_SOCKET_CONFIG_HPP

@@ -1,4 +1,9 @@
 # Changelog 
+## [0.5.2] -2022.11.23
+### Changed
+ - logged `INFO` messages to `TRACE` in `SocketServiceRunner` 
+ - refactored logger calls
+
 ## [0.5.1] - 2022.11.16
 ### Changed
  - conan packaging recipe

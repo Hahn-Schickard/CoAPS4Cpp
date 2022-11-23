@@ -177,10 +177,9 @@ public:
 
     // Check if request was already dispatched
     if (requests_.find(token) == requests_.end()) {
-      logger_->log(SeverityLevel::INFO,
-          "Creating A response future and adding {} Message with ID "
-          "{} and Token {} for {}:{} to the "
-          "list of dispatched requests",
+      logger_->trace("Creating A response future and adding {} Message with ID "
+                     "{} and Token {} for {}:{} to the "
+                     "list of dispatched requests",
           toString(message->getHeader()->getCodeType()),
           message->getHeader()->getMessageID(), message->getToken()->hexify(),
           message->getAddressIP(), message->getAddressPort());
@@ -251,9 +250,8 @@ public:
   }
 
   void respond(MessagePtr message) override {
-    logger_->log(SeverityLevel::INFO,
-        "Dispatching {} Message with ID "
-        "{} and Token {} for {}:{} as a response",
+    logger_->trace("Dispatching {} Message with ID "
+                   "{} and Token {} for {}:{} as a response",
         toString(message->getHeader()->getCodeType()),
         message->getHeader()->getMessageID(), message->getToken()->hexify(),
         message->getAddressIP(), message->getAddressPort());
@@ -266,9 +264,8 @@ public:
       throw exception;
     } else {
       try {
-        logger_->log(SeverityLevel::INFO,
-            "Checking if {} Message with ID "
-            "{} and Token {} for {}:{} was sent.",
+        logger_->trace("Checking if {} Message with ID "
+                       "{} and Token {} for {}:{} was sent.",
             toString(message->getHeader()->getCodeType()),
             message->getHeader()->getMessageID(), message->getToken()->hexify(),
             message->getAddressIP(), message->getAddressPort());

@@ -3,6 +3,7 @@
 ### Changed
  - logged `INFO` messages to `TRACE` in `SocketServiceRunner` 
  - refactored logger calls
+ - log messages in `SocketServiceRunner::handleResponse()` to log Token as a hex value
 
 ## [0.5.1] - 2022.11.16
 ### Changed

@@ -13,8 +13,7 @@ class PackageConan(ConanFile):
         "nlohmann_json/3.11.1",
         "HaSLL/[~0.3]@hahn-schickard/stable",
         "HSCUL/[~0.2]@hahn-schickard/stable",
-        "Nonempty_Pointer/[~0.1]@hahn-schickard/stable",
-        "Threadsafe_Containers/[~0.6]@hahn-schickard/stable"
+        "Threadsafe_Containers/[~0.8]@hahn-schickard/stable"
     ]
     settings = "cppstd", "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],

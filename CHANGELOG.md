@@ -1,5 +1,12 @@
-# Changelog 
-## [0.5.2] -2022.11.23
+# Changelog
+## [0.5.3] - 2023.06.30
+### Changed 
+ - Threadsafe_Containers dependency to fuzzy v0.8
+
+### Removed 
+  - direct Nonempty_Pointer dependency in favor of indirect one via Threadsafe_Containers
+
+## [0.5.2] - 2022.11.23
 ### Changed
  - logged `INFO` messages to `TRACE` in `SocketServiceRunner` 
  - refactored logger calls

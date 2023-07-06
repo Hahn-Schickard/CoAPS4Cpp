@@ -1,4 +1,8 @@
 # Changelog
+## [0.5.4] - 2023.07.06 
+### Changed 
+ - HSCUL dependency to fuzzy v0.3
+ 
 ## [0.5.3] - 2023.06.30
 ### Changed 
  - Threadsafe_Containers dependency to fuzzy v0.8

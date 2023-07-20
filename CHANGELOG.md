@@ -1,4 +1,11 @@
 # Changelog
+## [0.5.5] - 2023.07.20
+### Changed
+ - conan recipe to use conan v2 syntax
+ - CMake requirement to 3.24
+ - conan cmake integration to use conan v2 engine
+ - various getter methods to be `const`
+
 ## [0.5.4] - 2023.07.06 
 ### Changed 
  - HSCUL dependency to fuzzy v0.3

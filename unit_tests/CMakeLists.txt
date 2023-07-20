@@ -20,7 +20,7 @@ target_sources(${THIS} PRIVATE
 )
 
 target_link_libraries(${THIS} PUBLIC
-                              GTest::GTest
+                              GTest::gtest
                               ${PROJECT_NAME}_Socket
 )
 

@@ -44,11 +44,13 @@ Configuration makeConfig(
 
 void expectEquals(Configuration tested, Configuration expected) {
   if (expected.address_) {
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(tested.address_.value(), expected.address_.value());
   }
   EXPECT_EQ(tested.ipv6_, expected.ipv6_);
   EXPECT_EQ(tested.port_, expected.port_);
   if (expected.send_timeout_) {
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
     EXPECT_EQ(tested.send_timeout_.value(), expected.send_timeout_.value());
   }
 }

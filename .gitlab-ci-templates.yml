@@ -18,7 +18,7 @@ variables:
     - conan remote add --insecure hahn-schickard ${CONAN_REMOTE}
   script:
     - mkdir build && cd build
-    - cmake ${CMAKE_VARIABLES} -DCMAKE_BUILD_TYPE=Release ..
+    - cmake ${CMAKE_VARIABLES} -DCMAKE_BUILD_TYPE=Release -DSTATIC_CODE_ANALYSIS=Off ..
     - cmake --build . --target all --config Release --
   artifacts:
     paths:

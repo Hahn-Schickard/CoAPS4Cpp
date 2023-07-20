@@ -8,10 +8,10 @@ using namespace HSCUL;
 namespace CoAP {
 LocationPath::LocationPath() : LocationPath(string()) {}
 
-LocationPath::LocationPath(string value)
+LocationPath::LocationPath(const string& value)
     : Option(OptionNumber::LOCATION_PATH, false, true, false, value.size(),
-             255),
-      value_(move(value)) {
+             255), // NOLINT(readability-magic-numbers)
+      value_(value) {
   if (value_ == ".") {
     throw invalid_argument("Location Path can not be equal to .");
   } else if (value_ == "..") {
@@ -19,9 +19,9 @@ LocationPath::LocationPath(string value)
   }
 }
 
-vector<uint8_t> LocationPath::encode() { return toBytes(value_); }
+vector<uint8_t> LocationPath::encode() const { return toBytes(value_); }
 
-string LocationPath::getValueAsString() { return value_; }
+string LocationPath::getValueAsString() const { return value_; }
 
-string LocationPath::getValue() { return value_; }
+string LocationPath::getValue() const { return value_; }
 } // namespace CoAP

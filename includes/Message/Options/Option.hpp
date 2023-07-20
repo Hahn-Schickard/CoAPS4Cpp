@@ -61,7 +61,7 @@ public:
          bool unsafe, size_t option_size, size_t max_size);
   virtual ~Option() = default;
 
-  friend bool operator==(Option &lhs, Option &rhs);
+  friend bool operator==(const Option &lhs, const Option &rhs);
 
   /**
    * @brief Encodes the actual option value into a byte array (NOT THE OPTION
@@ -73,7 +73,7 @@ public:
    *
    * @return std::vector<uint8_t>
    */
-  virtual std::vector<uint8_t> encode();
+  virtual std::vector<uint8_t> encode() const;
 
   /**
    * @brief Returns the value of the actual option as a human readable string
@@ -82,13 +82,13 @@ public:
    *
    * @return std::string
    */
-  virtual std::string getValueAsString();
+  virtual std::string getValueAsString() const;
 
-  OptionNumber getOptionNumber();
-  size_t size();
-  bool isCritical();
-  bool isRepeatable();
-  bool isUnsafe();
+  OptionNumber getOptionNumber() const;
+  size_t size() const;
+  bool isCritical() const;
+  bool isRepeatable() const;
+  bool isUnsafe() const;
 };
 
 using OptionPtr = std::shared_ptr<Option>;
@@ -101,7 +101,7 @@ namespace std {
  * @ingroup  CoAP_Options
  */
 template <> struct hash<CoAP::Option> {
-  size_t operator()(CoAP::Option &value) const;
+  size_t operator()(const CoAP::Option &value) const;
 };
 } // namespace std
 #endif //__COAP_OPTION_DEFINITIONS_HPP

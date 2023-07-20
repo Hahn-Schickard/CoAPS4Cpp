@@ -22,7 +22,7 @@ using asio::ip::udp;
 
 namespace CoAP {
 
-MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
+MessageAlreadyDispatched::MessageAlreadyDispatched(const MessagePtr& message)
     : runtime_error(toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " with " +
           (message->getToken()
@@ -32,7 +32,7 @@ MessageAlreadyDispatched::MessageAlreadyDispatched(MessagePtr message)
           " was already dispatched."),
       message_(message) {}
 
-RequestNotFound::RequestNotFound(MessagePtr message)
+RequestNotFound::RequestNotFound(const MessagePtr& message)
     : runtime_error(toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " with " +
           (message->getToken()
@@ -42,7 +42,7 @@ RequestNotFound::RequestNotFound(MessagePtr message)
           " could not be found in the current request queue."),
       message_(message) {}
 
-RequestCanceled::RequestCanceled(MessagePtr message)
+RequestCanceled::RequestCanceled(const MessagePtr& message)
     : runtime_error(toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " with " +
           (message->getToken()
@@ -52,7 +52,7 @@ RequestCanceled::RequestCanceled(MessagePtr message)
           " was canceled by the caller."),
       message_(message) {}
 
-FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
+FailedToDespatchMessage::FailedToDespatchMessage(const MessagePtr& message)
     : runtime_error("Failled to send a " +
           toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " Message with ID " +
@@ -64,7 +64,7 @@ FailedToDespatchMessage::FailedToDespatchMessage(MessagePtr message)
       message_(message) {}
 
 FailedToDespatchMessage::FailedToDespatchMessage(
-    MessagePtr message, const exception& ex)
+    const MessagePtr& message, const exception& ex)
     : runtime_error("Failed to send a " +
           toString(message->getHeader()->getMessageType()) + " " +
           toString(message->getHeader()->getCodeType()) + " Message with ID " +
@@ -76,13 +76,13 @@ FailedToDespatchMessage::FailedToDespatchMessage(
           " due to exception: " + ex.what()),
       message_(message) {}
 
-NotARequest::NotARequest(MessagePtr message)
+NotARequest::NotARequest(const MessagePtr& message)
     : logic_error("Given message is not a request"), message_(message) {}
 
-NotANotification::NotANotification(MessagePtr message)
+NotANotification::NotANotification(const MessagePtr& message)
     : logic_error("Given message is not a notification"), message_(message) {}
 
-NotAResponse::NotAResponse(MessagePtr message)
+NotAResponse::NotAResponse(const MessagePtr& message)
     : logic_error("Given message is not a response"), message_(message) {}
 
 void addContentTypes() {
@@ -151,29 +151,29 @@ Socket::Socket(const char* ip_address, unsigned int port_id)
     : Socket(std::chrono::milliseconds(ACK_TIMEOUT), ip_address, port_id) {}
 
 Socket::Socket(ApplicationCallbackPtr application_callback,
-    std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
+    std::chrono::milliseconds send_timeout, bool is_ipv6_socket,
     unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
-          *application_callback.get(), send_timeout, is_IPv6_socket, port_id)),
+          *application_callback.get(), send_timeout, is_ipv6_socket, port_id)),
       application_cb_(move(application_callback)) {
   addContentTypes();
 }
 
-Socket::Socket(std::chrono::milliseconds send_timeout, bool is_IPv6_socket,
+Socket::Socket(std::chrono::milliseconds send_timeout, bool is_ipv6_socket,
     unsigned int port_id)
     : socket_(make_unique<SocketServiceRunner>(
           bind(&Socket::handleReceived, this, std::placeholders::_1),
-          send_timeout, is_IPv6_socket, port_id)) {
+          send_timeout, is_ipv6_socket, port_id)) {
   addContentTypes();
 }
 
-Socket::Socket(ApplicationCallbackPtr application_callback, bool is_IPv6_socket,
+Socket::Socket(ApplicationCallbackPtr application_callback, bool is_ipv6_socket,
     unsigned int port_id)
     : Socket(move(application_callback), std::chrono::milliseconds(ACK_TIMEOUT),
-          is_IPv6_socket, port_id) {}
+          is_ipv6_socket, port_id) {}
 
-Socket::Socket(bool is_IPv6_socket, unsigned int port_id)
-    : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_IPv6_socket, port_id) {}
+Socket::Socket(bool is_ipv6_socket, unsigned int port_id)
+    : Socket(std::chrono::milliseconds(ACK_TIMEOUT), is_ipv6_socket, port_id) {}
 
 Socket::Socket(const std::string& filepath)
     : Socket(make_unique<SocketServiceInterface::ApplicationCallback>(
@@ -217,7 +217,7 @@ void Socket::start() { socket_->start(); }
 
 void Socket::stop() { socket_->stop(); }
 
-future<MessagePtr> Socket::request(MessagePtr message) {
+future<MessagePtr> Socket::request(const MessagePtr& message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
@@ -228,7 +228,7 @@ future<MessagePtr> Socket::request(MessagePtr message) {
   }
 }
 
-void Socket::cancelRequest(MessagePtr message) {
+void Socket::cancelRequest(const MessagePtr& message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
@@ -239,7 +239,7 @@ void Socket::cancelRequest(MessagePtr message) {
   }
 }
 
-void Socket::respond(MessagePtr message) {
+void Socket::respond(const MessagePtr& message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
@@ -250,7 +250,7 @@ void Socket::respond(MessagePtr message) {
   }
 }
 
-void Socket::notify(MessagePtr message) {
+void Socket::notify(const MessagePtr& message) {
   if (!message) {
     throw invalid_argument("Message argument can not be a nullptr!");
   }
@@ -265,7 +265,7 @@ string Socket::getAddress() { return socket_->getAddress(); }
 
 size_t Socket::getPort() { return socket_->getPort(); }
 
-void Socket::handleReceived(MessagePtr /*message*/) {
+void Socket::handleReceived(const MessagePtr& /*message*/) {
   throw runtime_error(
       "void CoAP::Socket::handleReceived(MessagePtr) is not implemented!");
 }

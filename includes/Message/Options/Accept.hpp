@@ -34,7 +34,7 @@ public:
    *
    * @param format_type
    */
-  Accept(ContentFormatPtr format_type);
+  Accept(const ContentFormatPtr& format_type);
 
   /**
    * @brief Sets acceptable content format based on a given index.
@@ -59,12 +59,12 @@ public:
    *
    * @param bytes
    */
-  Accept(std::vector<uint8_t> bytes);
+  Accept(const std::vector<uint8_t>& bytes);
 
-  std::vector<uint8_t> encode() final;
-  std::string getValueAsString() final;
+  std::vector<uint8_t> encode() const final;
+  std::string getValueAsString() const final;
 
-  ContentFormatPtr getValue();
+  ContentFormatPtr getValue() const;
 
   friend bool operator==(const Accept &lhs, const Accept &rhs);
 };

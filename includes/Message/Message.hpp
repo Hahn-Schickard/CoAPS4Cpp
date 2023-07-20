@@ -29,9 +29,9 @@ namespace CoAP {
  */
 struct Message {
   Message() = default;
-  Message(std::string address_ip, unsigned int address_port, HeaderPtr header);
-  Message(std::string address_ip, unsigned int address_port, TokenPtr token,
-      HeaderPtr header, Options options, PayloadPtr payload);
+  Message(const std::string& address_ip, unsigned int address_port, const HeaderPtr& header);
+  Message(const std::string& address_ip, unsigned int address_port, const TokenPtr& token,
+      const HeaderPtr& header, const Options& options, const PayloadPtr& payload);
 
   /**
    * @brief Creates a udp datagram from the current message, byte order is set
@@ -40,14 +40,14 @@ struct Message {
    * @return std::vector<uint8_t>
    */
 
-  std::vector<uint8_t> toPacket();
+  std::vector<uint8_t> toPacket() const;
 
   /**
    * @brief Converts udp datagram into a hex string
    *
    * @return std::string
    */
-  std::string toHexString();
+  std::string toHexString() const;
 
   /**
    * @brief Calculates a hash based on address and header and token

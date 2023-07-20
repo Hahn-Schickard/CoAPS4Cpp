@@ -6,13 +6,14 @@ using namespace HSCUL;
 namespace CoAP {
 UriPath::UriPath() : UriPath(string()) {}
 
-UriPath::UriPath(string value)
+UriPath::UriPath(const string& value)
+// NOLINTNEXTLINE(readability-magic-numbers)
     : Option(OptionNumber::URI_PATH, true, true, true, value.size(), 255),
-      value_(move(value)) {}
+      value_(value) {}
 
-vector<uint8_t> UriPath::encode() { return toBytes(value_); }
+vector<uint8_t> UriPath::encode() const{ return toBytes(value_); }
 
-string UriPath::getValueAsString() { return value_; }
+string UriPath::getValueAsString() const{ return value_; }
 
-string UriPath::getValue() { return value_; }
+string UriPath::getValue() const{ return value_; }
 } // namespace CoAP

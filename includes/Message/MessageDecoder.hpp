@@ -11,7 +11,7 @@ namespace CoAP {
  *
  */
 struct MessageDecoder {
-  MessageDecoder(std::string socket_name);
+  MessageDecoder(const std::string& socket_name);
 
   /**
    * @brief Extracts the CoAP Header from a given UDP datagram.
@@ -41,13 +41,13 @@ struct MessageDecoder {
    * @param udp_datagram
    * @return MessagePtr
    */
-  MessagePtr decodeMessage(HeaderPtr header, std::string sender_address,
+  MessagePtr decodeMessage(const HeaderPtr& header, const std::string& sender_address,
       size_t sender_port, std::vector<uint8_t>& udp_datagram);
 
   /**
    * @brief Extracts the requested size of a CoAP Token from a given UDP
    * datagram. This MUST be called after makeHeader() function but before
-   * decodeOptions(), token_length should be set from previously extraced
+   * decodeOptions(), token_length should be set from previously extracted
    * Header
    *
    * This function is used by the internal Socket implementation
@@ -89,7 +89,7 @@ struct MessageDecoder {
    * @param options
    * @return PayloadPtr
    */
-  PayloadPtr decodePayload(std::vector<uint8_t>& udp_datagram, Options options);
+  PayloadPtr decodePayload(std::vector<uint8_t>& udp_datagram, const Options& options);
 
 private:
   HaSLI::LoggerPtr logger_;

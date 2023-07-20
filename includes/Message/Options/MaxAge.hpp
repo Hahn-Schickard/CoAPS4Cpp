@@ -45,12 +45,12 @@ public:
    *
    * @param bytes
    */
-  MaxAge(std::vector<uint8_t> value);
+  MaxAge(const std::vector<uint8_t>& value);
 
-  std::vector<uint8_t> encode() final;
-  std::string getValueAsString() final;
+  std::vector<uint8_t> encode() const final;
+  std::string getValueAsString() const final;
 
-  uint32_t getValue();
+  uint32_t getValue() const;
 };
 /** @}*/
 } // namespace CoAP

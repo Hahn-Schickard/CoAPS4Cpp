@@ -16,14 +16,14 @@ class PlainText : public ContentFormatType {
 
 public:
   PlainText();
-  PlainText(std::vector<uint8_t> bytestream);
-  PlainText(std::string utf_8_string);
+  PlainText(const std::vector<uint8_t>& bytestream);
+  PlainText(const std::string& utf_8_string);
 
-  std::string toString();
+  std::string toString() const;
 };
 
-template <> PlainText decode(PayloadPtr payload);
-template <> PayloadPtr encode(PlainText content);
+template <> PlainText decode(const PayloadPtr& payload);
+template <> PayloadPtr encode(const PlainText& content);
 /** @}*/
 } // namespace CoAP
 #endif //__COAP_PLAIN_TEXT_HPP

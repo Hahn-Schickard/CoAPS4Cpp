@@ -8,6 +8,7 @@ using json = nlohmann::json;
 
 namespace nlohmann {
 
+// NOLINTNEXTLINE(readability-identifier-naming)
 void from_json(const json& j, CoAP::Configuration& config) {
   if (j.contains("server_address")) {
     config.address_ = j.at("server_address").get<string>();

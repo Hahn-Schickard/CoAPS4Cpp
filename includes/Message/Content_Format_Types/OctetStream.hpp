@@ -20,13 +20,13 @@ class OctetStream : public ContentFormatType {
 
 public:
   OctetStream();
-  OctetStream(std::vector<uint8_t> bytestream);
+  OctetStream(const std::vector<uint8_t>& bytestream);
 
-  std::vector<uint8_t> getValue();
+  std::vector<uint8_t> getValue() const;
 };
 
-template <> OctetStream decode(PayloadPtr payload);
-template <> PayloadPtr encode(OctetStream content);
+template <> OctetStream decode(const PayloadPtr& payload);
+template <> PayloadPtr encode(const OctetStream& content);
 /** @}*/
 } // namespace CoAP
 #endif //__COAP_OCTET_STREAM_HPP

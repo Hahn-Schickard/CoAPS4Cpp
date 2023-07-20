@@ -5,13 +5,14 @@
 using namespace std;
 using namespace HSCUL;
 namespace CoAP {
-ETag::ETag(vector<uint8_t> value)
+ETag::ETag(const vector<uint8_t>& value)
+    // NOLINTNEXTLINE(readability-magic-numbers)
     : Option(OptionNumber::ETAG, false, true, false, value.size(), 8),
-      value_(move(value)) {}
+      value_(value) {}
 
-vector<uint8_t> ETag::encode() { return value_; }
+vector<uint8_t> ETag::encode() const { return value_; }
 
-string ETag::getValueAsString() { return hexify(value_); }
+string ETag::getValueAsString() const { return hexify(value_); }
 
-vector<uint8_t> ETag::getValue() { return value_; }
+vector<uint8_t> ETag::getValue() const { return value_; }
 } // namespace CoAP

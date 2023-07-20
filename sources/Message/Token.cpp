@@ -44,7 +44,7 @@ Token::Token(TokenSize token_size) {
   }
 }
 
-Token::Token(vector<uint8_t> bytes) : bytes_(bytes) {
+Token::Token(const vector<uint8_t>& bytes) : bytes_(bytes) {
   if (bytes.size() > MAX_TOKEN_SIZE) {
     string error_msg = "Given byte array of " + to_string(bytes.size()) +
         " bytes exceeds maximum token size of 8 bytes";
@@ -67,7 +67,7 @@ Token::TokenSize Token::tokenSize() const {
 } // namespace CoAP
 
 namespace std {
-size_t hash<CoAP::Token>::operator()(CoAP::Token& value) const {
+size_t hash<CoAP::Token>::operator()(const CoAP::Token& value) const {
   return value.hash();
 }
 } // namespace std

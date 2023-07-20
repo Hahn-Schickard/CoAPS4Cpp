@@ -30,8 +30,8 @@ struct Server : public Socket {
    * @param response
    * @param handle_delay
    */
-  Server(const std::string& name, MessageObjectType request,
-      MessageObjectType response,
+  Server(const std::string& name, const MessageObjectType& request,
+      const MessageObjectType& response,
       std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
 
   /**
@@ -55,7 +55,7 @@ private:
    *
    * @param message
    */
-  void writeRequest(MessagePtr message);
+  void writeRequest(const MessagePtr& request);
 
   /**
    * @brief Writes a dummy request to a given receiver and then cancels it
@@ -64,14 +64,14 @@ private:
    * @param receiver_port
    */
   void writeCancelableRequest(
-      std::string receiver_ip, unsigned int receiver_port);
+      const std::string& receiver_ip, unsigned int receiver_port);
 
   /**
    * @see CoAP::Socket::handleReceived(MessagePtr)
    *
    * @param message
    */
-  void handleReceived(MessagePtr message) override;
+  void handleReceived(const MessagePtr& message) override;
 
   /**
    * @brief Writes the default response to a given message. Response type is set
@@ -80,7 +80,7 @@ private:
    * @param message
    * @return MessagePtr
    */
-  MessagePtr writeResponse(MessagePtr message);
+  MessagePtr writeResponse(const MessagePtr& message);
 
   MessageObjectType request_type_;
   MessageObjectType response_type_;

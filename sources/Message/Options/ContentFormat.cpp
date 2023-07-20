@@ -14,7 +14,7 @@ namespace CoAP {
 pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
   auto contet_format_type =
       SupportedContentFormats::getSupportedContentFormat(contet_format_index);
-  if (get<0>(contet_format_type) == true) {
+  if (get<0>(contet_format_type)) {
     return make_pair(get<1>(contet_format_type), get<2>(contet_format_type));
   } else {
     throw UnsupportedContentFormat(contet_format_index);
@@ -23,7 +23,7 @@ pair<uint16_t, string> getContentFormatType(uint16_t contet_format_index) {
 
 ContentFormat::ContentFormat() : ContentFormat(0) {}
 
-ContentFormat::ContentFormat(vector<uint8_t> value)
+ContentFormat::ContentFormat(const vector<uint8_t>& value)
     : ContentFormat(toUnsignedInteger(value)) {}
 
 ContentFormat::ContentFormat(size_t value)
@@ -36,25 +36,25 @@ ContentFormat::ContentFormat(size_t value)
   }
 }
 
-vector<uint8_t> ContentFormat::encode() {
+vector<uint8_t> ContentFormat::encode() const {
   return HSCUL::toBytes(value_.first, option_size_,
                         ByteOrder::NetworkByteOrder);
 }
 
-string ContentFormat::getValueAsString() {
+string ContentFormat::getValueAsString() const {
   return "Content Format ID " + to_string(value_.first) + " " + value_.second;
 }
 
-string ContentFormat::getName() { return value_.second; }
+string ContentFormat::getName() const { return value_.second; }
 
-uint16_t ContentFormat::getIndex() { return value_.first; }
+uint16_t ContentFormat::getIndex() const { return value_.first; }
 
 bool operator==(const ContentFormat &lhs, const ContentFormat &rhs) {
-  return ((lhs.value_.first == rhs.value_.first) ? true : false);
+  return lhs.value_.first == rhs.value_.first;
 }
 
-bool operator==(ContentFormatPtr lhs, ContentFormatPtr rhs) {
-  return ((lhs->value_.first == rhs->value_.first) ? true : false);
+bool operator==(const ContentFormatPtr& lhs, const ContentFormatPtr& rhs) {
+  return lhs->value_.first == rhs->value_.first;
 }
 
 } // namespace CoAP

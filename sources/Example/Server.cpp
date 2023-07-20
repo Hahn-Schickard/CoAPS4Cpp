@@ -8,7 +8,7 @@ using namespace std;
 using namespace CoAP_Example;
 using namespace HaSLI;
 
-MessagePtr buildRequest(string address, size_t port, MessageObjectType type) {
+MessagePtr buildRequest(const string& address, size_t port, const MessageObjectType& type) {
   auto builder = make_unique<MessageBuilder>(address, port);
 
   builder->addHeader(
@@ -25,17 +25,18 @@ MessagePtr buildRequest(string address, size_t port, MessageObjectType type) {
   return builder->getResult();
 }
 
+// NOLINTBEGIN(readability-magic-numbers)
 Server::Server(const string& name, chrono::milliseconds handle_delay)
     : Server(name, makeStdDownstreamRequest(), makeStdDownstreamResponse(),
           handle_delay) {}
 
-Server::Server(const string& name, MessageObjectType request,
-    MessageObjectType response, chrono::milliseconds handle_delay)
+Server::Server(const string& name, const MessageObjectType& request,
+    const MessageObjectType& response, chrono::milliseconds handle_delay)
     : Socket("0.0.0.0", 5683), request_type_(request), response_type_(response),
       printer_(make_unique<Printer>(name)), delay_(handle_delay),
       logger_(LoggerManager::registerTypedLogger(this)) {}
 
-void Server::handleReceived(MessagePtr message) {
+void Server::handleReceived(const MessagePtr& message) {
   if (delay_ > chrono::milliseconds(0)) {
     logger_->log(
         SeverityLevel::INFO, "Sleeping for {} miliseconds", delay_.count());
@@ -72,7 +73,7 @@ void Server::handleReceived(MessagePtr message) {
   }
 }
 
-void Server::writeRequest(MessagePtr request) {
+void Server::writeRequest(const MessagePtr& request) {
   if (request) {
     logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
         toString(request->getHeader()->getMessageType()),
@@ -94,7 +95,7 @@ void Server::writeRequest(MessagePtr request) {
 }
 
 void Server::writeCancelableRequest(
-    std::string receiver_ip, unsigned int receiver_port) {
+    const string &receiver_ip, unsigned int receiver_port) {
   auto request = buildRequest(
       receiver_ip, receiver_port, makeCancelableDownstreamRequest());
 
@@ -136,7 +137,7 @@ void Server::writeCancelableRequest(
   }
 }
 
-MessagePtr Server::writeResponse(MessagePtr message) {
+MessagePtr Server::writeResponse(const MessagePtr& message) {
   logger_->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
       message->getAddressIP(), message->getAddressPort(),
       message->getHeader()->getMessageID());
@@ -161,3 +162,4 @@ MessagePtr Server::writeResponse(MessagePtr message) {
 string Server::getAddress() { return Socket::getAddress(); }
 
 size_t Server::getPort() { return Socket::getPort(); }
+// NOLINTEND(readability-magic-numbers)

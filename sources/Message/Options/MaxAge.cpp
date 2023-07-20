@@ -7,7 +7,7 @@
 using namespace std;
 using namespace HSCUL;
 namespace CoAP {
-MaxAge::MaxAge() : MaxAge(60) {}
+MaxAge::MaxAge() : MaxAge(60) {} // NOLINT(readability-magic-numbers)
 
 MaxAge::MaxAge(size_t value)
     : Option(OptionNumber::MAX_AGE, false, false, true, actualSize(value), 4),
@@ -17,14 +17,14 @@ MaxAge::MaxAge(size_t value)
   }
 }
 
-MaxAge::MaxAge(vector<uint8_t> value)
+MaxAge::MaxAge(const vector<uint8_t>& value)
     : MaxAge(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
-vector<uint8_t> MaxAge::encode() {
+vector<uint8_t> MaxAge::encode() const {
   return toBytes(value_, option_size_, ByteOrder::NetworkByteOrder);
 }
 
-string MaxAge::getValueAsString() { return to_string(value_); }
+string MaxAge::getValueAsString() const { return to_string(value_); }
 
-uint32_t MaxAge::getValue() { return value_; }
+uint32_t MaxAge::getValue() const { return value_; }
 } // namespace CoAP

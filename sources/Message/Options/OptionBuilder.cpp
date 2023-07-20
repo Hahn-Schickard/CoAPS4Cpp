@@ -38,35 +38,35 @@ static constexpr auto SHORT_LONG_OFFSET = 0x10D;
 static constexpr auto PAYLOAD_DELTA = 0xF;
 static constexpr auto PAYLOAD_MARKER = 0xFF;
 
-OptionPtr build(OptionNumber option, string value) {
+OptionPtr build(OptionNumber option, const string& value) {
   OptionPtr result;
   switch (option) {
   case OptionNumber::URI_HOST: {
-    return make_shared<UriHost>(move(value));
+    return make_shared<UriHost>(value);
   }
   case OptionNumber::IF_NONE_MATCH: {
     return make_shared<IfNoneMatch>();
   }
   case OptionNumber::OBSERVE: {
-    return make_shared<Observe>((uint32_t)stoi(move(value)));
+    return make_shared<Observe>((uint32_t)stoi(value));
   }
   case OptionNumber::URI_PATH: {
-    return make_shared<UriPath>(move(value));
+    return make_shared<UriPath>(value);
   }
   case OptionNumber::CONTENT_FORMAT: {
-    return make_shared<ContentFormat>((uint16_t)stoi(move(value)));
+    return make_shared<ContentFormat>((uint16_t)stoi(value));
   }
   case OptionNumber::MAX_AGE: {
     return make_shared<MaxAge>((uint64_t)stoi(value));
   }
   case OptionNumber::URI_QUERY: {
-    return make_shared<UriQuery>(move(value));
+    return make_shared<UriQuery>(value);
   }
   case OptionNumber::ACCEPT: {
-    return make_shared<Accept>((uint16_t)stoi(move(value)));
+    return make_shared<Accept>((uint16_t)stoi(value));
   }
   case OptionNumber::LOCATION_QUERY: {
-    return make_shared<LocationQuery>(move(value));
+    return make_shared<LocationQuery>(value);
   }
   case OptionNumber::BLOCK_2: {
     throw OptionIsNotImplemented("Block 2");
@@ -78,10 +78,10 @@ OptionPtr build(OptionNumber option, string value) {
     throw OptionIsNotImplemented("Size 2");
   }
   case OptionNumber::PROXY_URI: {
-    return make_shared<ProxyUri>(move(value));
+    return make_shared<ProxyUri>(value);
   }
   case OptionNumber::PROXY_SCHEME: {
-    return make_shared<ProxyScheme>(move(value));
+    return make_shared<ProxyScheme>(value);
   }
   case OptionNumber::SIZE_1: {
     return make_shared<Size1>((uint64_t)stoi(value));
@@ -96,7 +96,7 @@ OptionPtr build(OptionNumber option, string value) {
     return make_shared<UriPort>((uint16_t)stoi(value));
   }
   case OptionNumber::LOCATION_PATH: {
-    return make_shared<LocationPath>(move(value));
+    return make_shared<LocationPath>(value);
   }
   case OptionNumber::RESERVED:
   default: {
@@ -106,13 +106,13 @@ OptionPtr build(OptionNumber option, string value) {
   }
 }
 
-OptionPtr build(OptionNumber option, vector<uint8_t> value) {
+OptionPtr build(OptionNumber option, const vector<uint8_t>& value) {
   switch (option) {
   case OptionNumber::IF_MATCH: {
-    return make_shared<IfMatch>(move(value));
+    return make_shared<IfMatch>(value);
   }
   case OptionNumber::ETAG: {
-    return make_shared<ETag>(move(value));
+    return make_shared<ETag>(value);
   }
   default: {
     string error_msg =
@@ -150,7 +150,7 @@ OptionPtr build(OptionNumber option, size_t value) {
   }
 }
 
-OptionPtr build(OptionNumber option, OptionPtr value) {
+OptionPtr build(OptionNumber option, const OptionPtr& value) {
   if (value) {
     switch (option) {
     case OptionNumber::ACCEPT: {
@@ -175,6 +175,7 @@ OptionPtr build(OptionNumber option, OptionPtr value) {
   }
 }
 
+// NOLINTBEGIN(readability-magic-numbers)
 vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
   // option header is always atleast 1 byte long
   // first byte is always split into 2 parts, each 4 bits long
@@ -182,7 +183,7 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
   // option header may have extionsions to delta and length fields
   // extenstions start with delta extensions, if there are any then are followed
   // by length extensions
-  vector<uint8_t> extentions;
+  vector<uint8_t> extensions;
 
   // check if delta fits into first half
   // even thought max_value of 4 bits number is (2^4) - 1 = 15
@@ -198,7 +199,7 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
     // this WILL always be less than std::numeric_limits<uint8_t>::max
     uint8_t delta_extension = delta - 13;
     // add a byte of delta extension
-    extentions.push_back(delta_extension);
+    extensions.push_back(delta_extension);
   } else {
     // indicate that option delta is 16 bits long
     // shift option delta by 4 bits for option length
@@ -209,7 +210,7 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
     // convert delta extension into an NBO byte array
     auto bytes = HSCUL::toBytes(delta_extension, ByteOrder::NetworkByteOrder);
     // append the bytes
-    extentions.insert(extentions.end(), bytes.begin(), bytes.end());
+    extensions.insert(extensions.end(), bytes.begin(), bytes.end());
   }
 
   // check if option length fits into second half
@@ -223,7 +224,7 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
     // this WILL always be less than std::numeric_limits<uint8_t>::max
     uint8_t length_extension = length - 13;
     // add a byte of length extension
-    extentions.push_back(length_extension);
+    extensions.push_back(length_extension);
   } else {
     // indicate that option length is 16 bits long
     // shift option delta by 4 bits for option length
@@ -234,22 +235,23 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
     // convert delta extension into an NBO byte array
     auto bytes = HSCUL::toBytes(length_extension, ByteOrder::NetworkByteOrder);
     // append the bytes
-    extentions.insert(extentions.end(), bytes.begin(), bytes.end());
+    extensions.insert(extensions.end(), bytes.begin(), bytes.end());
   }
+// NOLINTEND(readability-magic-numbers)
 
   vector<uint8_t> result;
   result.push_back(first_byte);
-  if (!extentions.empty())
-    result.insert(result.end(), extentions.begin(), extentions.end());
+  if (!extensions.empty()){
+    result.insert(result.end(), extensions.begin(), extensions.end());}
 
   return result;
 }
 
-vector<uint8_t> encode(Options options) {
+vector<uint8_t> encode(const Options& options) {
   vector<uint8_t> result;
   if (!options.empty()) {
     auto previous_option = make_shared<Option>();
-    for (auto option_it : options) {
+    for (const auto& option_it : options) {
       auto option = option_it.second;
       auto offset = static_cast<uint16_t>(option->getOptionNumber()) -
                     static_cast<uint16_t>(previous_option->getOptionNumber());

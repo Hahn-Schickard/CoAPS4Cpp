@@ -8,17 +8,18 @@ using namespace std;
 using namespace HaSLI;
 using namespace CoAP_Example;
 
+// NOLINTBEGIN(readability-magic-numbers)
 Client::Client(const std::string& name, std::chrono::milliseconds handle_delay)
     : Client(name, makeStdUpstreamRequest(), makeStdUpstreamResponse(),
           handle_delay) {}
 
-Client::Client(const std::string& name, MessageObjectType request,
-    MessageObjectType response, std::chrono::milliseconds handle_delay)
+Client::Client(const std::string& name, const MessageObjectType& request,
+    const MessageObjectType& response, std::chrono::milliseconds handle_delay)
     : Socket(false, 56583), request_type_(request), response_type_(response),
       printer_(make_unique<Printer>(name)), delay_(handle_delay),
       logger_(LoggerManager::registerTypedLogger(this)) {}
 
-void Client::handleReceived(MessagePtr message) {
+void Client::handleReceived(const MessagePtr& message) {
   if (delay_ > chrono::milliseconds(0)) {
     logger_->log(
         SeverityLevel::INFO, "Sleeping for {} miliseconds", delay_.count());
@@ -33,7 +34,7 @@ void Client::handleReceived(MessagePtr message) {
     printer_->printMessage(message);
     if (message->getHeader()->getMessageType() != MessageType::ACKNOWLEDGMENT) {
       std::thread(
-          [this](MessagePtr message) {
+          [this](const MessagePtr& message) {
             auto response = writeResponse(message);
             if (response) {
               try {
@@ -57,7 +58,7 @@ void Client::handleReceived(MessagePtr message) {
   }
 }
 
-MessagePtr Client::writeResponse(MessagePtr message) {
+MessagePtr Client::writeResponse(const MessagePtr& message) {
   logger_->log(SeverityLevel::INFO, "Generating a response to {}:{} with ID {}",
       message->getAddressIP(), message->getAddressPort(),
       message->getHeader()->getMessageID());
@@ -84,7 +85,7 @@ MessagePtr Client::writeResponse(MessagePtr message) {
   return builder->getResult();
 }
 
-void Client::writeRequest(std::string address, std::size_t port) {
+void Client::writeRequest(const std::string& address, std::size_t port) {
   MessagePtr request;
   try {
     auto builder = make_unique<MessageBuilder>(address, port);
@@ -120,7 +121,7 @@ void Client::writeRequest(std::string address, std::size_t port) {
   }
 }
 
-void Client::writeRequest(MessagePtr request) {
+void Client::writeRequest(const MessagePtr& request) {
   logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
       toString(request->getHeader()->getMessageType()),
       toString(request->getHeader()->getCodeType()), request->getAddressIP(),
@@ -139,7 +140,7 @@ void Client::writeRequest(MessagePtr request) {
   }
 }
 
-void Client::writeNotification(MessagePtr notification) {
+void Client::writeNotification(const MessagePtr& notification) {
   logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
       toString(notification->getHeader()->getMessageType()),
       toString(notification->getHeader()->getCodeType()),
@@ -153,3 +154,4 @@ void Client::writeNotification(MessagePtr notification) {
 string Client::getAddress() { return Socket::getAddress(); }
 
 size_t Client::getPort() { return Socket::getPort(); }
+// NOLINTEND(readability-magic-numbers)

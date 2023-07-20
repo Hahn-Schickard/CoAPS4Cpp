@@ -49,7 +49,7 @@ public:
    *
    * @param bytes
    */
-  ContentFormat(std::vector<uint8_t> value);
+  ContentFormat(const std::vector<uint8_t>& value);
 
   /**
    * @brief Sets ContentFormat based on a content-format index.
@@ -61,15 +61,15 @@ public:
    */
   ContentFormat(size_t value);
 
-  std::vector<uint8_t> encode() final;
-  std::string getValueAsString() final;
+  std::vector<uint8_t> encode() const final;
+  std::string getValueAsString() const final;
 
-  std::string getName();
-  uint16_t getIndex();
+  std::string getName() const;
+  uint16_t getIndex() const;
 
   friend bool operator==(const ContentFormat &lhs, const ContentFormat &rhs);
-  friend bool operator==(std::shared_ptr<ContentFormat> lhs,
-                         std::shared_ptr<ContentFormat> rhs);
+  friend bool operator==(const std::shared_ptr<ContentFormat>& lhs,
+                         const std::shared_ptr<ContentFormat>& rhs);
 };
 
 using ContentFormatPtr = std::shared_ptr<ContentFormat>;

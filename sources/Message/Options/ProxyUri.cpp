@@ -8,18 +8,19 @@ using namespace HSCUL;
 namespace CoAP {
 ProxyUri::ProxyUri() : ProxyUri(string("coap://localhost")) {}
 
-ProxyUri::ProxyUri(string value)
+ProxyUri::ProxyUri(const string& value)
+    // NOLINTNEXTLINE(readability-magic-numbers)
     : Option(OptionNumber::PROXY_URI, true, false, true, value.size(), 1034),
-      value_(move(value)) {
-  if (value_.size() < 1) {
+      value_(value) {
+  if (value_.empty()) {
     throw underflow_error(
         "Proxy URI must have a value that is larger than 1 byte");
   }
 }
 
-vector<uint8_t> ProxyUri::encode() { return toBytes(value_); }
+vector<uint8_t> ProxyUri::encode() const{ return toBytes(value_); }
 
-string ProxyUri::getValueAsString() { return value_; }
+string ProxyUri::getValueAsString() const{ return value_; }
 
-string ProxyUri::getValue() { return value_; }
+string ProxyUri::getValue() const{ return value_; }
 } // namespace CoAP

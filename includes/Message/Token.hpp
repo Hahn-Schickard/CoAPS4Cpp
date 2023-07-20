@@ -43,7 +43,7 @@ public:
    * @param bytes
    * @param set_byte_order
    */
-  Token(std::vector<uint8_t> bytes);
+  Token(const std::vector<uint8_t>& bytes);
 
   /**
    * @brief Get Message Token as a byte array
@@ -70,7 +70,7 @@ namespace std {
  * @ingroup  CoAP_Message
  */
 template <> struct hash<CoAP::Token> {
-  size_t operator()(CoAP::Token& value) const;
+  size_t operator()(const CoAP::Token& value) const;
 };
 } // namespace std
 #endif //__COAP_TOKEN_DEFINITION_HPP

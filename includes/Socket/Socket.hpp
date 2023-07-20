@@ -20,44 +20,44 @@ namespace CoAP {
  * @{
  */
 struct MessageAlreadyDispatched : std::runtime_error {
-  MessageAlreadyDispatched(MessagePtr message);
+  MessageAlreadyDispatched(const MessagePtr& message);
 
   MessagePtr message_;
 };
 
 struct RequestNotFound : std::runtime_error {
-  RequestNotFound(MessagePtr message);
+  RequestNotFound(const MessagePtr& message);
 
   MessagePtr message_;
 };
 
 struct RequestCanceled : std::runtime_error {
-  RequestCanceled(MessagePtr message);
+  RequestCanceled(const MessagePtr& message);
 
   MessagePtr message_;
 };
 
 struct FailedToDespatchMessage : std::runtime_error {
-  FailedToDespatchMessage(MessagePtr message);
-  FailedToDespatchMessage(MessagePtr message, const std::exception& ex);
+  FailedToDespatchMessage(const MessagePtr& message);
+  FailedToDespatchMessage(const MessagePtr& message, const std::exception& ex);
 
   MessagePtr message_;
 };
 
 struct NotARequest : std::logic_error {
-  NotARequest(MessagePtr message);
+  NotARequest(const MessagePtr& message);
 
   MessagePtr message_;
 };
 
 struct NotANotification : std::logic_error {
-  NotANotification(MessagePtr message);
+  NotANotification(const MessagePtr& message);
 
   MessagePtr message_;
 };
 
 struct NotAResponse : std::logic_error {
-  NotAResponse(MessagePtr message);
+  NotAResponse(const MessagePtr& message);
 
   MessagePtr message_;
 };
@@ -69,7 +69,7 @@ struct NotAResponse : std::logic_error {
  *
  */
 struct SocketServiceInterface {
-  using ApplicationCallback = std::function<void(MessagePtr)>;
+  using ApplicationCallback = std::function<void(const MessagePtr&)>;
 
   SocketServiceInterface(
       ApplicationCallback handler, std::chrono::milliseconds send_timeout)
@@ -80,9 +80,9 @@ struct SocketServiceInterface {
   virtual void start() = 0;
   virtual void stop() = 0;
 
-  virtual std::future<MessagePtr> request(MessagePtr message) = 0;
-  virtual void cancelRequest(MessagePtr message) = 0;
-  virtual void respond(MessagePtr message) = 0;
+  virtual std::future<MessagePtr> request(const MessagePtr& message) = 0;
+  virtual void cancelRequest(const MessagePtr& message) = 0;
+  virtual void respond(const MessagePtr& message) = 0;
 
   virtual std::string getAddress() = 0;
   virtual std::size_t getPort() = 0;
@@ -323,7 +323,7 @@ struct Socket {
    * @param message request
    * @return std::future<MessagePtr> response
    */
-  std::future<MessagePtr> request(MessagePtr message);
+  std::future<MessagePtr> request(const MessagePtr& message);
 
   /**
    * @brief Used by the application to cancel an already issued request that has
@@ -337,7 +337,7 @@ struct Socket {
    *
    * @param message issued request
    */
-  void cancelRequest(MessagePtr message);
+  void cancelRequest(const MessagePtr& message);
 
   /**
    * @brief Used by the Application to respond (send Acknowledgment, Reset or
@@ -351,7 +351,7 @@ struct Socket {
    *
    * @param message
    */
-  void respond(MessagePtr message);
+  void respond(const MessagePtr& message);
 
   /**
    * @brief Used by the application to send a Non Confirmable message
@@ -363,7 +363,7 @@ struct Socket {
    *
    * @param message
    */
-  void notify(MessagePtr message);
+  void notify(const MessagePtr& message);
 
   /**
    * @brief Return the assigned IP address of the internal socket
@@ -389,7 +389,7 @@ struct Socket {
    *
    * @param message
    */
-  virtual void handleReceived(MessagePtr message);
+  virtual void handleReceived(const MessagePtr& message);
 
 private:
   using SocketInterfacePtr = std::unique_ptr<SocketServiceInterface>;

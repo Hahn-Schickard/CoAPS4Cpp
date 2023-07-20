@@ -14,7 +14,7 @@ namespace CoAP {
  * @{
  */
 struct OptionIsNotImplemented : public std::domain_error {
-  OptionIsNotImplemented(std::string const &option_name)
+  OptionIsNotImplemented(const std::string &option_name)
       : std::domain_error(std::string("Option " + option_name +
                                       " building is not implemented!")) {}
 };
@@ -26,7 +26,7 @@ struct OptionIsNotImplemented : public std::domain_error {
  * @param options
  * @return std::vector<uint8_t>
  */
-std::vector<uint8_t> encode(Options options);
+std::vector<uint8_t> encode(const Options& options);
 
 /**
  * @brief Creates an Options based on a given OptionNumber with a a given string
@@ -40,7 +40,7 @@ std::vector<uint8_t> encode(Options options);
  * @param value
  * @return OptionPtr
  */
-OptionPtr build(OptionNumber option, std::string value);
+OptionPtr build(OptionNumber option, const std::string& value);
 
 /**
  * @brief Creates an Options based on a given OptionNumber with a a given opaque
@@ -54,7 +54,7 @@ OptionPtr build(OptionNumber option, std::string value);
  * @param value
  * @return OptionPtr
  */
-OptionPtr build(OptionNumber option, std::vector<uint8_t> value);
+OptionPtr build(OptionNumber option, const std::vector<uint8_t>& value);
 
 /**
  * @brief Creates an Options based on a given OptionNumber with a a given
@@ -84,7 +84,7 @@ OptionPtr build(OptionNumber option, size_t value);
  * @param value
  * @return OptionPtr
  */
-OptionPtr build(OptionNumber option, OptionPtr value);
+OptionPtr build(OptionNumber option, const OptionPtr& value);
 
 /**
  * @brief Utility function to expand an existing Options multimap with a given

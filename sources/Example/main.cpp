@@ -95,7 +95,7 @@ int main() {
       try {
         auto client_request_future = async(
             launch::async,
-            [&](string ip, size_t port) -> string {
+            [&](const string& ip, size_t port) -> string {
               cout << "Client is Dispatching a Write Request to " << ip << ":"
                    << to_string(port) << endl;
               client->writeRequest(ip, port);

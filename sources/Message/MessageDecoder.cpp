@@ -43,6 +43,7 @@ static constexpr auto COAP_VERSION_RIGHT_SHIFT = 6;
 static constexpr auto MESSAGE_TYPE_RIGHT_SHIFT = 4;
 static constexpr auto MESSAGE_ID_LEFT_SHIFT = 8;
 
+// NOLINTBEGIN(bugprone-narrowing-conversions)
 vector<uint8_t> extractSubvector(
     vector<uint8_t>& parent, size_t end_index, size_t start_index = 0) {
   vector<uint8_t> result;
@@ -54,7 +55,7 @@ vector<uint8_t> extractSubvector(
   return result;
 }
 
-MessageDecoder::MessageDecoder(string socket_name)
+MessageDecoder::MessageDecoder(const string& socket_name)
     : logger_(LoggerManager::registerLogger(
           "CoAP::Socket::" + socket_name + "::UDP_MessageDecoder")) {}
 
@@ -89,8 +90,8 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
   return result;
 }
 
-MessagePtr MessageDecoder::decodeMessage(HeaderPtr header,
-    string sender_address, size_t sender_port, vector<uint8_t>& udp_datagram) {
+MessagePtr MessageDecoder::decodeMessage(const HeaderPtr& header,
+    const string& sender_address, size_t sender_port, vector<uint8_t>& udp_datagram) {
   logger_->trace("Decoding message {} {} {} from {}:{}",
       to_string(header->getMessageID()), toString(header->getMessageType()),
       toString(header->getCodeType()), sender_address, to_string(sender_port));
@@ -122,9 +123,10 @@ TokenPtr MessageDecoder::decodeToken(
 }
 
 struct PayloadMarkerDetected : public exception {
-  const char* what() const throw() { return "Payload Marker Detected"; }
+  const char* what() const noexcept final { return "Payload Marker Detected"; }
 };
 
+// NOLINTBEGIN(readability-magic-numbers)
 OptionNumber makeOptionNumber(unsigned int number) {
   switch (number) {
   case 1: {
@@ -192,10 +194,11 @@ OptionNumber makeOptionNumber(unsigned int number) {
   }
   default: {
     string error_msg = "Received an unhandled CoAP option: " + number;
-    throw domain_error(move(error_msg));
+    throw domain_error(error_msg);
   }
   }
 }
+// NOLINTEND(readability-magic-numbers)
 
 static constexpr auto BYTE_LONG = 13;
 static constexpr auto SHORT_LONG = 14;
@@ -242,7 +245,7 @@ struct OptionHeader {
     case RESERVED: {
       string error_msg = "Malformed CoAP option: Delta set to 0xF, but the "
                          "byte is not equal to 0xFF";
-      throw domain_error(move(error_msg));
+      throw domain_error(error_msg);
     }
     default: {
       field_value = field;
@@ -256,23 +259,23 @@ struct OptionHeader {
 using OptionHeaderPtr = shared_ptr<OptionHeader>;
 
 vector<uint8_t> makeOpaque(
-    OptionHeaderPtr header, deque<uint8_t>& udp_datagram) {
+    const OptionHeaderPtr& header, deque<uint8_t>& udp_datagram) {
   return vector<uint8_t>(udp_datagram.begin() + header->size,
       udp_datagram.begin() + header->size + header->value_length);
 }
 
-string makeString(OptionHeaderPtr header, deque<uint8_t>& udp_datagram) {
+string makeString(const OptionHeaderPtr& header, deque<uint8_t>& udp_datagram) {
   auto opaque = makeOpaque(header, udp_datagram);
   return HSCUL::toString(opaque);
 }
 
 vector<uint8_t> makeByteArray(
-    OptionHeaderPtr header, deque<uint8_t>& udp_datagram) {
+    const OptionHeaderPtr& header, deque<uint8_t>& udp_datagram) {
   auto option_value = makeOpaque(header, udp_datagram);
   return HSCUL::setByteOrder(option_value, ByteOrder::NetworkByteOrder);
 }
 
-OptionPtr makeOption(OptionNumber option_number, OptionHeaderPtr header,
+OptionPtr makeOption(OptionNumber option_number, const OptionHeaderPtr& header,
     deque<uint8_t>& udp_datagram) {
   switch (option_number) {
   case OptionNumber::IF_MATCH: {
@@ -345,7 +348,7 @@ OptionPtr makeOption(OptionNumber option_number, OptionHeaderPtr header,
   }
 }
 
-OptionPtr build(OptionPtr previous, deque<uint8_t>& udp_datagram) {
+OptionPtr build(const OptionPtr& previous, deque<uint8_t>& udp_datagram) {
   if (!udp_datagram.empty()) {
     auto header = make_shared<OptionHeader>(udp_datagram);
     OptionNumber option_number;
@@ -374,6 +377,7 @@ OptionPtr build(OptionPtr previous, deque<uint8_t>& udp_datagram) {
     return OptionPtr();
   }
 }
+// NOLINTEND(bugprone-narrowing-conversions)
 
 Options MessageDecoder::decodeOptions(vector<uint8_t>& udp_datagram) {
   Options options;
@@ -412,7 +416,7 @@ Options MessageDecoder::decodeOptions(vector<uint8_t>& udp_datagram) {
 }
 
 PayloadPtr MessageDecoder::decodePayload(
-    vector<uint8_t>& udp_datagram, Options options) {
+    vector<uint8_t>& udp_datagram, const Options& options) {
   if (!udp_datagram.empty()) {
     auto content_format_it = options.find(OptionNumber::CONTENT_FORMAT);
     logger_->trace(

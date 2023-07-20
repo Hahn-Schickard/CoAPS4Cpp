@@ -30,8 +30,8 @@ struct Client : public Socket {
    * @param response
    * @param handle_delay
    */
-  Client(const std::string& name, MessageObjectType request,
-      MessageObjectType response,
+  Client(const std::string& name, const MessageObjectType& request,
+      const MessageObjectType& response,
       std::chrono::milliseconds handle_delay = std::chrono::milliseconds(0));
 
   /**
@@ -55,21 +55,21 @@ struct Client : public Socket {
    * @param address
    * @param port
    */
-  void writeRequest(std::string address, std::size_t port);
+  void writeRequest(const std::string& address, std::size_t port);
 
   /**
    * @brief Writes a given message
    *
    * @param message
    */
-  void writeRequest(MessagePtr message);
+  void writeRequest(const MessagePtr& request);
 
   /**
    * @brief Writes a non confirmable notification
    *
    * @param message
    */
-  void writeNotification(MessagePtr message);
+  void writeNotification(const MessagePtr& notification);
 
 private:
   /**
@@ -77,7 +77,7 @@ private:
    *
    * @param message
    */
-  void handleReceived(MessagePtr message) override;
+  void handleReceived(const MessagePtr& message) override;
 
   /**
    * @brief Writes the default response to a given message. Response type is set
@@ -86,7 +86,7 @@ private:
    * @param message
    * @return MessagePtr
    */
-  MessagePtr writeResponse(MessagePtr message);
+  MessagePtr writeResponse(const MessagePtr& message);
 
   MessageObjectType request_type_;
   MessageObjectType response_type_;

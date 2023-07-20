@@ -46,12 +46,12 @@ public:
    *
    * @param value
    */
-  IfMatch(std::vector<uint8_t> value);
+  IfMatch(const std::vector<uint8_t>& value);
 
-  std::vector<uint8_t> encode() final;
-  std::string getValueAsString() final;
+  std::vector<uint8_t> encode() const final;
+  std::string getValueAsString() const final;
 
-  std::vector<uint8_t> getValue();
+  std::vector<uint8_t> getValue() const;
 };
 /** @}*/
 } // namespace CoAP

@@ -38,7 +38,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   unordered_map<size_t, promise<MessagePtr>> requests_;
   LoggerPtr logger_;
 
-  void handleResponse(MessagePtr message) {
+  void handleResponse(const MessagePtr& message) {
     auto token_hash = message->getToken()->hash();
     auto request = requests_.find(token_hash);
     if (request != requests_.end()) {
@@ -58,7 +58,7 @@ class SocketServiceRunner : public SocketServiceInterface {
   struct RequestHandler {
     RequestHandler(
         SocketServiceInterface::ApplicationCallback application_handler,
-        InboxPtr inbox, LoggerPtr logger, MessagePtr message)
+        const InboxPtr& inbox, const LoggerPtr& logger, const MessagePtr& message)
         : handler_(application_handler), inbox_(inbox), logger_(logger),
           message_(message) {
       // asio::post takes complete ownership of this object, so we need to set
@@ -85,12 +85,12 @@ class SocketServiceRunner : public SocketServiceInterface {
     MessagePtr message_;
   };
 
-  void handleRequest(MessagePtr message) {
+  void handleRequest(const MessagePtr& message) {
     asio::post(application_context_,
         RequestHandler(handler_, inbox_, logger_, move(message)));
   }
 
-  void handleIncoming(MessagePtr message) {
+  void handleIncoming(const MessagePtr& message) {
     auto message_type = message->getHeader()->getMessageType();
     if (message_type == MessageType::ACKNOWLEDGMENT ||
         message_type == MessageType::RESET) {
@@ -160,7 +160,7 @@ public:
     application_thread_->join();
   }
 
-  future<MessagePtr> request(MessagePtr message) override {
+  future<MessagePtr> request(const MessagePtr& message) override {
     if (!message->getToken()) {
       string error_msg = toString(message->getHeader()->getMessageType()) +
           " " + toString(message->getHeader()->getCodeType()) +
@@ -196,7 +196,7 @@ public:
     }
   }
 
-  void cancelRequest(MessagePtr message) override {
+  void cancelRequest(const MessagePtr& message) override {
     if (!message->getToken()) {
       string error_msg = toString(message->getHeader()->getMessageType()) +
           " " + toString(message->getHeader()->getCodeType()) +
@@ -244,7 +244,7 @@ public:
     }
   }
 
-  void respond(MessagePtr message) override {
+  void respond(const MessagePtr& message) override {
     logger_->trace("Dispatching {} Message with ID "
                    "{} and Token {} for {}:{} as a response",
         toString(message->getHeader()->getCodeType()),

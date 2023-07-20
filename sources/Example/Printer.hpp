@@ -15,16 +15,16 @@ struct Printer {
 
   ~Printer();
 
-  void printMessage(MessagePtr message, bool incoming = true);
+  void printMessage(const MessagePtr& message, bool incoming = true);
 
 private:
-  void printHeader(HeaderPtr header);
+  void printHeader(const HeaderPtr& header);
 
-  void printOption(OptionPtr option);
+  void printOption(const OptionPtr& option);
 
-  void printOptions(Options options);
+  void printOptions(const Options& options);
 
-  void printBody(PayloadPtr body);
+  void printBody(const PayloadPtr& body);
 
   std::string name_;
   std::fstream stream_;

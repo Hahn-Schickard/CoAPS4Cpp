@@ -33,12 +33,12 @@ public:
    *
    * @param value
    */
-  LocationPath(std::string value);
+  LocationPath(const std::string& value);
 
-  std::vector<uint8_t> encode() final;
-  std::string getValueAsString() final;
+  std::vector<uint8_t> encode() const final;
+  std::string getValueAsString() const final;
 
-  std::string getValue();
+  std::string getValue() const;
 };
 /** @}*/
 } // namespace CoAP

@@ -5,15 +5,15 @@ using namespace std;
 namespace CoAP {
 PlainText::PlainText() : PlainText(string()) {}
 
-PlainText::PlainText(vector<uint8_t> bytestream)
+PlainText::PlainText(const vector<uint8_t>& bytestream)
     : ContentFormatType(0), text_(bytestream.begin(), bytestream.end()) {}
 
-PlainText::PlainText(string utf_8_string)
+PlainText::PlainText(const string& utf_8_string)
     : ContentFormatType(0), text_(utf_8_string) {}
 
-string PlainText::toString() { return text_; }
+string PlainText::toString() const { return text_; }
 
-template <> PlainText decode(PayloadPtr payload) {
+template <> PlainText decode(const PayloadPtr& payload) {
   if (payload->getContentFormat()->getIndex() != 0) {
     throw WrongContentFormatTypeDecoder("Plain Text",
                                         payload->getContentFormat());
@@ -21,7 +21,7 @@ template <> PlainText decode(PayloadPtr payload) {
   return PlainText(payload->getBytes());
 }
 
-template <> PayloadPtr encode(PlainText content) {
+template <> PayloadPtr encode(const PlainText& content) {
   string buffer = content.toString();
   return make_shared<Payload>(content.getContentFormat()->getIndex(),
                               vector<uint8_t>(buffer.begin(), buffer.end()));

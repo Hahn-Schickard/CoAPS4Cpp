@@ -90,28 +90,29 @@ Option::Option(OptionNumber option_number, bool critical, bool repeatable,
   }
 }
 
-bool operator==(Option &lhs, Option &rhs) {
+bool operator==(const Option &lhs, const Option &rhs) {
   return (lhs.getOptionNumber() == rhs.getOptionNumber() &&
           lhs.encode() == rhs.encode());
 }
 
-OptionNumber Option::getOptionNumber() { return option_number_; }
+OptionNumber Option::getOptionNumber() const { return option_number_; }
 
-vector<uint8_t> Option::encode() { return vector<uint8_t>(); }
+vector<uint8_t> Option::encode() const{ return vector<uint8_t>(); }
 
-string Option::getValueAsString() { return string(); }
+string Option::getValueAsString()const { return string(); }
 
-size_t Option::size() { return option_size_; }
+size_t Option::size()const { return option_size_; }
 
-bool Option::isCritical() { return critical_; }
+bool Option::isCritical() const{ return critical_; }
 
-bool Option::isRepeatable() { return repeatable_; }
+bool Option::isRepeatable()const { return repeatable_; }
 
-bool Option::isUnsafe() { return unsafe_; }
+bool Option::isUnsafe()const { return unsafe_; }
 } // namespace CoAP
 
 namespace std {
-size_t hash<CoAP::Option>::operator()(CoAP::Option &value) const {
+// NOLINTBEGIN(readability-magic-numbers)
+size_t hash<CoAP::Option>::operator()(const CoAP::Option &value) const {
   size_t opt_number_hash =
       hash<uint16_t>{}((static_cast<uint16_t>(value.getOptionNumber())));
   auto bytes = value.encode();
@@ -122,4 +123,5 @@ size_t hash<CoAP::Option>::operator()(CoAP::Option &value) const {
   }
   return (opt_number_hash << bytes.size() * 8) | value_hash;
 }
+// NOLINTEND(readability-magic-numbers)
 } // namespace std

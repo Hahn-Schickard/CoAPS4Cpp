@@ -26,11 +26,12 @@ using namespace std;
 using namespace CoAP;
 
 TestParameter addTestParam(
-    string test_name, OptionPtr option_value, ByteArray binary_representation) {
+    const string& test_name, const  OptionPtr& option_value, const ByteArray& binary_representation) {
   return make_tuple(binary_representation, option_value, test_name);
 }
 
-const vector<TestParameter> makeTestParams() {
+// NOLINTBEGIN(readability-magic-numbers)
+vector<TestParameter> makeTestParams() {
   // To be able to build all of the options that use content format types, we
   // first need to declare them
   SupportedContentFormats::addNewContentFormatType<
@@ -164,3 +165,4 @@ const vector<TestParameter> makeTestParams() {
           ByteArray{0xd6, 0x02, 0x43, 0x75, 0x73, 0x74, 0x6f, 0x6d}));
   return result;
 }
+// NOLINTEND(readability-magic-numbers)

@@ -32,7 +32,7 @@ struct Payload {
    * @param bytes - byte array of a given order
    * @param set_byte_order - controls if given byte array is reordered
    */
-  Payload(uint16_t format_type_index, std::vector<uint8_t> bytes,
+  Payload(uint16_t format_type_index, const std::vector<uint8_t>& bytes,
       bool set_byte_order = true);
 
   /**
@@ -48,10 +48,10 @@ struct Payload {
    * @param set_byte_order - if true, converts byte array from Network Byte
    * Order into Host Byte Order
    */
-  Payload(ContentFormatPtr content_format, std::vector<uint8_t> bytes,
+  Payload(const ContentFormatPtr& content_format, const std::vector<uint8_t>& bytes,
       bool set_byte_order = true);
 
-  ContentFormatPtr getContentFormat();
+  ContentFormatPtr getContentFormat() const;
 
   std::vector<uint8_t> encode() const;
 
@@ -68,7 +68,7 @@ struct Payload {
    */
   std::vector<uint8_t> getBytes(bool as_nbo = false) const;
 
-  friend bool operator==(Payload& lhs, Payload& rhs);
+  friend bool operator==(const Payload& lhs, const Payload& rhs);
 
 private:
   ContentFormatPtr format_type_;
@@ -84,7 +84,7 @@ namespace std {
  * @ingroup  CoAP_Message
  */
 template <> struct hash<CoAP::Payload> {
-  size_t operator()(CoAP::Payload& value) const;
+  size_t operator()(const CoAP::Payload& value) const;
 };
 } // namespace std
 #endif //__COAP_MESSAGE_PAYLOAD_HPP

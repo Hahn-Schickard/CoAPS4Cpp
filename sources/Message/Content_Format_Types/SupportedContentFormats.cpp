@@ -14,7 +14,7 @@ SupportedContentFormats::getSupportedContentFormat(uint16_t index) {
   }
 }
 
-const std::map<uint16_t, std::string>
+std::map<uint16_t, std::string>
 SupportedContentFormats::getSupportedContentFormats() {
   return index_name_map_;
 }

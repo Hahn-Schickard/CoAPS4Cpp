@@ -23,7 +23,7 @@ namespace CoAP {
  */
 struct WrongContentFormatTypeDecoder : public std::domain_error {
   WrongContentFormatTypeDecoder(const std::string &expected_format_type,
-                                ContentFormatPtr actual_format_type)
+                                const ContentFormatPtr& actual_format_type)
       : std::domain_error("Expected " + expected_format_type +
                           " as content format, but payload is in " +
                           actual_format_type->getName() + " content format"),
@@ -51,9 +51,9 @@ class ContentFormatType {
 public:
   ContentFormatType();
   ContentFormatType(uint16_t content_format_type_index);
-  ContentFormatType(ContentFormatPtr content_format_type);
+  ContentFormatType(const ContentFormatPtr& content_format_type);
 
-  ContentFormatPtr getContentFormat();
+  ContentFormatPtr getContentFormat() const;
 };
 
 using ContentFormatTypePtr = std::shared_ptr<ContentFormatType>;
@@ -84,11 +84,11 @@ template <typename T> static std::string getTypeName(T type) {
   return type_name;
 }
 
-template <typename Format> Format decode(PayloadPtr payload) {
+template <typename Format> Format decode(const PayloadPtr& payload) {
   throw UnsupportedContentFormatTypeDecoder(getTypeName(Format()));
 }
 
-template <typename Format> PayloadPtr encode(Format content) {
+template <typename Format> PayloadPtr encode(const Format& content) {
   throw UnsupportedContentFormatTypeEncoder(getTypeName(Format()));
 }
 /** @}*/

@@ -7,13 +7,14 @@ using namespace HSCUL;
 namespace CoAP {
 IfMatch::IfMatch() : IfMatch(vector<uint8_t>()) {}
 
-IfMatch::IfMatch(vector<uint8_t> value)
+IfMatch::IfMatch(const vector<uint8_t>& value)
+   // NOLINTNEXTLINE(readability-magic-numbers)
     : Option(OptionNumber::IF_MATCH, true, true, false, value.size(), 8),
-      value_(move(value)) {}
+      value_(value) {}
 
-vector<uint8_t> IfMatch::encode() { return value_; }
+vector<uint8_t> IfMatch::encode() const { return value_; }
 
-string IfMatch::getValueAsString() { return hexify(value_); }
+string IfMatch::getValueAsString() const { return hexify(value_); }
 
-vector<uint8_t> IfMatch::getValue() { return value_; }
+vector<uint8_t> IfMatch::getValue() const { return value_; }
 } // namespace CoAP

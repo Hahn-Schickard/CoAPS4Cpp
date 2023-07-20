@@ -6,6 +6,7 @@
 using namespace CoAP;
 using namespace std;
 
+// NOLINTBEGIN(readability-magic-numbers)
 namespace CoAP {
 namespace ContentFormatEncodings {
 using LwM2M_TLV = ContentFormatEncoding<11542, decltype("LwM2M TLV"_name)>;
@@ -17,7 +18,7 @@ TEST(MessageDecoderTests, canDecode) {
       ContentFormatEncodings::LwM2M_TLV>();
 
   MessagePtr expected;
-  auto ip = "0.0.0.0";
+  auto ip = string("0.0.0.0");
   auto port = 5683;
   {
     auto message_builder = make_unique<MessageBuilder>(ip, port);
@@ -130,3 +131,4 @@ TEST(MessageDecoderTests, canDecode) {
     }
   }
 }
+// NOLINTEND(readability-magic-numbers)

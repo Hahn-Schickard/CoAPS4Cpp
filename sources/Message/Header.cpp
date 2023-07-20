@@ -142,8 +142,8 @@ uint16_t generateMessageID() {
   random_device randomization_device;
   mt19937 generator(randomization_device());
 
-  uniform_int_distribution<> random_number_pool_(0, MAX_MESSAGE_ID);
-  return random_number_pool_(generator);
+  uniform_int_distribution<> random_number_pool(0, MAX_MESSAGE_ID);
+  return random_number_pool(generator);
 }
 
 Header::Header(MessageType type, uint8_t token_length, CodeType code_type)
@@ -160,6 +160,7 @@ Header::Header(MessageType type, uint8_t token_length, CodeType code_type,
   }
 }
 
+ // NOLINTBEGIN(readability-magic-numbers)
 uint64_t Header::hash() const {
   uint64_t result = 0;
   result |= static_cast<uint64_t>(type_) << 32;
@@ -191,6 +192,7 @@ vector<uint8_t> Header::encode() const {
 
   return result;
 }
+// NOLINTEND(readability-magic-numbers)
 
 MessageType Header::getMessageType() const { return type_; }
 

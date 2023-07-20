@@ -6,14 +6,14 @@ using namespace HSCUL;
 namespace CoAP {
 LocationQuery::LocationQuery() : LocationQuery(string()) {}
 
-LocationQuery::LocationQuery(string value)
+LocationQuery::LocationQuery(const string& value)
     : Option(OptionNumber::LOCATION_QUERY, false, true, false, value.size(),
-             255),
-      value_(move(value)) {}
+             255), // NOLINT(readability-magic-numbers)
+      value_(value) {}
 
-vector<uint8_t> LocationQuery::encode() { return toBytes(value_); }
+vector<uint8_t> LocationQuery::encode() const { return toBytes(value_); }
 
-string LocationQuery::getValueAsString() { return value_; }
+string LocationQuery::getValueAsString() const { return value_; }
 
-string LocationQuery::getValue() { return value_; }
+string LocationQuery::getValue() const { return value_; }
 } // namespace CoAP

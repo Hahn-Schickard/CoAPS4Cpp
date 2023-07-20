@@ -7,6 +7,7 @@
 using namespace CoAP;
 using namespace std;
 
+// NOLINTBEGIN(readability-magic-numbers)
 Configuration makeConfig(unsigned int port) {
   return Configuration{.address_ = nullopt, .ipv6_ = false, .port_ = port};
 }
@@ -119,3 +120,4 @@ TEST(ConfigDeserializerTests, port6666Standard) {
     expectEquals(tested, expected);
   }
 }
+// NOLINTEND(readability-magic-numbers)

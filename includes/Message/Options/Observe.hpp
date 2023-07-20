@@ -63,12 +63,12 @@ public:
    *
    * @param bytes
    */
-  Observe(std::vector<uint8_t> value);
+  Observe(const std::vector<uint8_t>& value);
 
-  std::vector<uint8_t> encode() final;
-  std::string getValueAsString() final;
+  std::vector<uint8_t> encode() const final;
+  std::string getValueAsString() const final;
 
-  uint32_t getValue();
+  uint32_t getValue() const;
 };
 
 using ObservePtr = std::shared_ptr<Observe>;
@@ -87,12 +87,12 @@ using ObservePtr = std::shared_ptr<Observe>;
  *
  * @param cashed
  * @param cash_timestamp
- * @param incomming
- * @param incomming_timestamp
+ * @param incoming
+ * @param incoming_timestamp
  * @return ObservePtr
  */
-ObservePtr freshest(ObservePtr cashed, time_t cash_timestamp,
-                    ObservePtr incomming, time_t incomming_timestamp);
+ObservePtr freshest(const ObservePtr& cashed, time_t cash_timestamp,
+                    const ObservePtr& incoming, time_t incoming_timestamp);
 
 /** @}*/
 } // namespace CoAP

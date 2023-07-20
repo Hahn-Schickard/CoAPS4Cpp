@@ -1,19 +1,24 @@
 Checks: >
   -*,
   bugprone-*,
+  -bugprone-easily-swappable-parameters,
   cert-*,
+  -cert-dcl58-cpp,
   clang-analyzer-*,
   modernize-*,
   -modernize-use-trailing-return-type,
   -modernize-avoid-bind,
   -modernize-use-nodiscard,
   -modernize-return-braced-init-list,
+  -modernize-pass-by-value,
+  -modernize-concat-nested-namespaces,
   performance-*,
   portability-*,
   readability-*,
   -readability-else-after-return,
   -readability-named-parameter,
   -readability-identifier-length,
+  -readability-convert-member-functions-to-static,
   -readability-uppercase-literal*
 CheckOptions:
  - { key: readability-function-cognitive-complexity.IgnoreMacros,       value: true             }

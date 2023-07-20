@@ -156,7 +156,7 @@ public:
    *
    * @return std::map<uint16_t, std::string>
    */
-  static const std::map<uint16_t, std::string> getSupportedContentFormats();
+  static std::map<uint16_t, std::string> getSupportedContentFormats();
 };
 /** @}*/
 } // namespace CoAP

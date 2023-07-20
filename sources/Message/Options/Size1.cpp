@@ -15,14 +15,14 @@ Size1::Size1(size_t value)
   }
 }
 
-Size1::Size1(vector<uint8_t> value)
+Size1::Size1(const vector<uint8_t>& value)
     : Size1(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
-vector<uint8_t> Size1::encode() {
+vector<uint8_t> Size1::encode()const {
   return toBytes(value_, option_size_, ByteOrder::NetworkByteOrder);
 }
 
-string Size1::getValueAsString() { return to_string(value_); }
+string Size1::getValueAsString() const{ return to_string(value_); }
 
-uint32_t Size1::getValue() { return value_; }
+uint32_t Size1::getValue() const{ return value_; }
 } // namespace CoAP

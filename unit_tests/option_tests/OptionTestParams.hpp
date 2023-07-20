@@ -13,7 +13,7 @@ using TestParameter = std::tuple<ByteArray, // Binary UDP representation
     std::string // test parameter name
     >;
 
-const std::vector<TestParameter> makeTestParams();
+std::vector<TestParameter> makeTestParams();
 
 struct OptionTestNameGenerator {
   std::string operator()(

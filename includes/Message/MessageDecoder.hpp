@@ -41,8 +41,9 @@ struct MessageDecoder {
    * @param udp_datagram
    * @return MessagePtr
    */
-  MessagePtr decodeMessage(const HeaderPtr& header, const std::string& sender_address,
-      size_t sender_port, std::vector<uint8_t>& udp_datagram);
+  MessagePtr decodeMessage(const HeaderPtr& header,
+      const std::string& sender_address, size_t sender_port,
+      std::vector<uint8_t>& udp_datagram);
 
   /**
    * @brief Extracts the requested size of a CoAP Token from a given UDP
@@ -89,7 +90,8 @@ struct MessageDecoder {
    * @param options
    * @return PayloadPtr
    */
-  PayloadPtr decodePayload(std::vector<uint8_t>& udp_datagram, const Options& options);
+  PayloadPtr decodePayload(
+      std::vector<uint8_t>& udp_datagram, const Options& options);
 
 private:
   HaSLI::LoggerPtr logger_;

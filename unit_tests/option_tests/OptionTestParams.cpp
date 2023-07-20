@@ -25,8 +25,8 @@
 using namespace std;
 using namespace CoAP;
 
-TestParameter addTestParam(
-    const string& test_name, const  OptionPtr& option_value, const ByteArray& binary_representation) {
+TestParameter addTestParam(const string& test_name,
+    const OptionPtr& option_value, const ByteArray& binary_representation) {
   return make_tuple(binary_representation, option_value, test_name);
 }
 

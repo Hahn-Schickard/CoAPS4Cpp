@@ -5,7 +5,8 @@ using namespace std;
 
 namespace CoAP {
 
-MessageBuilder::MessageBuilder(const string& address_ip, unsigned int address_port)
+MessageBuilder::MessageBuilder(
+    const string& address_ip, unsigned int address_port)
     : ip_(address_ip), port_(address_port) {}
 
 MessageBuilder::NonemptyTokenPtr MessageBuilder::addToken(
@@ -20,7 +21,9 @@ MessageBuilder::NonemptyTokenPtr MessageBuilder::addToken(
   return NonemptyTokenPtr(token_);
 }
 
-void MessageBuilder::addToken(const NonemptyTokenPtr& token) { token_ = token.base(); }
+void MessageBuilder::addToken(const NonemptyTokenPtr& token) {
+  token_ = token.base();
+}
 
 void MessageBuilder::addToken(const TokenPtr& token) {
   addToken(NonemptyTokenPtr(token));
@@ -82,7 +85,8 @@ void MessageBuilder::addOptions(const Options& options) {
   options_.insert(options.begin(), options.end());
 }
 
-OptionPtr MessageBuilder::addOption(OptionNumber option_number, const string& value) {
+OptionPtr MessageBuilder::addOption(
+    OptionNumber option_number, const string& value) {
   auto option = build(option_number, value);
   options_ += option;
   return option;
@@ -114,7 +118,8 @@ void MessageBuilder::addPayload(const PayloadPtr& payload) {
 }
 
 MessageBuilder::NonemptyPayloadPtr MessageBuilder::addPayload(
-    uint16_t format_type_index, const vector<uint8_t>& bytes, bool set_byte_order) {
+    uint16_t format_type_index, const vector<uint8_t>& bytes,
+    bool set_byte_order) {
   payload_ = make_shared<Payload>(format_type_index, bytes, set_byte_order);
   return NonemptyPayloadPtr(payload_);
 }
@@ -126,7 +131,7 @@ MessageBuilder::NonemptyPayloadPtr MessageBuilder::addPayload(
   return NonemptyPayloadPtr(payload_);
 }
 
-MessagePtr MessageBuilder::getResult(){
+MessagePtr MessageBuilder::getResult() {
   if (!token_) {
     token_ = make_shared<Token>();
   }

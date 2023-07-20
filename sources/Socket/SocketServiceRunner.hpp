@@ -58,7 +58,8 @@ class SocketServiceRunner : public SocketServiceInterface {
   struct RequestHandler {
     RequestHandler(
         SocketServiceInterface::ApplicationCallback application_handler,
-        const InboxPtr& inbox, const LoggerPtr& logger, const MessagePtr& message)
+        const InboxPtr& inbox, const LoggerPtr& logger,
+        const MessagePtr& message)
         : handler_(application_handler), inbox_(inbox), logger_(logger),
           message_(message) {
       // asio::post takes complete ownership of this object, so we need to set

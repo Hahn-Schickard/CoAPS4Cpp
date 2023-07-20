@@ -91,7 +91,8 @@ HeaderPtr MessageDecoder::decodeHeader(vector<uint8_t>& udp_datagram) {
 }
 
 MessagePtr MessageDecoder::decodeMessage(const HeaderPtr& header,
-    const string& sender_address, size_t sender_port, vector<uint8_t>& udp_datagram) {
+    const string& sender_address, size_t sender_port,
+    vector<uint8_t>& udp_datagram) {
   logger_->trace("Decoding message {} {} {} from {}:{}",
       to_string(header->getMessageID()), toString(header->getMessageType()),
       toString(header->getCodeType()), sender_address, to_string(sender_port));

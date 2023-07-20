@@ -48,8 +48,8 @@ struct Payload {
    * @param set_byte_order - if true, converts byte array from Network Byte
    * Order into Host Byte Order
    */
-  Payload(const ContentFormatPtr& content_format, const std::vector<uint8_t>& bytes,
-      bool set_byte_order = true);
+  Payload(const ContentFormatPtr& content_format,
+      const std::vector<uint8_t>& bytes, bool set_byte_order = true);
 
   ContentFormatPtr getContentFormat() const;
 

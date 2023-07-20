@@ -29,9 +29,11 @@ namespace CoAP {
  */
 struct Message {
   Message() = default;
-  Message(const std::string& address_ip, unsigned int address_port, const HeaderPtr& header);
-  Message(const std::string& address_ip, unsigned int address_port, const TokenPtr& token,
-      const HeaderPtr& header, const Options& options, const PayloadPtr& payload);
+  Message(const std::string& address_ip, unsigned int address_port,
+      const HeaderPtr& header);
+  Message(const std::string& address_ip, unsigned int address_port,
+      const TokenPtr& token, const HeaderPtr& header, const Options& options,
+      const PayloadPtr& payload);
 
   /**
    * @brief Creates a udp datagram from the current message, byte order is set

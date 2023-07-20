@@ -10,15 +10,17 @@ using namespace HSCUL;
 namespace CoAP {
 static constexpr uint8_t PAYLOAD_MARKER = 0xFF;
 
-Message::Message(const string& address_ip, unsigned int address_port, const HeaderPtr& header)
+Message::Message(const string& address_ip, unsigned int address_port,
+    const HeaderPtr& header)
     : address_ip_(address_ip), address_port_(address_port), header_(header) {}
 
-Message::Message(const string& address_ip, unsigned int address_port, const TokenPtr& token,
-    const HeaderPtr& header, const Options& options, const PayloadPtr& payload)
+Message::Message(const string& address_ip, unsigned int address_port,
+    const TokenPtr& token, const HeaderPtr& header, const Options& options,
+    const PayloadPtr& payload)
     : address_ip_(address_ip), address_port_(address_port), token_(token),
       header_(header), options_(options), payload_(payload) {}
 
-vector<uint8_t> Message::toPacket() const{
+vector<uint8_t> Message::toPacket() const {
   auto result = header_->encode();
 
   if ((header_->getTokenLength() != 0)) {
@@ -31,15 +33,16 @@ vector<uint8_t> Message::toPacket() const{
 
   if (payload_) {
     vector<uint8_t> payload = payload_->encode();
-    if (!options_.empty()){
-      result.push_back(PAYLOAD_MARKER);}
+    if (!options_.empty()) {
+      result.push_back(PAYLOAD_MARKER);
+    }
     result.insert(result.end(), payload.begin(), payload.end());
   }
 
   return result;
 }
 
-string Message::toHexString() const{
+string Message::toHexString() const {
   auto datagram = toPacket();
   return HSCUL::hexify(datagram);
 }

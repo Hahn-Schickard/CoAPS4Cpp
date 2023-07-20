@@ -6,13 +6,13 @@ using namespace std;
 using namespace HSCUL;
 
 namespace CoAP {
-Payload::Payload(
-    uint16_t format_type_index, const vector<uint8_t>& bytes, bool set_byte_order)
+Payload::Payload(uint16_t format_type_index, const vector<uint8_t>& bytes,
+    bool set_byte_order)
     : Payload(make_shared<ContentFormat>(format_type_index), bytes,
           set_byte_order) {}
 
-Payload::Payload(
-    const ContentFormatPtr& content_format, const vector<uint8_t>& bytes, bool set_byte_order)
+Payload::Payload(const ContentFormatPtr& content_format,
+    const vector<uint8_t>& bytes, bool set_byte_order)
     : format_type_(content_format) {
   if (set_byte_order) {
     byte_pack_ = setByteOrder(bytes, ByteOrder::NetworkByteOrder);

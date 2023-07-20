@@ -192,7 +192,8 @@ struct MessageBuilder {
    * @param value
    * @return OptionPtr - Created Option
    */
-  OptionPtr addOption(OptionNumber option_number, const std::vector<uint8_t>& value);
+  OptionPtr addOption(
+      OptionNumber option_number, const std::vector<uint8_t>& value);
 
   /**
    * @brief Expands current CoAP Option pack by creating a new CoAP option based
@@ -261,7 +262,7 @@ struct MessageBuilder {
    * @return NonemptyPayloadPtr - Encoded Payload
    */
   NonemptyPayloadPtr addPayload(uint16_t format_type_index,
-     const std::vector<uint8_t>& bytes, bool set_byte_order = true);
+      const std::vector<uint8_t>& bytes, bool set_byte_order = true);
 
   /**
    * @brief Creates and assigns a CoAP Payload to the message. Overrides any

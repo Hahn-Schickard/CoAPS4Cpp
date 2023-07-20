@@ -160,7 +160,7 @@ Header::Header(MessageType type, uint8_t token_length, CodeType code_type,
   }
 }
 
- // NOLINTBEGIN(readability-magic-numbers)
+// NOLINTBEGIN(readability-magic-numbers)
 uint64_t Header::hash() const {
   uint64_t result = 0;
   result |= static_cast<uint64_t>(type_) << 32;

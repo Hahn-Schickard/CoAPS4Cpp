@@ -131,9 +131,8 @@ see https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.6 */
   RELEASE =
       0xE4, /*!< RFC8323 RELEASE class 7.04, see
                https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
-  ABORT =
-      0xE5, /*!< RFC8323 ABORT class 7.05, see
-               https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
+  ABORT = 0xE5, /*!< RFC8323 ABORT class 7.05, see
+                   https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
   UNHANDLED /*!< Fallback value, DO NOT USE */
 };
 

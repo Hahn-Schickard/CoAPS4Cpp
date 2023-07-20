@@ -7,7 +7,7 @@ using namespace std;
 
 using TestParameter = pair<string, CoRE_Links>;
 
-//NOLINTBEGIN(readability-identifier-naming)
+// NOLINTBEGIN(readability-identifier-naming)
 class CoRE_Link_Passing_Tests : public testing::TestWithParam<TestParameter> {};
 
 TEST_P(CoRE_Link_Passing_Tests, canBuild) {
@@ -122,7 +122,7 @@ TestParameter lwm2m_anjay() {
 
   return make_pair(raw_core_link, links);
 }
-//NOLINTEND(readability-identifier-naming)
+// NOLINTEND(readability-identifier-naming)
 
 INSTANTIATE_TEST_SUITE_P(Buildable, CoRE_Link_Passing_Tests,
     testing::Values(

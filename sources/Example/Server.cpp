@@ -8,7 +8,8 @@ using namespace std;
 using namespace CoAP_Example;
 using namespace HaSLI;
 
-MessagePtr buildRequest(const string& address, size_t port, const MessageObjectType& type) {
+MessagePtr buildRequest(
+    const string& address, size_t port, const MessageObjectType& type) {
   auto builder = make_unique<MessageBuilder>(address, port);
 
   builder->addHeader(
@@ -95,7 +96,7 @@ void Server::writeRequest(const MessagePtr& request) {
 }
 
 void Server::writeCancelableRequest(
-    const string &receiver_ip, unsigned int receiver_port) {
+    const string& receiver_ip, unsigned int receiver_port) {
   auto request = buildRequest(
       receiver_ip, receiver_port, makeCancelableDownstreamRequest());
 

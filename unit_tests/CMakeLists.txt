@@ -4,24 +4,35 @@ set(THIS Unit_Tests_Runner)
 
 file(GLOB Socket_Config_Test_Suite "${CMAKE_CURRENT_LIST_DIR}/config_tests/*")
 file(GLOB Content_Format_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/content_format_tests/*")
-file(GLOB Option_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/option_tests/*")
 file(GLOB Message_Decoder_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/message_decoder_tests/*")
+file(GLOB Option_Tests_Suite "${CMAKE_CURRENT_LIST_DIR}/option_tests/*")
 
+#@+ ====================== User TEST_SUITES configuration ==========================
+list(APPEND TEST_SUITES
+                       ${Socket_Config_Test_Suite}
+                       ${Content_Format_Tests_Suite}
+                       ${Option_Tests_Suite}
+                       ${Message_Decoder_Tests_Suite}
+)
+#@- ========================= END OF USER CONFIGURATION ============================
 
 find_package(GTest REQUIRED)
 
 add_executable(${THIS})
 target_sources(${THIS} PRIVATE
                        "testRunner.cpp"
-                       ${Socket_Config_Test_Suite}
-                       ${Content_Format_Tests_Suite}
-                       ${Option_Tests_Suite}
-                       ${Message_Decoder_Tests_Suite}
+                       ${TEST_SUITES}
 )
 
-target_link_libraries(${THIS} PUBLIC
-                              GTest::gtest
+#@+ ==================== User TEST_DEPENDCIES configuration =======================
+list(APPEND TEST_DEPENDCIES
                               ${PROJECT_NAME}_Socket
+)
+#@- ========================= END OF USER CONFIGURATION ===========================
+
+target_link_libraries(${THIS} PUBLIC
+                              ${TEST_DEPENDCIES}
+                              GTest::gtest
 )
 
 add_test(

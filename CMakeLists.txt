@@ -43,18 +43,14 @@ include(compiler_settings)
 #@- ======================== END OF USER CONFIGURATION ============================
 
 #@+ ======================== User PACKAGES configuration ===========================
-list(APPEND DEPENDENCIES_LIST
-            asio
-            nlohmann_json
-            HaSLL
-            HSCUL
-            Nonempty_Pointer
-            Threadsafe_Containers
-            Threads
-)
+find_package(asio REQUIRED)
+find_package(nlohmann_json REQUIRED)
+find_package(HaSLL REQUIRED)
+find_package(HSCUL REQUIRED)
+find_package(Nonempty_Pointer REQUIRED)
+find_package(Threadsafe_Containers REQUIRED)
+find_package(Threads REQUIRED)
 #@- ========================= END OF USER CONFIGURATION ============================
-
-FIND_INSTALLED_DEPENDENCIES("${DEPENDENCIES_LIST}")
 
 #@+ ====================== User CMAKE_OPTIONS configuration ========================
 # User defined options and cmake variables are set here
@@ -66,27 +62,3 @@ if(RUN_TESTS)
         add_subdirectory(unit_tests)
 endif()
 
-#@+ ====================== User CMAKE configuration =========================
-# General user defined CMake configurtaions are set here
-#@- ===================== END OF USER CONFIGURATION =========================
-
-WRITE_PKG_CONFIG_IN_FILE(${PROJECT_NAME})
-
-include(CMakePackageConfigHelpers)
-
-configure_package_config_file(
-  "${PROJECT_SOURCE_DIR}/${PROJECT_NAME}Config.cmake.in"
-  "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
-  INSTALL_DESTINATION ${THIS_PACKAGE_NAME}/
-)
-
-install(EXPORT ${PROJECT_NAME}Targets
-        FILE ${PROJECT_NAME}Targets.cmake
-        NAMESPACE ${PROJECT_NAME}::
-        DESTINATION ${CMAKE_INSTALL_PREFIX}
-)
-
-install(FILES
-        ${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
-        DESTINATION ${CMAKE_INSTALL_PREFIX}
-)

@@ -55,7 +55,7 @@ class PackageConan(ConanFile):
         self.requires("nlohmann_json/3.11.1")
         self.requires("hscul/[~0.3]@hahn-schickard/stable", headers=True,
                       libs=True, transitive_headers=True, transitive_libs=True)
-        self.requires("hasll/[~0.3]@hahn-schickard/stable", headers=True,
+        self.requires("hasll/[~0.4]@hahn-schickard/stable", headers=True,
                       libs=True, transitive_headers=True, transitive_libs=True)
         self.requires(
             "threadsafe_containers/[~0.8]@hahn-schickard/stable", headers=True, transitive_headers=True)

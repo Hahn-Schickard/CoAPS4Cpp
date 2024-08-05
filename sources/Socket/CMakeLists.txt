@@ -27,6 +27,13 @@ target_link_libraries(${MODULE_NAME} PUBLIC
                               asio::asio
 )
 
+if(WIN32)
+    target_link_libraries(${MODULE_NAME} PUBLIC
+                                    wsock32 
+                                    ws2_32
+                         )
+endif()                         
+
 target_include_directories(${MODULE_NAME} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Socket>
                            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>

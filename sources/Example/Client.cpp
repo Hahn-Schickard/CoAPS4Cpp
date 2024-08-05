@@ -5,7 +5,7 @@
 #include <thread>
 
 using namespace std;
-using namespace HaSLI;
+using namespace HaSLL;
 using namespace CoAP_Example;
 
 // NOLINTBEGIN(readability-magic-numbers)
@@ -21,13 +21,12 @@ Client::Client(const std::string& name, const MessageObjectType& request,
 
 void Client::handleReceived(const MessagePtr& message) {
   if (delay_ > chrono::milliseconds(0)) {
-    logger_->log(
-        SeverityLevel::INFO, "Sleeping for {} miliseconds", delay_.count());
+    logger_->info("Sleeping for {} miliseconds", delay_.count());
     this_thread::sleep_for(delay_);
   }
 
   if (message) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
+    logger_->info("Received a {} {} to {}:{} with ID {}",
         toString(message->getHeader()->getMessageType()),
         toString(message->getHeader()->getCodeType()), message->getAddressIP(),
         message->getAddressPort(), message->getHeader()->getMessageID());
@@ -38,14 +37,14 @@ void Client::handleReceived(const MessagePtr& message) {
             auto response = writeResponse(message);
             if (response) {
               try {
-                logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
+                logger_->info("Sending Response to {}:{}",
                     response->getAddressIP(), response->getAddressPort());
                 printer_->printMessage(response, false);
                 respond(response);
-                logger_->log(SeverityLevel::INFO, "Response sent to {}:{}",
+                logger_->info("Response sent to {}:{}",
                     response->getAddressIP(), response->getAddressPort());
               } catch (const exception& ex) {
-                logger_->log(SeverityLevel::CRITICAL,
+                logger_->critical(
                     "Caught an unhandled exception: {}", ex.what());
               }
             }
@@ -54,12 +53,12 @@ void Client::handleReceived(const MessagePtr& message) {
           .detach();
     }
   } else {
-    logger_->log(SeverityLevel::ERROR, "Received an empty message!");
+    logger_->error("Received an empty message!");
   }
 }
 
 MessagePtr Client::writeResponse(const MessagePtr& message) {
-  logger_->log(SeverityLevel::INFO, "Generating a response to {}:{} with ID {}",
+  logger_->info("Generating a response to {}:{} with ID {}",
       message->getAddressIP(), message->getAddressPort(),
       message->getHeader()->getMessageID());
 
@@ -112,7 +111,7 @@ void Client::writeRequest(const std::string& address, std::size_t port) {
 
   auto response = response_future.get();
   if (response) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
+    logger_->info("Received a {} {} to {}:{} with ID {}",
         toString(response->getHeader()->getMessageType()),
         toString(response->getHeader()->getCodeType()),
         response->getAddressIP(), response->getAddressPort(),
@@ -122,7 +121,7 @@ void Client::writeRequest(const std::string& address, std::size_t port) {
 }
 
 void Client::writeRequest(const MessagePtr& request) {
-  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
+  logger_->info("Sending a {} {} to {}:{} with ID {}",
       toString(request->getHeader()->getMessageType()),
       toString(request->getHeader()->getCodeType()), request->getAddressIP(),
       request->getAddressPort(), request->getHeader()->getMessageID());
@@ -131,7 +130,7 @@ void Client::writeRequest(const MessagePtr& request) {
 
   auto response = response_future.get();
   if (response) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
+    logger_->info("Received a {} {} to {}:{} with ID {}",
         toString(response->getHeader()->getMessageType()),
         toString(response->getHeader()->getCodeType()),
         response->getAddressIP(), response->getAddressPort(),
@@ -141,7 +140,7 @@ void Client::writeRequest(const MessagePtr& request) {
 }
 
 void Client::writeNotification(const MessagePtr& notification) {
-  logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
+  logger_->info("Sending a {} {} to {}:{} with ID {}",
       toString(notification->getHeader()->getMessageType()),
       toString(notification->getHeader()->getCodeType()),
       notification->getAddressIP(), notification->getAddressPort(),

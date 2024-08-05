@@ -86,7 +86,7 @@ private:
   MessageObjectType response_type_;
   std::unique_ptr<Printer> printer_;
   std::chrono::milliseconds delay_;
-  HaSLI::LoggerPtr logger_;
+  HaSLL::LoggerPtr logger_;
 };
 
 }; // namespace CoAP_Example

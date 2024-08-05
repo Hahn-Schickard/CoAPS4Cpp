@@ -10,7 +10,7 @@
 
 using namespace std;
 using namespace asio;
-using namespace HaSLI;
+using namespace HaSLL;
 using asio::ip::udp;
 
 namespace CoAP {

@@ -29,7 +29,7 @@
 
 using namespace std;
 using namespace HSCUL;
-using namespace HaSLI;
+using namespace HaSLL;
 
 namespace CoAP {
 

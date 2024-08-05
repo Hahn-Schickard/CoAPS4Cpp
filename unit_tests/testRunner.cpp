@@ -1,5 +1,4 @@
 #include "HaSLL/LoggerManager.hpp"
-#include "HaSLL/SPD_LoggerRepository.hpp"
 #include "SupportedContentFormats.hpp"
 #include "gtest/gtest.h"
 
@@ -8,8 +7,7 @@ using namespace HaSLL;
 
 int main(int argc, char** argv) {
   testing::InitGoogleTest(&argc, argv);
-  auto repo = std::make_shared<SPD_LoggerRepository>();
-  LoggerManager::initialise(repo);
+  LoggerManager::initialise(makeDefaultRepository());
   SupportedContentFormats::addNewContentFormatType<
       ContentFormatEncodings::PlainText>();
   SupportedContentFormats::addNewContentFormatType<

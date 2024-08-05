@@ -6,7 +6,7 @@
 
 using namespace std;
 using namespace CoAP_Example;
-using namespace HaSLI;
+using namespace HaSLL;
 
 MessagePtr buildRequest(
     const string& address, size_t port, const MessageObjectType& type) {
@@ -39,13 +39,12 @@ Server::Server(const string& name, const MessageObjectType& request,
 
 void Server::handleReceived(const MessagePtr& message) {
   if (delay_ > chrono::milliseconds(0)) {
-    logger_->log(
-        SeverityLevel::INFO, "Sleeping for {} miliseconds", delay_.count());
+    logger_->info("Sleeping for {} miliseconds", delay_.count());
     this_thread::sleep_for(delay_);
   }
 
   if (message) {
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
+    logger_->info("Received a {} {} to {}:{} with ID {}",
         toString(message->getHeader()->getMessageType()),
         toString(message->getHeader()->getCodeType()), message->getAddressIP(),
         message->getAddressPort(), message->getHeader()->getMessageID());
@@ -59,24 +58,23 @@ void Server::handleReceived(const MessagePtr& message) {
       auto response = writeResponse(message);
       if (response) {
         try {
-          logger_->log(SeverityLevel::INFO, "Sending Response to {}:{}",
-              response->getAddressIP(), response->getAddressPort());
+          logger_->info("Sending Response to {}:{}", response->getAddressIP(),
+              response->getAddressPort());
           printer_->printMessage(response, false);
           respond(response);
         } catch (const exception& ex) {
-          logger_->log(SeverityLevel::CRITICAL,
-              "Caught an unhandled exception: {}", ex.what());
+          logger_->critical("Caught an unhandled exception: {}", ex.what());
         }
       }
     }
   } else {
-    logger_->log(SeverityLevel::ERROR, "Received an empty message!");
+    logger_->error("Received an empty message!");
   }
 }
 
 void Server::writeRequest(const MessagePtr& request) {
   if (request) {
-    logger_->log(SeverityLevel::INFO, "Sending a {} {} to {}:{} with ID {}",
+    logger_->info("Sending a {} {} to {}:{} with ID {}",
         toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), request->getHeader()->getMessageID());
@@ -84,7 +82,7 @@ void Server::writeRequest(const MessagePtr& request) {
     auto response_future = this->request(request);
 
     auto response = response_future.get();
-    logger_->log(SeverityLevel::INFO, "Received a {} {} to {}:{} with ID {}",
+    logger_->info("Received a {} {} to {}:{} with ID {}",
         toString(response->getHeader()->getMessageType()),
         toString(response->getHeader()->getCodeType()),
         response->getAddressIP(), response->getAddressPort(),
@@ -100,8 +98,7 @@ void Server::writeCancelableRequest(
   auto request = buildRequest(
       receiver_ip, receiver_port, makeCancelableDownstreamRequest());
 
-  logger_->log(SeverityLevel::INFO,
-      "Sending a cancelable {} {} to {}:{} with ID {}",
+  logger_->info("Sending a cancelable {} {} to {}:{} with ID {}",
       toString(request->getHeader()->getMessageType()),
       toString(request->getHeader()->getCodeType()), request->getAddressIP(),
       request->getAddressPort(), request->getHeader()->getMessageID());
@@ -110,28 +107,26 @@ void Server::writeCancelableRequest(
   auto response_future = this->request(request);
   this_thread::sleep_for(10us);
   try {
-    logger_->log(SeverityLevel::TRACE, "Canceling {} {} for {}:{} with id {} ",
+    logger_->trace("Canceling {} {} for {}:{} with id {} ",
         toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), request->getHeader()->getMessageID());
     this->cancelRequest(request);
   } catch (const exception& ex) {
-    logger_->log(
-        SeverityLevel::ERROR, "Failed to cancel a request: {}", ex.what());
+    logger_->error("Failed to cancel a request: {}", ex.what());
   }
 
   try {
     auto response = response_future.get();
     printer_->printMessage(response);
   } catch (RequestCanceled& canceled) {
-    logger_->log(SeverityLevel::INFO, "{} {} to {}:{} Message {} was canceled",
+    logger_->info("{} {} to {}:{} Message {} was canceled",
         toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), request->getHeader()->getMessageID());
   } catch (const exception& ex) {
-    logger_->log(SeverityLevel::ERROR,
-        "Encountered an error while handling {} {} response from "
-        "{}:{}. Exception: {}",
+    logger_->error("Encountered an error while handling {} {} response from "
+                   "{}:{}. Exception: {}",
         toString(request->getHeader()->getMessageType()),
         toString(request->getHeader()->getCodeType()), request->getAddressIP(),
         request->getAddressPort(), ex.what());
@@ -139,7 +134,7 @@ void Server::writeCancelableRequest(
 }
 
 MessagePtr Server::writeResponse(const MessagePtr& message) {
-  logger_->log(SeverityLevel::INFO, "Generating a response to {}:{} Message {}",
+  logger_->info("Generating a response to {}:{} Message {}",
       message->getAddressIP(), message->getAddressPort(),
       message->getHeader()->getMessageID());
 

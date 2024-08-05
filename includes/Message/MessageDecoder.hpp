@@ -94,7 +94,7 @@ struct MessageDecoder {
       std::vector<uint8_t>& udp_datagram, const Options& options);
 
 private:
-  HaSLI::LoggerPtr logger_;
+  HaSLL::LoggerPtr logger_;
 };
 } // namespace CoAP
 

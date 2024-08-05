@@ -1,6 +1,5 @@
 #include "Client.hpp"
 #include "HaSLL/LoggerManager.hpp"
-#include "HaSLL/SPD_LoggerRepository.hpp"
 #include "Server.hpp"
 
 #include <chrono>
@@ -16,8 +15,8 @@ using namespace std;
 
 int main() {
   try {
-    auto repo = make_shared<SPD_LoggerRepository>("config/loggerConfig.json");
-    LoggerManager::initialise(repo);
+    LoggerManager::initialise(
+        makeDefaultRepository("config/loggerConfig.json"));
     auto logger = LoggerManager::registerLogger("Example_Runner");
 
     cout << "CoAPS4Cpp Ping-Pong example" << endl;
@@ -83,14 +82,14 @@ int main() {
     unique_ptr<Server> server;
     unique_ptr<Client> client;
     try {
-      logger->log(SeverityLevel::INFO, "Instantiating CoAP Sockets!");
+      logger->info("Instantiating CoAP Sockets!");
       server = make_unique<Server>("Server");
       client = make_unique<Client>("Client");
 
       server->start();
       client->start();
       cout << "Started CoAP Server and Client!" << endl;
-      logger->log(SeverityLevel::INFO, "Started CoAP Server and Client!");
+      logger->info("Started CoAP Server and Client!");
 
       try {
         auto client_request_future = async(
@@ -114,21 +113,21 @@ int main() {
       if (server) {
         server->stop();
         cout << "CoAP Server was stopped!" << endl;
-        logger->log(SeverityLevel::INFO, "CoAP Server was stopped!");
+        logger->info("CoAP Server was stopped!");
         server.reset();
         cout << "CoAP Server was destroyed!" << endl;
-        logger->log(SeverityLevel::INFO, "CoAP Server was destroyed!");
+        logger->info("CoAP Server was destroyed!");
       }
       if (client) {
         client->stop();
         cout << "CoAP Client was stopped!" << endl;
-        logger->log(SeverityLevel::INFO, "CoAP Client was stopped!");
+        logger->info("CoAP Client was stopped!");
         client.reset();
         cout << "CoAP Client was destroyed!" << endl;
-        logger->log(SeverityLevel::INFO, "CoAP Client was destroyed!");
+        logger->info("CoAP Client was destroyed!");
       }
     } catch (const exception& e) {
-      logger->log(SeverityLevel::ERROR, "Received an exception: {}", e.what());
+      logger->error("Received an exception: {}", e.what());
       cerr << "Received an exception: " << e.what();
     }
 

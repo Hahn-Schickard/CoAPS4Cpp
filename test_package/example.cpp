@@ -74,13 +74,13 @@ int main() {
 
     unique_ptr<Socket> socket;
     try {
-      logger->log(SeverityLevel::INFO, "Instantiating CoAP Socket!");
+      logger->info("Instantiating CoAP Socket!");
       auto callback = bind(&handleReceived, placeholders::_1);
       socket = make_unique<Socket>(
           make_unique<Socket::ApplicationCallback>(callback),
           "SocketConfig.json");
       socket->start();
-      logger->log(SeverityLevel::INFO, "Started CoAP Socket!");
+      logger->info("Started CoAP Socket!");
       auto mesage_builder =
           make_unique<MessageBuilder>(socket->getAddress(), socket->getPort());
       mesage_builder->addToken(Token::TokenSize::_4);
@@ -95,10 +95,10 @@ int main() {
       this_thread::sleep_for(chrono::seconds(1));
       socket->stop();
     } catch (const exception& ex) {
-      logger->log(SeverityLevel::ERROR, "Received an exception {}", ex.what());
+      logger->error("Received an exception {}", ex.what());
     }
-    logger->log(SeverityLevel::INFO, "CoAP Socket was stopped!");
-    logger->log(SeverityLevel::INFO, "Integration test succeeded.");
+    logger->info("CoAP Socket was stopped!");
+    logger->info("Integration test succeeded.");
     exit(EXIT_SUCCESS);
   } catch (const exception& ex) {
     cerr << "Integration test failed due to an exception: " << ex.what()

@@ -14,7 +14,7 @@
 #include <vector>
 
 using namespace std;
-using namespace HaSLI;
+using namespace HaSLL;
 using namespace asio;
 using asio::ip::udp;
 
@@ -152,7 +152,7 @@ private:
   vector<uint8_t> outgoing_datagram_;
   udp::endpoint sender_endpoint_;
   unique_ptr<MessageDecoder> decoder_;
-  HaSLI::LoggerPtr logger_;
+  HaSLL::LoggerPtr logger_;
 };
 } // namespace CoAP
 

@@ -30,7 +30,7 @@ build:windows-ltsc2019:
   image:
     name: ${DOCKER_REGISTRY}/hs-conan-windows-ltsc2019:${IMAGE_VER}
   before_script: 
-   - pacman -Sy msys2-runtime-devel
+   - pacman -Sy msys2-runtime-devel --no-confirm
    - !reference [.build, before_script] 
 
 test:debian-bullseye:

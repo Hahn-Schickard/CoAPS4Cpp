@@ -21,13 +21,15 @@ set(DOCS_DIR "${PROJECT_SOURCE_DIR}/docs/code_documentation")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(VERBOSE_FILE_INCLUSION "Prints all included header files" ON)
-option(STATIC_CODE_ANALYSIS "Enable Code Linter" ON)
 option(RUN_TESTS "Enables Unit tests runner (Requires GTest framework)" ON)
 option(COVERAGE_TRACKING "Enable code test coverage tracking with gcov" ON)
 
 #@+ ======================== User Options configuration ============================
 set(TRX_TIMEOUT 2000 CACHE STRING "Set the default timeout value in miliseconds for send commands.")
 #@- =========================== END OF USER CONFIGURATION ===============================
+if(NOT WIN32)
+    option(STATIC_CODE_ANALYSIS "Enable Code Linter" ON)
+endif()
 
 include(GNUInstallDirs)
 include(macros)

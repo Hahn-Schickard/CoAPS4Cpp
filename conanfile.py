@@ -58,7 +58,7 @@ class PackageConan(ConanFile):
         self.requires("hasll/[~0.4]@hahn-schickard/stable", headers=True,
                       libs=True, transitive_headers=True, transitive_libs=True)
         self.requires(
-            "threadsafe_containers/[~0.8]@hahn-schickard/stable", headers=True, transitive_headers=True)
+            "threadsafe_containers/[~0.9]@hahn-schickard/stable", headers=True, transitive_headers=True)
         self.test_requires("gtest/[~1.11]")
         # @- END USER REQUIREMENTS
 

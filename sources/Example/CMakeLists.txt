@@ -35,7 +35,7 @@ if(WIN32)
                         $<TARGET_RUNTIME_DLLS:${MODULE_NAME}>
                         COMMAND_EXPAND_LISTS
     )
-    install(RUNTIME_DEPENDENCY_SET my_app_deps
+    install(RUNTIME_DEPENDENCY_SET ${MODULE_NAME}
             PRE_EXCLUDE_REGEXES
                 [[api-ms-win-.*]]
                 [[ext-ms-.*]]

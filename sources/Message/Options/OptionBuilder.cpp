@@ -22,7 +22,6 @@
 #include "HSCUL/String.hpp"
 
 #include <algorithm>
-#include <netinet/in.h>
 #include <stdexcept>
 
 using namespace std;
@@ -237,12 +236,13 @@ vector<uint8_t> makeOptionHeader(uint16_t delta, uint16_t length = 0) {
     // append the bytes
     extensions.insert(extensions.end(), bytes.begin(), bytes.end());
   }
-// NOLINTEND(readability-magic-numbers)
+  // NOLINTEND(readability-magic-numbers)
 
   vector<uint8_t> result;
   result.push_back(first_byte);
-  if (!extensions.empty()){
-    result.insert(result.end(), extensions.begin(), extensions.end());}
+  if (!extensions.empty()) {
+    result.insert(result.end(), extensions.begin(), extensions.end());
+  }
 
   return result;
 }
@@ -254,7 +254,7 @@ vector<uint8_t> encode(const Options& options) {
     for (const auto& option_it : options) {
       auto option = option_it.second;
       auto offset = static_cast<uint16_t>(option->getOptionNumber()) -
-                    static_cast<uint16_t>(previous_option->getOptionNumber());
+          static_cast<uint16_t>(previous_option->getOptionNumber());
       vector<uint8_t> header = makeOptionHeader(offset, option->size());
       result.insert(result.end(), header.begin(), header.end());
       vector<uint8_t> value = option->encode();
@@ -265,7 +265,7 @@ vector<uint8_t> encode(const Options& options) {
   return result;
 }
 
-Options &operator+=(Options &buffer, const OptionPtr &option) {
+Options& operator+=(Options& buffer, const OptionPtr& option) {
   buffer.emplace(option->getOptionNumber(), option);
   return buffer;
 }

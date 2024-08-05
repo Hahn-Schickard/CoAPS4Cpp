@@ -49,7 +49,7 @@ find_package(asio REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(HaSLL REQUIRED)
 find_package(HSCUL REQUIRED)
-find_package(Nonempty_Pointer REQUIRED)
+find_package(Nonempty REQUIRED)
 find_package(Threadsafe_Containers REQUIRED)
 find_package(Threads REQUIRED)
 #@- ========================= END OF USER CONFIGURATION ============================

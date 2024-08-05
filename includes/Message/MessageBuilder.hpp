@@ -2,7 +2,7 @@
 #define __COAP_MESSAGE_BUILDER_HPP
 
 #include "Message.hpp"
-#include "Nonempty_Pointer/NonemptyPtr.hpp"
+#include "Nonempty/Pointer.hpp"
 
 namespace CoAP {
 /**
@@ -18,9 +18,9 @@ namespace CoAP {
  *
  */
 struct MessageBuilder {
-  using NonemptyTokenPtr = NonemptyPointer::NonemptyPtr<TokenPtr>;
-  using NonemptyHeaderPtr = NonemptyPointer::NonemptyPtr<HeaderPtr>;
-  using NonemptyPayloadPtr = NonemptyPointer::NonemptyPtr<PayloadPtr>;
+  using NonemptyTokenPtr = Nonempty::Pointer<TokenPtr>;
+  using NonemptyHeaderPtr = Nonempty::Pointer<HeaderPtr>;
+  using NonemptyPayloadPtr = Nonempty::Pointer<PayloadPtr>;
 
   /**
    * @brief Assigns the bare minimum CoAP Message information

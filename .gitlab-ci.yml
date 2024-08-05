@@ -29,6 +29,9 @@ build:windows-ltsc2019:
     - windows-docker
   image:
     name: ${DOCKER_REGISTRY}/hs-conan-windows-ltsc2019:${IMAGE_VER}
+  before_script: 
+   - pacman -Sy msys2-runtime-devel
+   - !reference [.build, before_script] 
 
 test:debian-bullseye:
   extends: .test

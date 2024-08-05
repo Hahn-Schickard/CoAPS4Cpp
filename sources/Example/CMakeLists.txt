@@ -35,16 +35,4 @@ if(WIN32)
                         $<TARGET_RUNTIME_DLLS:${MODULE_NAME}>
                         COMMAND_EXPAND_LISTS
     )
-    install(RUNTIME_DEPENDENCY_SET ${MODULE_NAME}
-            PRE_EXCLUDE_REGEXES
-                [[api-ms-win-.*]]
-                [[ext-ms-.*]]
-                [[kernel32\.dll]]
-                [[libc\.so\..*]] [[libgcc_s\.so\..*]] [[libm\.so\..*]] [[libstdc\+\+\.so\..*]]
-            POST_EXCLUDE_REGEXES
-                [[.*/system32/.*\.dll]]
-                [[^/lib.*]]
-                [[^/usr/lib.*]]
-            DIRECTORIES ${CONAN_RUNTIME_LIB_DIRS}
-    )
 endif()

@@ -31,6 +31,13 @@ target_link_libraries(${MODULE_NAME} PUBLIC
                               HSCUL::HSCUL
 )
 
+if(WIN32)
+    target_link_libraries(${MODULE_NAME} PUBLIC
+                                  wsock32 
+                                  ws2_32
+    )
+endif()                         
+
 target_include_directories(${MODULE_NAME} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message>
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Message/Options>

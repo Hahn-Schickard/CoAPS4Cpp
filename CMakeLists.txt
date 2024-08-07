@@ -4,7 +4,6 @@ option(CMAKE_CONAN "Enables integeated conan package manager module. (Requires c
 
 if(CMAKE_CONAN)
     set(CMAKE_PROJECT_TOP_LEVEL_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/conan.cmake)
-    include(${CMAKE_BINARY_DIR}/conan/build/${CMAKE_BUILD_TYPE}/generators/conan_toolchain.cmake)
 endif()
 
 #@+ ======================== User PROJECT_NAME configuration ============================
@@ -54,6 +53,10 @@ find_package(Nonempty REQUIRED)
 find_package(Threadsafe_Containers REQUIRED)
 find_package(Threads REQUIRED)
 #@- ========================= END OF USER CONFIGURATION ============================
+
+if(CMAKE_CONAN)
+    include(${CMAKE_BINARY_DIR}/conan/build/${CMAKE_BUILD_TYPE}/generators/conan_toolchain.cmake)
+endif()
 
 #@+ ====================== User CMAKE_OPTIONS configuration ========================
 # User defined options and cmake variables are set here

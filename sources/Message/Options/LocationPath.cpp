@@ -10,7 +10,7 @@ LocationPath::LocationPath() : LocationPath(string()) {}
 
 LocationPath::LocationPath(const string& value)
     : Option(OptionNumber::LOCATION_PATH, false, true, false, value.size(),
-             255), // NOLINT(readability-magic-numbers)
+          255), // NOLINT(readability-magic-numbers)
       value_(value) {
   if (value_ == ".") {
     throw invalid_argument("Location Path can not be equal to .");

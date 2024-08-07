@@ -19,7 +19,7 @@ Accept::Accept(const vector<uint8_t>& bytes)
 
 Accept::Accept(size_t content_format_index)
     : Option(OptionNumber::ACCEPT, true, false, false,
-             actualSize(content_format_index), 2),
+          actualSize(content_format_index), 2),
       value_(make_shared<ContentFormat>(content_format_index)) {}
 
 vector<uint8_t> Accept::encode() const {
@@ -35,7 +35,7 @@ string Accept::getValueAsString() const { return value_->getValueAsString(); }
 
 ContentFormatPtr Accept::getValue() const { return value_; }
 
-bool operator==(const Accept &lhs, const Accept &rhs) {
+bool operator==(const Accept& lhs, const Accept& rhs) {
   return lhs.value_ == rhs.value_;
 }
 } // namespace CoAP

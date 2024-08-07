@@ -9,22 +9,23 @@ using namespace HSCUL;
 namespace CoAP {
 
 CoRE_LinkTargetNotFound::CoRE_LinkTargetNotFound(const string& parsed_string)
-    : runtime_error("CoRE Link Target was not found in string: " +
-                    parsed_string) {}
+    : runtime_error(
+          "CoRE Link Target was not found in string: " + parsed_string) {}
 
-CoRE_LinkTargetNotTerminated::CoRE_LinkTargetNotTerminated(const string& parsed_string)
+CoRE_LinkTargetNotTerminated::CoRE_LinkTargetNotTerminated(
+    const string& parsed_string)
     : runtime_error("CoRE Link Target was not properly terminated in string: " +
-                    parsed_string) {}
+          parsed_string) {}
 
 CoRE_LinkAttributeNotTerminated::CoRE_LinkAttributeNotTerminated(
     const string& parsed_string)
     : runtime_error("CoRE Link Attribute Type is not terminated in string: " +
-                    parsed_string) {}
+          parsed_string) {}
 
 CoRE_LinkAttribute::CoRE_LinkAttribute(const string& type, const string& value)
     : type_(type), value_(value) {}
 
-CoRE_LinkAttribute &CoRE_LinkAttribute::operator+=(const string& value) {
+CoRE_LinkAttribute& CoRE_LinkAttribute::operator+=(const string& value) {
   if (!value.empty()) {
     value_ += " " + value;
   }
@@ -86,7 +87,8 @@ CoRE_Link::CoRE_Link(const string& utf_8_string)
     : target_(makeTarget(utf_8_string)),
       attributes_(makeAttributes(utf_8_string)) {}
 
-CoRE_Link::CoRE_Link(const string& target, const CoRE_Link::Attributes& attributes)
+CoRE_Link::CoRE_Link(
+    const string& target, const CoRE_Link::Attributes& attributes)
     : target_(target), attributes_(attributes) {}
 
 string CoRE_Link::getTarget() const { return target_; }
@@ -117,10 +119,10 @@ CoRE_Links::CoRE_Links(const string& utf_8_string) : CoRE_Links() {
 }
 
 CoRE_Links::CoRE_Links(const CoRE_Links::Links& links)
-// NOLINTNEXTLINE(readability-magic-numbers)
+    // NOLINTNEXTLINE(readability-magic-numbers)
     : ContentFormatType(40), links_(links) {}
 
-CoRE_Links &CoRE_Links::operator+=(const CoRE_Link& link) {
+CoRE_Links& CoRE_Links::operator+=(const CoRE_Link& link) {
   links_.push_back(link);
   return *this;
 }
@@ -142,8 +144,8 @@ string CoRE_Links::encode() const {
 template <> CoRE_Links decode(const PayloadPtr& payload) {
   // NOLINTNEXTLINE(readability-magic-numbers)
   if (payload->getContentFormat()->getIndex() != 40) {
-    throw WrongContentFormatTypeDecoder("CoRE Link",
-                                        payload->getContentFormat());
+    throw WrongContentFormatTypeDecoder(
+        "CoRE Link", payload->getContentFormat());
   }
   auto buffer = payload->getBytes();
   return CoRE_Links(string(buffer.begin(), buffer.end()));
@@ -151,8 +153,7 @@ template <> CoRE_Links decode(const PayloadPtr& payload) {
 
 template <> PayloadPtr encode(const CoRE_Links& content) {
   string packed_links = content.encode();
-  return make_shared<Payload>(
-      content.getContentFormat()->getIndex(),
+  return make_shared<Payload>(content.getContentFormat()->getIndex(),
       vector<uint8_t>(packed_links.begin(), packed_links.end()));
 }
 } // namespace CoAP

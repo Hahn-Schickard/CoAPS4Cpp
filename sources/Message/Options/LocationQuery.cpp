@@ -8,7 +8,7 @@ LocationQuery::LocationQuery() : LocationQuery(string()) {}
 
 LocationQuery::LocationQuery(const string& value)
     : Option(OptionNumber::LOCATION_QUERY, false, true, false, value.size(),
-             255), // NOLINT(readability-magic-numbers)
+          255), // NOLINT(readability-magic-numbers)
       value_(value) {}
 
 vector<uint8_t> LocationQuery::encode() const { return toBytes(value_); }

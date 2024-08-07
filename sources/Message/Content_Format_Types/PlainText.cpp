@@ -15,8 +15,8 @@ string PlainText::toString() const { return text_; }
 
 template <> PlainText decode(const PayloadPtr& payload) {
   if (payload->getContentFormat()->getIndex() != 0) {
-    throw WrongContentFormatTypeDecoder("Plain Text",
-                                        payload->getContentFormat());
+    throw WrongContentFormatTypeDecoder(
+        "Plain Text", payload->getContentFormat());
   }
   return PlainText(payload->getBytes());
 }
@@ -24,6 +24,6 @@ template <> PlainText decode(const PayloadPtr& payload) {
 template <> PayloadPtr encode(const PlainText& content) {
   string buffer = content.toString();
   return make_shared<Payload>(content.getContentFormat()->getIndex(),
-                              vector<uint8_t>(buffer.begin(), buffer.end()));
+      vector<uint8_t>(buffer.begin(), buffer.end()));
 }
 } // namespace CoAP

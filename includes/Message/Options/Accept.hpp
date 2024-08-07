@@ -66,7 +66,7 @@ public:
 
   ContentFormatPtr getValue() const;
 
-  friend bool operator==(const Accept &lhs, const Accept &rhs);
+  friend bool operator==(const Accept& lhs, const Accept& rhs);
 };
 /** @}*/
 } // namespace CoAP

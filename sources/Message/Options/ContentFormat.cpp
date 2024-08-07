@@ -28,7 +28,7 @@ ContentFormat::ContentFormat(const vector<uint8_t>& value)
 
 ContentFormat::ContentFormat(size_t value)
     : Option(OptionNumber::CONTENT_FORMAT, false, false, false,
-             actualSize(value), 2),
+          actualSize(value), 2),
       value_(getContentFormatType(value)) {
   if (value == 0) {
     // plain text defaults to 0
@@ -37,8 +37,8 @@ ContentFormat::ContentFormat(size_t value)
 }
 
 vector<uint8_t> ContentFormat::encode() const {
-  return HSCUL::toBytes(value_.first, option_size_,
-                        ByteOrder::NetworkByteOrder);
+  return HSCUL::toBytes(
+      value_.first, option_size_, ByteOrder::NetworkByteOrder);
 }
 
 string ContentFormat::getValueAsString() const {
@@ -49,7 +49,7 @@ string ContentFormat::getName() const { return value_.second; }
 
 uint16_t ContentFormat::getIndex() const { return value_.first; }
 
-bool operator==(const ContentFormat &lhs, const ContentFormat &rhs) {
+bool operator==(const ContentFormat& lhs, const ContentFormat& rhs) {
   return lhs.value_.first == rhs.value_.first;
 }
 

@@ -20,7 +20,7 @@ namespace CoAP {
 struct UnsupportedContentFormat : public std::domain_error {
   UnsupportedContentFormat(uint16_t format_id)
       : std::domain_error("Contet Format with index " +
-                          std::to_string(format_id) + " is not supported!") {}
+            std::to_string(format_id) + " is not supported!") {}
 };
 
 /**
@@ -67,9 +67,9 @@ public:
   std::string getName() const;
   uint16_t getIndex() const;
 
-  friend bool operator==(const ContentFormat &lhs, const ContentFormat &rhs);
+  friend bool operator==(const ContentFormat& lhs, const ContentFormat& rhs);
   friend bool operator==(const std::shared_ptr<ContentFormat>& lhs,
-                         const std::shared_ptr<ContentFormat>& rhs);
+      const std::shared_ptr<ContentFormat>& rhs);
 };
 
 using ContentFormatPtr = std::shared_ptr<ContentFormat>;

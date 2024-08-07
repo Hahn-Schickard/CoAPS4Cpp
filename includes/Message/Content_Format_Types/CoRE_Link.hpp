@@ -41,7 +41,7 @@ struct CoRE_LinkAttribute {
    * @param value
    * @return CoRE_LinkAttribute&
    */
-  CoRE_LinkAttribute &operator+=(const std::string& value);
+  CoRE_LinkAttribute& operator+=(const std::string& value);
 
   /**
    * @brief Returns the attribute type
@@ -117,7 +117,7 @@ struct CoRE_Links : public ContentFormatType {
   CoRE_Links(const std::string& utf_8_string);
   CoRE_Links(const CoRE_Links::Links& links);
 
-  CoRE_Links &operator+=(const CoRE_Link& link);
+  CoRE_Links& operator+=(const CoRE_Link& link);
 
   Links getLinks() const;
   std::string encode() const;

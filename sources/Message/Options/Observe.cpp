@@ -11,7 +11,7 @@ namespace CoAP {
 
 static constexpr uint32_t MAX_24_BIT_VALUE = 16777215; // 2^24 - 1
 static constexpr uint32_t MAX_SERIAL_NUMBER = 8388608; // 2^23
-static constexpr uint8_t MAX_LATENCY = 128;            // in seconds
+static constexpr uint8_t MAX_LATENCY = 128; // in seconds
 
 Observe::Observe() : Observe(0) {}
 
@@ -33,7 +33,7 @@ Observe::Observe(size_t value)
     }
     /* Set correct value size in case it does not fit into uint16_t */
     else if ((value_ > numeric_limits<uint16_t>::max()) &&
-             (value_ <= MAX_24_BIT_VALUE)) {
+        (value_ <= MAX_24_BIT_VALUE)) {
       option_size_ = 3;
     }
   } else {
@@ -45,17 +45,17 @@ Observe::Observe(size_t value)
 Observe::Observe(const vector<uint8_t>& value)
     : Observe(toUnsignedInteger(value, ByteOrder::HostByteOrder)) {}
 
-vector<uint8_t> Observe::encode() const{
+vector<uint8_t> Observe::encode() const {
   auto result = toBytes(value_, option_size_, ByteOrder::NetworkByteOrder);
   return result;
 }
 
 string Observe::getValueAsString() const { return to_string(value_); }
 
-uint32_t Observe::getValue() const{ return value_; }
+uint32_t Observe::getValue() const { return value_; }
 
 ObservePtr freshest(const ObservePtr& cashed, time_t cash_timestamp,
-                    const ObservePtr& incoming, time_t incoming_timestamp) {
+    const ObservePtr& incoming, time_t incoming_timestamp) {
   if (incoming_timestamp > cash_timestamp + MAX_LATENCY) {
     /* If the cashed value is older than MAX_LATENCY, the time difference
      * between cashed and inconnming is larger than the largest integer that it
@@ -68,9 +68,9 @@ ObservePtr freshest(const ObservePtr& cashed, time_t cash_timestamp,
     /* verify that cashed is less than incoming
       in 24-bit serial number arithmetic  */
     if (((cashed_value < incoming_value) &&
-         ((incoming_value - cashed_value) < MAX_SERIAL_NUMBER)) ||
+            ((incoming_value - cashed_value) < MAX_SERIAL_NUMBER)) ||
         ((cashed_value > incoming_value) &&
-         ((incoming_value - cashed_value) > MAX_SERIAL_NUMBER))) {
+            ((incoming_value - cashed_value) > MAX_SERIAL_NUMBER))) {
       return incoming;
     } else {
       return cashed;

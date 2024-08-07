@@ -14,9 +14,9 @@ namespace CoAP {
  * @{
  */
 struct OptionIsNotImplemented : public std::domain_error {
-  OptionIsNotImplemented(const std::string &option_name)
-      : std::domain_error(std::string("Option " + option_name +
-                                      " building is not implemented!")) {}
+  OptionIsNotImplemented(const std::string& option_name)
+      : std::domain_error(std::string(
+            "Option " + option_name + " building is not implemented!")) {}
 };
 
 /**
@@ -94,7 +94,7 @@ OptionPtr build(OptionNumber option, const OptionPtr& value);
  * @param option
  * @return Options&
  */
-Options &operator+=(Options &buffer, const OptionPtr &option);
+Options& operator+=(Options& buffer, const OptionPtr& option);
 /** @}*/
 } // namespace CoAP
 #endif //__COAP_OPTION_BUILDER_HPP

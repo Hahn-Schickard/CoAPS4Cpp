@@ -79,40 +79,40 @@ string toString(OptionNumber option) {
 }
 
 Option::Option(OptionNumber option_number, bool critical, bool repeatable,
-               bool unsafe, size_t option_size, size_t max_size)
+    bool unsafe, size_t option_size, size_t max_size)
     : option_number_(option_number), critical_(critical),
       repeatable_(repeatable), unsafe_(unsafe), option_size_(option_size),
       max_size_(max_size) {
   if (max_size_ < option_size_) {
     string error_msg = "Given option exceeds maximum length value of " +
-                       to_string(max_size_) + " bytes";
+        to_string(max_size_) + " bytes";
     throw overflow_error(error_msg);
   }
 }
 
-bool operator==(const Option &lhs, const Option &rhs) {
+bool operator==(const Option& lhs, const Option& rhs) {
   return (lhs.getOptionNumber() == rhs.getOptionNumber() &&
-          lhs.encode() == rhs.encode());
+      lhs.encode() == rhs.encode());
 }
 
 OptionNumber Option::getOptionNumber() const { return option_number_; }
 
-vector<uint8_t> Option::encode() const{ return vector<uint8_t>(); }
+vector<uint8_t> Option::encode() const { return vector<uint8_t>(); }
 
-string Option::getValueAsString()const { return string(); }
+string Option::getValueAsString() const { return string(); }
 
-size_t Option::size()const { return option_size_; }
+size_t Option::size() const { return option_size_; }
 
-bool Option::isCritical() const{ return critical_; }
+bool Option::isCritical() const { return critical_; }
 
-bool Option::isRepeatable()const { return repeatable_; }
+bool Option::isRepeatable() const { return repeatable_; }
 
-bool Option::isUnsafe()const { return unsafe_; }
+bool Option::isUnsafe() const { return unsafe_; }
 } // namespace CoAP
 
 namespace std {
 // NOLINTBEGIN(readability-magic-numbers)
-size_t hash<CoAP::Option>::operator()(const CoAP::Option &value) const {
+size_t hash<CoAP::Option>::operator()(const CoAP::Option& value) const {
   size_t opt_number_hash =
       hash<uint16_t>{}((static_cast<uint16_t>(value.getOptionNumber())));
   auto bytes = value.encode();

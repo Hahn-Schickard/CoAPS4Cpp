@@ -22,11 +22,11 @@ namespace CoAP {
  * @{
  */
 struct WrongContentFormatTypeDecoder : public std::domain_error {
-  WrongContentFormatTypeDecoder(const std::string &expected_format_type,
-                                const ContentFormatPtr& actual_format_type)
+  WrongContentFormatTypeDecoder(const std::string& expected_format_type,
+      const ContentFormatPtr& actual_format_type)
       : std::domain_error("Expected " + expected_format_type +
-                          " as content format, but payload is in " +
-                          actual_format_type->getName() + " content format"),
+            " as content format, but payload is in " +
+            actual_format_type->getName() + " content format"),
         format_type_(actual_format_type) {}
 
   ContentFormatPtr format_type_;
@@ -34,15 +34,15 @@ struct WrongContentFormatTypeDecoder : public std::domain_error {
 
 struct UnsupportedContentFormatTypeDecoder : public std::runtime_error {
   UnsupportedContentFormatTypeDecoder(
-      const std::string &content_format_typename)
+      const std::string& content_format_typename)
       : std::runtime_error("Decoder for " + content_format_typename +
-                           " is not implemented!") {}
+            " is not implemented!") {}
 };
 struct UnsupportedContentFormatTypeEncoder : public std::runtime_error {
   UnsupportedContentFormatTypeEncoder(
-      const std::string &content_format_typename)
+      const std::string& content_format_typename)
       : std::runtime_error("Encoder for " + content_format_typename +
-                           " is not implemented!") {}
+            " is not implemented!") {}
 };
 
 class ContentFormatType {
@@ -73,12 +73,12 @@ using ContentFormatTypePtr = std::shared_ptr<ContentFormatType>;
 template <typename T> static std::string getTypeName(T type) {
   int status;
   std::string type_name = typeid(type).name();
-  char *demangled_name =
+  char* demangled_name =
       abi::__cxa_demangle(type_name.c_str(), NULL, NULL, &status);
   if (status == 0) {
     type_name = demangled_name;
-    type_name.erase(std::remove(type_name.begin(), type_name.end(), '*'),
-                    type_name.end());
+    type_name.erase(
+        std::remove(type_name.begin(), type_name.end(), '*'), type_name.end());
     std::free(demangled_name);
   }
   return type_name;

@@ -8,7 +8,7 @@ namespace CoAP {
 IfMatch::IfMatch() : IfMatch(vector<uint8_t>()) {}
 
 IfMatch::IfMatch(const vector<uint8_t>& value)
-   // NOLINTNEXTLINE(readability-magic-numbers)
+    // NOLINTNEXTLINE(readability-magic-numbers)
     : Option(OptionNumber::IF_MATCH, true, true, false, value.size(), 8),
       value_(value) {}
 

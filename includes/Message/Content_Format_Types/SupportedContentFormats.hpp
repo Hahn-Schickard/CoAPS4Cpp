@@ -73,9 +73,9 @@ struct ContentFormatEncoding<INDEX, char_sequence<characters...>> {
    *
    * @return const char*
    */
-  static const char *toString() {
-    static constexpr char str[sizeof...(characters) + 1] = {characters...,
-                                                            '\0'};
+  static const char* toString() {
+    static constexpr char str[sizeof...(characters) + 1] = {
+        characters..., '\0'};
     return str;
   }
 };
@@ -146,8 +146,8 @@ public:
    * @param index
    * @return std::tuple<bool, uint16_t, std::string>
    */
-  static std::tuple<bool, uint16_t, std::string>
-  getSupportedContentFormat(uint16_t index);
+  static std::tuple<bool, uint16_t, std::string> getSupportedContentFormat(
+      uint16_t index);
 
   /**
    * @brief Returns all of the currently supported content formats.

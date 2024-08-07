@@ -9,7 +9,7 @@ namespace CoAP {
 UriHost::UriHost() : UriHost(string("localhost")) {}
 
 UriHost::UriHost(const string& value)
-// NOLINTNEXTLINE(readability-magic-numbers)
+    // NOLINTNEXTLINE(readability-magic-numbers)
     : Option(OptionNumber::URI_HOST, true, false, true, value.size(), 255),
       value_(value) {
   if (value_.empty()) {
@@ -18,9 +18,9 @@ UriHost::UriHost(const string& value)
   }
 }
 
-vector<uint8_t> UriHost::encode() const{ return toBytes(value_); }
+vector<uint8_t> UriHost::encode() const { return toBytes(value_); }
 
-string UriHost::getValueAsString()const { return value_; }
+string UriHost::getValueAsString() const { return value_; }
 
-string UriHost::getValue() const{ return value_; }
+string UriHost::getValue() const { return value_; }
 } // namespace CoAP

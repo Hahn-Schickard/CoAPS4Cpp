@@ -18,9 +18,9 @@ ProxyUri::ProxyUri(const string& value)
   }
 }
 
-vector<uint8_t> ProxyUri::encode() const{ return toBytes(value_); }
+vector<uint8_t> ProxyUri::encode() const { return toBytes(value_); }
 
-string ProxyUri::getValueAsString() const{ return value_; }
+string ProxyUri::getValueAsString() const { return value_; }
 
-string ProxyUri::getValue() const{ return value_; }
+string ProxyUri::getValue() const { return value_; }
 } // namespace CoAP

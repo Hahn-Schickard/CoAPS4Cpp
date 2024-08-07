@@ -92,7 +92,7 @@ using ObservePtr = std::shared_ptr<Observe>;
  * @return ObservePtr
  */
 ObservePtr freshest(const ObservePtr& cashed, time_t cash_timestamp,
-                    const ObservePtr& incoming, time_t incoming_timestamp);
+    const ObservePtr& incoming, time_t incoming_timestamp);
 
 /** @}*/
 } // namespace CoAP

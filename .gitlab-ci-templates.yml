@@ -44,6 +44,7 @@ variables:
   artifacts:
     paths:
       - build/
+    when: always
     expire_in: 1 day
 
 .analyze_exe_memory:

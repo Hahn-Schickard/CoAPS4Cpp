@@ -21,6 +21,8 @@ int main(int argc, char** argv) {
         ContentFormatEncodings::Octet_Stream>();
     status = RUN_ALL_TESTS();
     cout << "Tests finished with status code: " << status << endl;
+    LoggerManager::terminate();
+    cout << "Logger repository terminated" << endl;
   } catch (const exception& ex) {
     cerr << "Unit test runner caught an exception: " << ex.what() << endl;
   } catch (...) {

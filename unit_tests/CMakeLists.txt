@@ -46,4 +46,15 @@ set_target_properties(${THIS} PROPERTIES
 
 add_custom_command(TARGET ${THIS} PRE_BUILD
                    COMMAND ${CMAKE_COMMAND} -E copy_directory
-                       ${CMAKE_CURRENT_LIST_DIR}/config_tests/configs $<TARGET_FILE_DIR:${THIS}>/configs)
+                   ${CMAKE_CURRENT_LIST_DIR}/config_tests/configs 
+                   $<TARGET_FILE_DIR:${THIS}>/configs
+)
+
+if(WIN32)
+    add_custom_command(TARGET ${MODULE_NAME} POST_BUILD
+                        COMMAND ${CMAKE_COMMAND} -E copy 
+                        -t $<TARGET_FILE_DIR:${MODULE_NAME}> 
+                        $<TARGET_RUNTIME_DLLS:${MODULE_NAME}>
+                        COMMAND_EXPAND_LISTS
+    )
+endif()

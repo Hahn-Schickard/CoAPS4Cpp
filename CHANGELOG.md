@@ -1,4 +1,13 @@
 # Changelog
+## [0.6.0] - 2023.08.27
+### Added
+ - windows 10 build support
+
+### Changed
+ - Nonempty_Pointer dependency usage to confirm with new Nonempty package
+ - HaSLL dependency to v0.4.0
+ - `logger_->log(SeverityLevel::*,...)` calls to `logger->[LEVEL](...)`
+
 ## [0.5.6] - 2023.07.28
 ### Removed 
  - code coverage hooks from conan package 

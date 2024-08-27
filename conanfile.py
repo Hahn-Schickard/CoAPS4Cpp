@@ -16,6 +16,8 @@ class PackageConan(ConanFile):
     license = "Apache 2.0"
     description = "Asynchronous C++17 standard based Constrained Application Protocol socket implementation"
     topics = ("socket", "coap", "cpp17", "asynchronous")
+    description = ""
+    topics = ("")
     settings = "os", "compiler", "build_type", "arch"
     options = {"shared": [True, False],
                "fPIC": [True, False]}
@@ -59,8 +61,10 @@ class PackageConan(ConanFile):
                       libs=True, transitive_headers=True, transitive_libs=True)
         self.requires(
             "threadsafe_containers/[~0.9]@hahn-schickard/stable", headers=True, transitive_headers=True)
-        self.test_requires("gtest/[~1.11]")
         # @- END USER REQUIREMENTS
+
+    def build_requirements(self):
+        self.test_requires("gtest/[~1.11]")
 
     def configure(self):
         # @+ START USER REQUIREMENTS OPTION CONFIGURATION

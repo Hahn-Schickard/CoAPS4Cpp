@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.6) 
 
+#@+ ======================== User MODULE NAME configuration ============================
 set(THIS Socket)
+#@- =========================== END OF USER CONFIGURATION ===============================
+
 set(MODULE_NAME ${PROJECT_NAME}_${THIS})
 
 list(APPEND THIS_INCLUDES_DIRS
@@ -18,6 +21,7 @@ target_sources(${MODULE_NAME} PRIVATE
                        ${sources_list}
 )
 
+#@+ ======================== User DEPENDENCIES configuration ============================
 target_link_libraries(${MODULE_NAME} PUBLIC
                               ${PROJECT_NAME}_Message
                               HaSLL::HaSLL
@@ -26,6 +30,7 @@ target_link_libraries(${MODULE_NAME} PUBLIC
                               PRIVATE 
                               asio::asio
 )
+#@- =========================== END OF USER CONFIGURATION ===============================
 
 target_include_directories(${MODULE_NAME} INTERFACE
                            $<BUILD_INTERFACE:${INCLUDES_DIR}/Socket>

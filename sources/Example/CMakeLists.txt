@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.6) 
 
+#@+ ======================== User MODULE NAME configuration ============================
 set(THIS Example)
+#@- =========================== END OF USER CONFIGURATION ===============================
+
 set(MODULE_NAME ${PROJECT_NAME}_${THIS})
 
 file(GLOB sources_list "${CMAKE_CURRENT_LIST_DIR}/*.?pp")
@@ -11,12 +14,16 @@ target_sources(${MODULE_NAME} PRIVATE
                        ${sources_list}
 )
 
+#@+ ======================== User DEPENDENCIES configuration ============================
 target_link_libraries(${MODULE_NAME} PRIVATE
                               ${PROJECT_NAME}_Socket
                               HaSLL::HaSLL
                               Threads::Threads
                               stdc++fs                            
 )
+#@- =========================== END OF USER CONFIGURATION ===============================
+
+
 
 target_compile_features(${MODULE_NAME} PUBLIC cxx_std_17)
 

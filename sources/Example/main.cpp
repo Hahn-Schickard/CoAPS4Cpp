@@ -108,6 +108,8 @@ int main() {
         cerr
             << "Client could not dispatch a write request due to an exception: "
             << ex.what() << endl;
+
+        LoggerManager::terminate();
         exit(EXIT_FAILURE);
       }
       if (server) {
@@ -132,6 +134,8 @@ int main() {
     }
 
     cout << "Program finished" << endl;
+
+    LoggerManager::terminate();
     exit(EXIT_SUCCESS);
   } catch (const exception& ex) {
     cerr << "Received an exception: " << ex.what();

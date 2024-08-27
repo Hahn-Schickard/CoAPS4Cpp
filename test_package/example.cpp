@@ -2,7 +2,6 @@
 #include "CoAPS4Cpp/Socket.hpp"
 #include "CoAPS4Cpp/SupportedContentFormats.hpp"
 #include "HaSLL/LoggerManager.hpp"
-#include "HaSLL/SPD_LoggerRepository.hpp"
 
 #include <chrono>
 #include <functional>
@@ -68,8 +67,7 @@ void handleReceived(MessagePtr message) {
 
 int main() {
   try {
-    auto repo = make_shared<SPD_LoggerRepository>();
-    LoggerManager::initialise(repo);
+    LoggerManager::initialise(makeDefaultRepository());
     auto logger = LoggerManager::registerLogger("Integration_Runner");
 
     unique_ptr<Socket> socket;
@@ -81,17 +79,17 @@ int main() {
           "SocketConfig.json");
       socket->start();
       logger->info("Started CoAP Socket!");
-      auto mesage_builder =
+      auto message_builder =
           make_unique<MessageBuilder>(socket->getAddress(), socket->getPort());
-      mesage_builder->addToken(Token::TokenSize::_4);
-      mesage_builder->addHeader(MessageType::NON_CONFIRMABLE, CodeType::POST);
-      mesage_builder->addOption(OptionNumber::URI_PATH, "world");
+      message_builder->addToken(Token::TokenSize::_4);
+      message_builder->addHeader(MessageType::NON_CONFIRMABLE, CodeType::POST);
+      message_builder->addOption(OptionNumber::URI_PATH, "world");
       auto plain_text_index = ContentFormatEncodings::PlainText::index;
       auto content_format = make_shared<ContentFormat>(plain_text_index);
-      mesage_builder->addOption(content_format);
-      mesage_builder->addPayload(
+      message_builder->addOption(content_format);
+      message_builder->addPayload(
           content_format, vector<uint8_t>{0x68, 0x65, 0x6C, 0x6C, 0x6F}, true);
-      socket->notify(mesage_builder->getResult());
+      socket->notify(message_builder->getResult());
       this_thread::sleep_for(chrono::seconds(1));
       socket->stop();
     } catch (const exception& ex) {
@@ -99,6 +97,8 @@ int main() {
     }
     logger->info("CoAP Socket was stopped!");
     logger->info("Integration test succeeded.");
+
+    LoggerManager::terminate();
     exit(EXIT_SUCCESS);
   } catch (const exception& ex) {
     cerr << "Integration test failed due to an exception: " << ex.what()

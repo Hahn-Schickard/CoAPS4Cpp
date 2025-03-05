@@ -11,6 +11,7 @@ variables:
   CONAN_HOME: "${CI_PROJECT_DIR}/.conan2"
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
   GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  GIT_CLONE_PATH: ${CI_BUILDS_DIR}/${CI_PROJECT_ID}
 
 .build:
   stage: build
@@ -18,8 +19,9 @@ variables:
     - conan
   before_script:
     - conan remote add hahn-schickard ${CONAN_REMOTE}
-    - conan profile detect --force
-    - sed -i 's/^compiler.cppstd=.*/compiler.cppstd=17/' $(conan profile path default)
+    - mkdir -p ${CONAN_HOME}/profiles
+    - cp ~/.conan2/profiles/default ${CONAN_HOME}/profiles/default # move original default profile into project scope
+    - conan lock create . # used by trivy for dependency license scanning
   script:
     - mkdir build
     - cd build
@@ -30,6 +32,7 @@ variables:
     paths:
       - build/
       - ${CONAN_HOME}
+      - conan.lock
     expire_in: 1 day
 
 .test:
@@ -116,6 +119,26 @@ variables:
     expire_in: 1 day
   allow_failure: true
 
+.trivy_scan:
+  stage: check
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  script:
+    - trivy --version
+    # cache cleanup is needed when scanning images with the same tags, it does not remove the database
+    - trivy clean --scan-cache
+    # update vulnerabilities db
+    - trivy image --download-db-only --no-progress --cache-dir .trivycache/
+    # print UNKNOWN,LOW,MEDIUM severity
+    - trivy fs --exit-code 0 --cache-dir .trivycache/ --no-progress --scanners vuln,misconfig,license --license-full --skip-dirs ".conan2/" --severity UNKNOWN,LOW,MEDIUM .
+    # print and fail on HIGH,CRITICAL severity
+    - trivy fs --exit-code 1 --cache-dir .trivycache/ --no-progress --scanners vuln,misconfig,license --license-full --skip-dirs ".conan2/" --severity HIGH,CRITICAL .
+  cache:
+    paths:
+      - .trivycache/
+  allow_failure: true
+
 .lint:
   stage: check
   tags:
@@ -163,11 +186,12 @@ variables:
   tags:
     - conan
   before_script:
-    - VERSION=$(python3 ./utility/.getVersionFromTag.py)
     - PROJECT_NAME=$(python3 ./utility/.getProjectName.py)
+    - VERSION=$(python3 ./utility/.getVersionFromTag.py)
   script:
     - conan remote add upload_repo ${CONAN_REMOTE}
-    - conan profile detect --force
+    - mkdir -p ${CONAN_HOME}/profiles
+    - cp ~/.conan2/profiles/default ${CONAN_HOME}/profiles/default # move original default profile into project scope
     - conan create . --version=${VERSION} --user=hahn-schickard --channel=stable --build=missing -s:h compiler.cppstd=17 -s:b compiler.cppstd=17
     - conan upload -r upload_repo --confirm ${PROJECT_NAME}/${VERSION}@hahn-schickard/stable
   rules:

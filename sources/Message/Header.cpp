@@ -8,7 +8,7 @@ namespace CoAP {
 static constexpr auto MAX_MESSAGE_ID = 65535;
 static constexpr uint8_t MAX_TOKEN_SIZE = 8;
 
-Network_IO_Exception::Network_IO_Exception(string const& message)
+Network_IO_Exception::Network_IO_Exception(const string& message)
     : runtime_error(message) {}
 
 string toString(MessageType type) {

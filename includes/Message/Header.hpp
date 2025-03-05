@@ -14,7 +14,7 @@ namespace CoAP {
  */
 
 struct Network_IO_Exception : public std::runtime_error {
-  Network_IO_Exception(std::string const& message);
+  Network_IO_Exception(const std::string& message);
 };
 
 /**

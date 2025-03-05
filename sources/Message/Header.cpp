@@ -13,16 +13,16 @@ Network_IO_Exception::Network_IO_Exception(string const& message)
 
 string toString(MessageType type) {
   switch (type) {
-  case MessageType::CONFIRMABLE: {
+  case MessageType::Confirmable: {
     return "Confirmable";
   }
-  case MessageType::NON_CONFIRMABLE: {
+  case MessageType::Non_Confirmable: {
     return "Non Confirmable";
   }
-  case MessageType::ACKNOWLEDGMENT: {
+  case MessageType::Acknowledgment: {
     return "Acknowledgment";
   }
-  case MessageType::RESET: {
+  case MessageType::Reset: {
     return "Reset";
   }
   default: {
@@ -33,103 +33,103 @@ string toString(MessageType type) {
 
 string toString(CodeType type) {
   switch (type) {
-  case CodeType::GET: {
+  case CodeType::Get: {
     return "001 Request: Get";
   }
-  case CodeType::POST: {
+  case CodeType::Post: {
     return "002 Request: Post";
   }
-  case CodeType::PUT: {
+  case CodeType::Put: {
     return "003 Request: Put";
   }
-  case CodeType::DELETE: {
+  case CodeType::Delete: {
     return "004 Request: Delete";
   }
-  case CodeType::FETCH: {
+  case CodeType::Fetch: {
     return "005 Request: Fetch";
   }
-  case CodeType::iPATCH: {
+  case CodeType::iPatch: {
     return "007 Request: iPatch";
   }
-  case CodeType::OK: {
-    return "200 Response: OK";
+  case CodeType::Ok: {
+    return "200 Response: Ok";
   }
-  case CodeType::CREATED: {
+  case CodeType::Created: {
     return "201 Response: Created";
   }
-  case CodeType::DELETED: {
+  case CodeType::Deleted: {
     return "202 Response: Deleted";
   }
-  case CodeType::CHANGED: {
+  case CodeType::Changed: {
     return "204 Response: Changed";
   }
-  case CodeType::CONTENT: {
+  case CodeType::Content: {
     return "205 Response: Content";
   }
-  case CodeType::CONTINUE: {
+  case CodeType::Continue: {
     return "231 Response: Continue";
   }
-  case CodeType::BAD_REQUEST: {
+  case CodeType::Bad_Request: {
     return "400 Response: Bad Request";
   }
-  case CodeType::UNAUTHORIZED: {
+  case CodeType::Unauthorized: {
     return "401 Response: Unauthorized";
   }
-  case CodeType::FORBIDDEN: {
+  case CodeType::Forbidden: {
     return "403 Response: Forbidden";
   }
-  case CodeType::NOT_FOUND: {
+  case CodeType::Not_Found: {
     return "404 Response: Not Found";
   }
-  case CodeType::METHOD_NOT_ALLOWED: {
+  case CodeType::Method_Not_Allowed: {
     return "405 Response: Method Not Allowed";
   }
-  case CodeType::NOT_ACCEPTABLE: {
+  case CodeType::Not_Acceptable: {
     return "406 Response: Not Acceptable";
   }
-  case CodeType::REQUEST_ENTITY_INCOMPLETE: {
+  case CodeType::Request_Entity_Incomplete: {
     return "408 Response: Request Entity Incomplete";
   }
-  case CodeType::PRECOGNITION_FAILED: {
+  case CodeType::Precognition_Failed: {
     return "412 Response: Precognition Failed";
   }
-  case CodeType::REQUEST_ENTITY_TOO_LARGE: {
+  case CodeType::Request_Entity_Too_Large: {
     return "413 Response: Request Entity Too Large";
   }
-  case CodeType::UNSUPPORTED_CONTENT_FORMAT: {
+  case CodeType::Unsupported_Content_Format: {
     return "415 Response: Unsupported Content";
   }
-  case CodeType::INTERNAL_SERVER_ERROR: {
+  case CodeType::Internal_Server_Error: {
     return "500 Response: Internal Server Error";
   }
-  case CodeType::NOT_IMPLEMENTED: {
+  case CodeType::Not_Implemented: {
     return "501 Response: Not Implemented";
   }
-  case CodeType::BAD_GATEWAY: {
+  case CodeType::Bad_Gateway: {
     return "502 Response: Bad Gateway";
   }
-  case CodeType::SERVICE_UNAVAILABLE: {
+  case CodeType::Service_Unavailable: {
     return "503 Response: Service Unavailable";
   }
-  case CodeType::GATEWAY_TIMEOUT: {
+  case CodeType::Gateway_Timeout: {
     return "504 Response: Gateway Timeout";
   }
-  case CodeType::PROXYING_NOT_SUPPORTED: {
+  case CodeType::Proxying_Not_Supported: {
     return "505 Response: Proxying Not SUpported";
   }
   case CodeType::CSM: {
     return "701 Signaling Code: CSM";
   }
-  case CodeType::PING: {
+  case CodeType::Ping: {
     return "702 Signaling Code: Ping";
   }
-  case CodeType::PONG: {
+  case CodeType::Pong: {
     return "703 Signaling Code: Pong";
   }
-  case CodeType::RELEASE: {
+  case CodeType::Release: {
     return "704 Signaling Code: Release";
   }
-  case CodeType::ABORT: {
+  case CodeType::Abort: {
     return "705 Signaling Code: Abort";
   }
   default: {

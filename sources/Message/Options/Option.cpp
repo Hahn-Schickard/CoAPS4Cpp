@@ -6,70 +6,70 @@ using namespace std;
 namespace CoAP {
 string toString(OptionNumber option) {
   switch (option) {
-  case OptionNumber::RESERVED: {
+  case OptionNumber::Reserved: {
     return "Reserved";
   }
-  case OptionNumber::IF_MATCH: {
+  case OptionNumber::If_Match: {
     return "If Match";
   }
-  case OptionNumber::URI_HOST: {
+  case OptionNumber::URI_Host: {
     return "URI Host";
   }
-  case OptionNumber::ETAG: {
+  case OptionNumber::ETag: {
     return "ETag";
   }
-  case OptionNumber::IF_NONE_MATCH: {
+  case OptionNumber::If_None_Match: {
     return "If None Match";
   }
-  case OptionNumber::OBSERVE: {
+  case OptionNumber::Observe: {
     return "Observe";
   }
-  case OptionNumber::URI_PORT: {
+  case OptionNumber::URI_Port: {
     return "URI Port";
   }
-  case OptionNumber::LOCATION_PATH: {
+  case OptionNumber::Location_Path: {
     return "Location Path";
   }
-  case OptionNumber::OSCORE: {
+  case OptionNumber::OScore: {
     return "Oscore";
   }
-  case OptionNumber::URI_PATH: {
+  case OptionNumber::URI_Path: {
     return "URI Path";
   }
-  case OptionNumber::CONTENT_FORMAT: {
+  case OptionNumber::Content_Format: {
     return "Content Format";
   }
-  case OptionNumber::MAX_AGE: {
+  case OptionNumber::Max_Age: {
     return "Max Age";
   }
-  case OptionNumber::URI_QUERY: {
+  case OptionNumber::URI_Query: {
     return "URI Query";
   }
-  case OptionNumber::ACCEPT: {
+  case OptionNumber::Accept: {
     return "Accept";
   }
-  case OptionNumber::LOCATION_QUERY: {
+  case OptionNumber::Location_Query: {
     return "Location Query";
   }
-  case OptionNumber::BLOCK_2: {
+  case OptionNumber::Block_2: {
     return "Block 2";
   }
-  case OptionNumber::BLOCK_1: {
+  case OptionNumber::Block_1: {
     return "Block 1";
   }
-  case OptionNumber::SIZE_2: {
+  case OptionNumber::Size_2: {
     return "Size 2";
   }
-  case OptionNumber::PROXY_URI: {
+  case OptionNumber::Proxy_URI: {
     return "Proxy URI";
   }
-  case OptionNumber::PROXY_SCHEME: {
+  case OptionNumber::Proxy_Scheme: {
     return "Proxy Scheme";
   }
-  case OptionNumber::SIZE_1: {
+  case OptionNumber::Size_1: {
     return "Size 1";
   }
-  case OptionNumber::NO_RESPONSE: {
+  case OptionNumber::No_Response: {
     return "No Response";
   }
   default: {

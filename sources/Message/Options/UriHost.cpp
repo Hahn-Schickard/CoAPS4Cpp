@@ -10,7 +10,7 @@ UriHost::UriHost() : UriHost(string("localhost")) {}
 
 UriHost::UriHost(const string& value)
     // NOLINTNEXTLINE(readability-magic-numbers)
-    : Option(OptionNumber::URI_HOST, true, false, true, value.size(), 255),
+    : Option(OptionNumber::URI_Host, true, false, true, value.size(), 255),
       value_(value) {
   if (value_.empty()) {
     throw underflow_error(

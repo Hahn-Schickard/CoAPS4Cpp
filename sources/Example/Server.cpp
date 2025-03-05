@@ -13,7 +13,7 @@ MessagePtr buildRequest(
   auto builder = make_unique<MessageBuilder>(address, port);
 
   builder->addHeader(
-      MessageType::CONFIRMABLE, type.method_type, Token::TokenSize::_8);
+      MessageType::Confirmable, type.method_type, Token::TokenSize::_8);
 
   if (!type.options.empty()) {
     builder->addOptions(type.options);
@@ -49,7 +49,7 @@ void Server::handleReceived(const MessagePtr& message) {
         toString(message->getHeader()->getCodeType()), message->getAddressIP(),
         message->getAddressPort(), message->getHeader()->getMessageID());
     printer_->printMessage(message);
-    if (message->getHeader()->getMessageType() == MessageType::CONFIRMABLE) {
+    if (message->getHeader()->getMessageType() == MessageType::Confirmable) {
       auto request = buildRequest(
           message->getAddressIP(), message->getAddressPort(), request_type_);
       writeRequest(request);
@@ -141,7 +141,7 @@ MessagePtr Server::writeResponse(const MessagePtr& message) {
   auto builder = make_unique<MessageBuilder>(
       message->getAddressIP(), message->getAddressPort());
   builder->addToken(message->getToken());
-  builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
+  builder->addHeader(MessageType::Acknowledgment, response_type_.method_type,
       message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {

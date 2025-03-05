@@ -10,7 +10,7 @@ ProxyUri::ProxyUri() : ProxyUri(string("coap://localhost")) {}
 
 ProxyUri::ProxyUri(const string& value)
     // NOLINTNEXTLINE(readability-magic-numbers)
-    : Option(OptionNumber::PROXY_URI, true, false, true, value.size(), 1034),
+    : Option(OptionNumber::Proxy_URI, true, false, true, value.size(), 1034),
       value_(value) {
   if (value_.empty()) {
     throw underflow_error(

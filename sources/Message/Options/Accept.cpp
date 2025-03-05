@@ -10,15 +10,15 @@ namespace CoAP {
 Accept::Accept() : Accept(ContentFormatEncodings::PlainText::index) {}
 
 Accept::Accept(const ContentFormatPtr& format_type)
-    : Option(OptionNumber::ACCEPT, true, false, false, 2, 2),
+    : Option(OptionNumber::Accept, true, false, false, 2, 2),
       value_(format_type) {}
 
 Accept::Accept(const vector<uint8_t>& bytes)
-    : Option(OptionNumber::ACCEPT, true, false, false, bytes.size(), 2),
+    : Option(OptionNumber::Accept, true, false, false, bytes.size(), 2),
       value_(make_shared<ContentFormat>(bytes)) {}
 
 Accept::Accept(size_t content_format_index)
-    : Option(OptionNumber::ACCEPT, true, false, false,
+    : Option(OptionNumber::Accept, true, false, false,
           actualSize(content_format_index), 2),
       value_(make_shared<ContentFormat>(content_format_index)) {}
 

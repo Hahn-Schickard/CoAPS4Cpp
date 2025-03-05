@@ -30,7 +30,7 @@ public:
    *
    */
   IfNoneMatch()
-      : Option(OptionNumber::IF_NONE_MATCH, true, false, false, 0, 0) {}
+      : Option(OptionNumber::If_None_Match, true, false, false, 0, 0) {}
 };
 /** @}*/
 } // namespace CoAP

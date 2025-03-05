@@ -7,7 +7,7 @@ using namespace HSCUL;
 namespace CoAP {
 ETag::ETag(const vector<uint8_t>& value)
     // NOLINTNEXTLINE(readability-magic-numbers)
-    : Option(OptionNumber::ETAG, false, true, false, value.size(), 8),
+    : Option(OptionNumber::ETag, false, true, false, value.size(), 8),
       value_(value) {}
 
 vector<uint8_t> ETag::encode() const { return value_; }

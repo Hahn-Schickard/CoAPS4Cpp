@@ -31,7 +31,7 @@ void Client::handleReceived(const MessagePtr& message) {
         toString(message->getHeader()->getCodeType()), message->getAddressIP(),
         message->getAddressPort(), message->getHeader()->getMessageID());
     printer_->printMessage(message);
-    if (message->getHeader()->getMessageType() != MessageType::ACKNOWLEDGMENT) {
+    if (message->getHeader()->getMessageType() != MessageType::Acknowledgment) {
       std::thread(
           [this](const MessagePtr& message) {
             auto response = writeResponse(message);
@@ -62,7 +62,7 @@ MessagePtr Client::writeResponse(const MessagePtr& message) {
       message->getAddressIP(), message->getAddressPort(),
       message->getHeader()->getMessageID());
 
-  if (message->getHeader()->getCodeType() == CodeType::FETCH) {
+  if (message->getHeader()->getCodeType() == CodeType::Fetch) {
     // simulate long message processing
     this_thread::sleep_for(10ms);
   }
@@ -70,7 +70,7 @@ MessagePtr Client::writeResponse(const MessagePtr& message) {
   auto builder = make_unique<MessageBuilder>(
       message->getAddressIP(), message->getAddressPort());
   builder->addToken(message->getToken());
-  builder->addHeader(MessageType::ACKNOWLEDGMENT, response_type_.method_type,
+  builder->addHeader(MessageType::Acknowledgment, response_type_.method_type,
       message->getHeader()->getMessageID());
 
   if (!response_type_.options.empty()) {
@@ -89,7 +89,7 @@ void Client::writeRequest(const std::string& address, std::size_t port) {
   try {
     auto builder = make_unique<MessageBuilder>(address, port);
 
-    builder->addHeader(CoAP::MessageType::CONFIRMABLE,
+    builder->addHeader(CoAP::MessageType::Confirmable,
         request_type_.method_type, Token::TokenSize::_8);
 
     if (!request_type_.options.empty()) {

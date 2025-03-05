@@ -10,7 +10,7 @@ ProxyScheme::ProxyScheme() : ProxyScheme(string("coap")) {}
 
 ProxyScheme::ProxyScheme(const string& value)
     // NOLINTNEXTLINE(readability-magic-numbers)
-    : Option(OptionNumber::PROXY_SCHEME, true, false, true, value.size(), 255),
+    : Option(OptionNumber::Proxy_Scheme, true, false, true, value.size(), 255),
       value_(value) {
   if (value_.empty()) {
     throw underflow_error(

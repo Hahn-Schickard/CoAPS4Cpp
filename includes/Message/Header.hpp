@@ -24,15 +24,15 @@ struct Network_IO_Exception : public std::runtime_error {
  *
  */
 enum class MessageType : uint8_t {
-  CONFIRMABLE =
+  Confirmable =
       0, /*!< A request, which expects to get a response type of ACK or RST  */
-  NON_CONFIRMABLE =
+  Non_Confirmable =
       1, /*!< A request, which does not expect to get a response of any kind */
-  ACKNOWLEDGMENT = 2, /*!< A response, which specifies that either CON or NCN
+  Acknowledgment = 2, /*!< A response, which specifies that either CON or NCN
                          request was handled  */
-  RESET = 3, /*!< A response, which specifies that either CON or NCN request is
+  Reset = 3, /*!< A response, which specifies that either CON or NCN request is
                 missing some context */
-  UNKNOWN /*!< Fallback value, DO NOT USE */
+  Unknown /*!< Fallback value, DO NOT USE */
 };
 
 std::string toString(MessageType type);
@@ -45,95 +45,95 @@ std::string toString(MessageType type);
  */
 enum class CodeType : uint8_t {
   // Requests
-  GET = 0x01, /*!< RFC7252 GET class 0.01, see
+  Get = 0x01, /*!< RFC7252 Get class 0.01, see
                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.1 */
-  POST = 0x02, /*!< RFC7252 POST class 0.02, see
+  Post = 0x02, /*!< RFC7252 Post class 0.02, see
                   https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.2 */
-  PUT = 0x03, /*!< RFC7252 PUT class 0.03, see
+  Put = 0x03, /*!< RFC7252 Put class 0.03, see
                  https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.3 */
-  DELETE =
-      0x04, /*!< RFC7252 DELETE class 0.04, see
+  Delete =
+      0x04, /*!< RFC7252 Delete class 0.04, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.4 */
-  FETCH = 0x05, /*!< RFC8132 FETCH class 0.05, see
+  Fetch = 0x05, /*!< RFC8132 Fetch class 0.05, see
                    https://datatracker.ietf.org/doc/html/rfc8132#section-1.1 */
-  iPATCH = 0x07, /*!< RFC8132 iPATCH class 0.07, see
+  iPatch = 0x07, /*!< RFC8132 iPatch class 0.07, see
                     https://datatracker.ietf.org/doc/html/rfc8132#section-1.2 */
   // Responses
-  OK = 0x40, /*!< RFC2616 OK class 2.00, see
+  Ok = 0x40, /*!< RFC2616 Ok class 2.00, see
                 https://datatracker.ietf.org/doc/html/rfc2616#section-10.2.1 */
-  CREATED =
-      0x41, /*!< RFC7252 CREATED class 2.01, see
+  Created =
+      0x41, /*!< RFC7252 Created class 2.01, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.1 */
-  DELETED =
-      0x42, /*!< RFC7252 DELETED class 2.02, see
+  Deleted =
+      0x42, /*!< RFC7252 Deleted class 2.02, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.2 */
-  CHANGED =
-      0x44, /*!< RFC7252 CHANGED class 2.04, see
+  Changed =
+      0x44, /*!< RFC7252 Changed class 2.04, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.4 */
-  CONTENT =
-      0x45, /*!< RFC7252 CONTENT class 2.05, see
+  Content =
+      0x45, /*!< RFC7252 Content class 2.05, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.5 */
-  CONTINUE =
-      0x5F, /*!< RFC7959 CONTINUE class 2.31, see
+  Continue =
+      0x5F, /*!< RFC7959 Continue class 2.31, see
                https://datatracker.ietf.org/doc/html/rfc7959#section-2.9.1 */
-  BAD_REQUEST =
+  Bad_Request =
       0x80, /*!< RFC7252 BAD REQUEST class 4.00, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.1 */
-  UNAUTHORIZED =
-      0x81, /*!< RFC7252 UNAUTHORIZED class 4.01, see
+  Unauthorized =
+      0x81, /*!< RFC7252 Unauthorized class 4.01, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.2 */
-  BAD_OPTION =
+  Bad_Option =
       0x82, /*!< RFC7252 BAD OPTION class 4.02, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.3 */
-  FORBIDDEN =
-      0x83, /*!< RFC7252 FORBIDDEN class 4.03, see
+  Forbidden =
+      0x83, /*!< RFC7252 Forbidden class 4.03, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.4 */
-  NOT_FOUND =
+  Not_Found =
       0x84, /*!< RFC7252 NOT FOUND class 4.04, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.5 */
-  METHOD_NOT_ALLOWED =
+  Method_Not_Allowed =
       0x85, /*!< RFC7252 METHOD NOT ALLOWED class 4.05, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.6 */
-  NOT_ACCEPTABLE =
+  Not_Acceptable =
       0x86, /*!< RFC7252 NOT ACCEPTABLE class 4.06, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.7 */
-  REQUEST_ENTITY_INCOMPLETE =
+  Request_Entity_Incomplete =
       0x88, /*!< RFC7959 REQUEST ENTITY INCOMPLETE class 4.08, see
                https://datatracker.ietf.org/doc/html/rfc7959#section-2.9.2 */
-  PRECOGNITION_FAILED =
+  Precognition_Failed =
       0x8C, /*!< RFC7252 PRECONDITION FAILED class 4.12, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.8 */
-  REQUEST_ENTITY_TOO_LARGE =
+  Request_Entity_Too_Large =
       0x8D, /*!< RFC7252 REQUEST ENTITY TOO LARGE class 4.13, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.9 */
-  UNSUPPORTED_CONTENT_FORMAT =
-      0x8F, /*!< RFC7252 UNSUPPORTED CONTENT-FORMAT class 4.15, see
+  Unsupported_Content_Format =
+      0x8F, /*!< RFC7252 UNSUPPORTED Content-FORMAT class 4.15, see
                https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.10 */
-  INTERNAL_SERVER_ERROR =
+  Internal_Server_Error =
       0xA0, /*!< RFC7252 INTERNAL SERVER ERROR class 5.00, see
 https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.1 */
-  NOT_IMPLEMENTED = 0xA1, /*!< RFC7252 NOT IMPLEMENTED class 5.01, see
+  Not_Implemented = 0xA1, /*!< RFC7252 NOT IMPLEMENTED class 5.01, see
 https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.2 */
-  BAD_GATEWAY = 0xA2, /*!< RFC7252 BAD GATEWAY class 5.02, see
+  Bad_Gateway = 0xA2, /*!< RFC7252 BAD GATEWAY class 5.02, see
 https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.3 */
-  SERVICE_UNAVAILABLE = 0xA3, /*!< RFC7252 SERVICE UNAVAILABLE class 5.03, see
+  Service_Unavailable = 0xA3, /*!< RFC7252 SERVICE UNAVAILABLE class 5.03, see
 https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.4 */
-  GATEWAY_TIMEOUT = 0xA4, /*!< RFC7252 GATEWAY TIMEOUT class 5.04, see
+  Gateway_Timeout = 0xA4, /*!< RFC7252 GATEWAY TIMEOUT class 5.04, see
 https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.5 */
-  PROXYING_NOT_SUPPORTED = 0xA5, /*!< RFC7252 PROXYING NOT SUPPORTED class 5.05,
+  Proxying_Not_Supported = 0xA5, /*!< RFC7252 PROXYING NOT SUPPORTED class 5.05,
 see https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.6 */
   CSM = 0xE1, /*!< RFC8323 CSM class 7.01, see
                  https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
-  PING = 0xE2, /*!< RFC8323 PING class 7.02, see
+  Ping = 0xE2, /*!< RFC8323 Ping class 7.02, see
                   https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
-  PONG = 0xE3, /*!< RFC8323 PONG class 7.03, see
+  Pong = 0xE3, /*!< RFC8323 Pong class 7.03, see
                   https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
-  RELEASE =
-      0xE4, /*!< RFC8323 RELEASE class 7.04, see
+  Release =
+      0xE4, /*!< RFC8323 Release class 7.04, see
                https://datatracker.ietf.org/doc/html/rfc8323#section-11.1  */
-  ABORT = 0xE5, /*!< RFC8323 ABORT class 7.05, see
+  Abort = 0xE5, /*!< RFC8323 Abort class 7.05, see
                    https://datatracker.ietf.org/doc/html/rfc8323#section-11.1 */
-  UNHANDLED /*!< Fallback value, DO NOT USE */
+  Unhandled /*!< Fallback value, DO NOT USE */
 };
 
 /**
@@ -152,9 +152,9 @@ std::string toString(CodeType type);
  *
  */
 class Header {
-  MessageType type_ = MessageType::UNKNOWN;
+  MessageType type_ = MessageType::Unknown;
   uint8_t token_length_ = 0;
-  CodeType code_ = CodeType::UNHANDLED;
+  CodeType code_ = CodeType::Unhandled;
   uint16_t message_id_ = 0;
 
 public:

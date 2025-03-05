@@ -24,10 +24,10 @@ TEST(MessageDecoderTests, canDecode) {
     auto message_builder = make_unique<MessageBuilder>(ip, port);
     auto token = message_builder->addToken(vector<uint8_t>{0x0A, 0xE2, 0x39});
     auto header = message_builder->addHeader(
-        MessageType::ACKNOWLEDGMENT, CodeType::CONTENT, 55712);
-    message_builder->addOption(OptionNumber::OBSERVE, 0);
+        MessageType::Acknowledgment, CodeType::Content, 55712);
+    message_builder->addOption(OptionNumber::Observe, 0);
     message_builder->addOption(
-        OptionNumber::CONTENT_FORMAT, ContentFormatEncodings::LwM2M_TLV::index);
+        OptionNumber::Content_Format, ContentFormatEncodings::LwM2M_TLV::index);
     message_builder->addPayload(ContentFormatEncodings::LwM2M_TLV::index,
         vector<uint8_t>{0xC1, 0x09, 0x15}, false);
 

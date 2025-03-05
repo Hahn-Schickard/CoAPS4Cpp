@@ -9,7 +9,7 @@ UriPort::UriPort() : UriPort(5683) {} // NOLINT(readability-magic-numbers)
 
 UriPort::UriPort(size_t value)
     // NOLINTNEXTLINE(readability-magic-numbers)
-    : Option(OptionNumber::URI_PORT, true, false, true, actualSize(value), 2),
+    : Option(OptionNumber::URI_Port, true, false, true, actualSize(value), 2),
       value_(value) {
   if (value == 0) {
     option_size_ = 0;

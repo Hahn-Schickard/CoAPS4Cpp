@@ -93,8 +93,8 @@ class SocketServiceRunner : public SocketServiceInterface {
 
   void handleIncoming(const MessagePtr& message) {
     auto message_type = message->getHeader()->getMessageType();
-    if (message_type == MessageType::ACKNOWLEDGMENT ||
-        message_type == MessageType::RESET) {
+    if (message_type == MessageType::Acknowledgment ||
+        message_type == MessageType::Reset) {
       handleResponse(move(message));
     } else {
       handleRequest(move(message));

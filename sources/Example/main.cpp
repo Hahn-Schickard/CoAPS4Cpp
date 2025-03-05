@@ -32,39 +32,39 @@ int main() {
          << endl;
     cout << "2. CoAP_Example::Server opens a CoAP::Socket at 0.0.0.0:5683"
          << endl;
-    cout << "CoAP_Example::Client initiates by sending a Ping via PUT Request "
+    cout << "CoAP_Example::Client initiates by sending a Ping via Put Request "
             "with URI-Path Option \"Ping\" value to CoAP_Example::Server"
          << endl;
-    cout << "3. CoAP_Example::Server waits for a Ping PUT Request, once "
+    cout << "3. CoAP_Example::Server waits for a Ping Put Request, once "
             "received "
-            "Server queries the sender with GET Request."
+            "Server queries the sender with Get Request."
          << endl;
-    cout << "4. CoAP_Example::Client responds to GET Request with ACK CONTENT "
+    cout << "4. CoAP_Example::Client responds to Get Request with ACK Content "
             "Response with URI-Path Options with \"Cat\" and \"Dog\" values to "
             "CoAP_Example::Server"
          << endl;
-    cout << "5. CoAP_Example::Server Server queries the sender with FETCH "
+    cout << "5. CoAP_Example::Server Server queries the sender with Fetch "
             "Request "
             "with URI-Query Option with value \"Animals\"."
          << endl;
     cout
-        << "6. CoAP_Example::Client receives a FETCH Request and sleeps for 10 "
+        << "6. CoAP_Example::Client receives a Fetch Request and sleeps for 10 "
            "ms to simulate a request that takes a while to respond to."
         << endl;
-    cout << "7. While CoAP_Example::Client is processing the FETCH request "
+    cout << "7. While CoAP_Example::Client is processing the Fetch request "
             "CoAP_Example::Server cancels it and discards the allocated future "
             "result"
          << endl;
     cout << "8. CoAP_Example::Server Server responds to inital Ping request by "
-            "sending ACK CREATED Response with  URI-Path Option with value "
+            "sending ACK Created Response with  URI-Path Option with value "
             "\"Pong\"."
          << endl;
-    cout << "9. CoAP_Example::Client finishes processing FETCH Request and "
+    cout << "9. CoAP_Example::Client finishes processing Fetch Request and "
             "dispatches it to CoAP_Example::Server, but the server is no "
             "longer interested in it so the underlying Socket of "
             "CoAP_Example::Server logs a warning for an orphaned response"
          << endl;
-    cout << "10. CoAP_Example::Client receives a ACK CREATED Response with "
+    cout << "10. CoAP_Example::Client receives a ACK Created Response with "
             "URI-Path Option with value \"Pong\" and stops all communication."
          << endl;
     cout << "11. Main thread sleeps for 5 seconds" << endl;

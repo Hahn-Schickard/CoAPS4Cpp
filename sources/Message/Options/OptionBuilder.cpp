@@ -40,64 +40,64 @@ static constexpr auto PAYLOAD_MARKER = 0xFF;
 OptionPtr build(OptionNumber option, const string& value) {
   OptionPtr result;
   switch (option) {
-  case OptionNumber::URI_HOST: {
+  case OptionNumber::URI_Host: {
     return make_shared<UriHost>(value);
   }
-  case OptionNumber::IF_NONE_MATCH: {
+  case OptionNumber::If_None_Match: {
     return make_shared<IfNoneMatch>();
   }
-  case OptionNumber::OBSERVE: {
+  case OptionNumber::Observe: {
     return make_shared<Observe>((uint32_t)stoi(value));
   }
-  case OptionNumber::URI_PATH: {
+  case OptionNumber::URI_Path: {
     return make_shared<UriPath>(value);
   }
-  case OptionNumber::CONTENT_FORMAT: {
+  case OptionNumber::Content_Format: {
     return make_shared<ContentFormat>((uint16_t)stoi(value));
   }
-  case OptionNumber::MAX_AGE: {
+  case OptionNumber::Max_Age: {
     return make_shared<MaxAge>((uint64_t)stoi(value));
   }
-  case OptionNumber::URI_QUERY: {
+  case OptionNumber::URI_Query: {
     return make_shared<UriQuery>(value);
   }
-  case OptionNumber::ACCEPT: {
+  case OptionNumber::Accept: {
     return make_shared<Accept>((uint16_t)stoi(value));
   }
-  case OptionNumber::LOCATION_QUERY: {
+  case OptionNumber::Location_Query: {
     return make_shared<LocationQuery>(value);
   }
-  case OptionNumber::BLOCK_2: {
+  case OptionNumber::Block_2: {
     throw OptionIsNotImplemented("Block 2");
   }
-  case OptionNumber::BLOCK_1: {
+  case OptionNumber::Block_1: {
     throw OptionIsNotImplemented("Block 1");
   }
-  case OptionNumber::SIZE_2: {
+  case OptionNumber::Size_2: {
     throw OptionIsNotImplemented("Size 2");
   }
-  case OptionNumber::PROXY_URI: {
+  case OptionNumber::Proxy_URI: {
     return make_shared<ProxyUri>(value);
   }
-  case OptionNumber::PROXY_SCHEME: {
+  case OptionNumber::Proxy_Scheme: {
     return make_shared<ProxyScheme>(value);
   }
-  case OptionNumber::SIZE_1: {
+  case OptionNumber::Size_1: {
     return make_shared<Size1>((uint64_t)stoi(value));
   }
-  case OptionNumber::NO_RESPONSE: {
+  case OptionNumber::No_Response: {
     throw OptionIsNotImplemented("No Response");
   }
-  case OptionNumber::OSCORE: {
+  case OptionNumber::OScore: {
     throw OptionIsNotImplemented("Oscore");
   }
-  case OptionNumber::URI_PORT: {
+  case OptionNumber::URI_Port: {
     return make_shared<UriPort>((uint16_t)stoi(value));
   }
-  case OptionNumber::LOCATION_PATH: {
+  case OptionNumber::Location_Path: {
     return make_shared<LocationPath>(value);
   }
-  case OptionNumber::RESERVED:
+  case OptionNumber::Reserved:
   default: {
     string error_msg = toString(option) + " is not handled";
     throw domain_error(error_msg);
@@ -107,10 +107,10 @@ OptionPtr build(OptionNumber option, const string& value) {
 
 OptionPtr build(OptionNumber option, const vector<uint8_t>& value) {
   switch (option) {
-  case OptionNumber::IF_MATCH: {
+  case OptionNumber::If_Match: {
     return make_shared<IfMatch>(value);
   }
-  case OptionNumber::ETAG: {
+  case OptionNumber::ETag: {
     return make_shared<ETag>(value);
   }
   default: {
@@ -123,22 +123,22 @@ OptionPtr build(OptionNumber option, const vector<uint8_t>& value) {
 
 OptionPtr build(OptionNumber option, size_t value) {
   switch (option) {
-  case OptionNumber::CONTENT_FORMAT: {
+  case OptionNumber::Content_Format: {
     return make_shared<ContentFormat>(value);
   }
-  case OptionNumber::ACCEPT: {
+  case OptionNumber::Accept: {
     return make_shared<Accept>(value);
   }
-  case OptionNumber::URI_PORT: {
+  case OptionNumber::URI_Port: {
     return make_shared<UriPort>(value);
   }
-  case OptionNumber::SIZE_1: {
+  case OptionNumber::Size_1: {
     return make_shared<Size1>(value);
   }
-  case OptionNumber::MAX_AGE: {
+  case OptionNumber::Max_Age: {
     return make_shared<MaxAge>(value);
   }
-  case OptionNumber::OBSERVE: {
+  case OptionNumber::Observe: {
     return make_shared<Observe>(value);
   }
   default: {
@@ -152,8 +152,8 @@ OptionPtr build(OptionNumber option, size_t value) {
 OptionPtr build(OptionNumber option, const OptionPtr& value) {
   if (value) {
     switch (option) {
-    case OptionNumber::ACCEPT: {
-      if (value->getOptionNumber() == OptionNumber::CONTENT_FORMAT) {
+    case OptionNumber::Accept: {
+      if (value->getOptionNumber() == OptionNumber::Content_Format) {
         auto content_format = dynamic_pointer_cast<ContentFormat>(value);
         return make_shared<Accept>(content_format->getIndex());
       } else {

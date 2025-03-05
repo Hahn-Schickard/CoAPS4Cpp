@@ -61,7 +61,7 @@ vector<TestParameter> makeTestParams() {
       make_shared<Accept>(core_link), ByteArray{0xD1, 0x04, 0x28}));
   result.emplace_back(addTestParam("Accept_OctetStream",
       make_shared<Accept>(octets), ByteArray{0xd1, 0x04, 0x2A}));
-  // ETAG
+  // ETag
   result.emplace_back(addTestParam("ETag_1234",
       make_shared<ETag>(vector<uint8_t>{0x01, 0x02, 0x03, 0x04}),
       ByteArray{0x44, 0x01, 0x02, 0x03, 0x04}));

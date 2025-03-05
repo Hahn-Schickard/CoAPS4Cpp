@@ -8,7 +8,7 @@ UriPath::UriPath() : UriPath(string()) {}
 
 UriPath::UriPath(const string& value)
     // NOLINTNEXTLINE(readability-magic-numbers)
-    : Option(OptionNumber::URI_PATH, true, true, true, value.size(), 255),
+    : Option(OptionNumber::URI_Path, true, true, true, value.size(), 255),
       value_(value) {}
 
 vector<uint8_t> UriPath::encode() const { return toBytes(value_); }

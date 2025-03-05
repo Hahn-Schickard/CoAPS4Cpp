@@ -17,8 +17,8 @@ Both `CoAP::Socket::request(MessagePtr)` and `CoAP::Socket::respond(MessagePtr)`
 
 1. `CoAP::FailedToDespatchMessage`, which is thrown when the underlying **send** operation could not be sent within the alloted amount of time.
 2. `CoAP::MessageAlreadyDispatched`, which is thrown when by `CoAP::Socket::request(MessagePtr)` method, when a message with the same Token and Message ID has been dispatched.
-3. `CoAP::NotARequest`, which is thrown by `CoAP::Socket::request(MessagePtr)` method, when message type is not of `CoAP::MessageType::CONFIRMABLE` type
-4. `CoAP::NotAResponse`, which is thrown by `CoAP::Socket::respond(MessagePtr)` method, when message type is not of `CoAP::MessageType::NON_CONFIRMABLE`,  `CoAP::MessageType::ACKNOWLEDGMENT` or `CoAP::MessageType::RESET` type
+3. `CoAP::NotARequest`, which is thrown by `CoAP::Socket::request(MessagePtr)` method, when message type is not of `CoAP::MessageType::Confirmable` type
+4. `CoAP::NotAResponse`, which is thrown by `CoAP::Socket::respond(MessagePtr)` method, when message type is not of `CoAP::MessageType::Non_Confirmable`,  `CoAP::MessageType::Acknowledgment` or `CoAP::MessageType::Reset` type
 
 ### Transmission Timeout
 As previously discussed, `CoAP::FailedToDespatchMessage` exception is thrown if **send** operation exceeds **Transmission Timeout** value. By default this value is set to 2 seconds, but the user is able to change this value via Preprocessor Macro, or when constructing `CoAP::Socket` object. **Transmission Timeout** is measured in milliseconds, for finer control of the timeout, however it is recommended to leave this value as is.

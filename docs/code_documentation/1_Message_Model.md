@@ -101,7 +101,7 @@ Each option can be built separately via their constructors or with the provided 
 
 ```cpp
 CoAP::Options options;
-options += CoAP::build(CoAP::OptionNumber::URI_PATH, "rd");
+options += CoAP::build(CoAP::OptionNumber::URI_Path, "rd");
 ```
 
 ## Payload
@@ -120,11 +120,11 @@ An example message would be built as follows:
 
 ```cpp
 auto header = make_shared<CoAP::Header>(
-              CoAP::MessageType::CONFIRMABLE, CoAP::TokenSize::_8, CoAP::CodeType::PUT);
+              CoAP::MessageType::Confirmable, CoAP::TokenSize::_8, CoAP::CodeType::Put);
 auto message = make_shared<CoAP::Message>("0.0.0.0", 5683, move(header));
 
 CoAP::Options options;
-options += CoAP::build(CoAP::OptionNumber::URI_PATH, "fruits");
+options += CoAP::build(CoAP::OptionNumber::URI_Path, "fruits");
 
 message += options;
 

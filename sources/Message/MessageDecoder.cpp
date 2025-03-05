@@ -131,67 +131,67 @@ struct PayloadMarkerDetected : public exception {
 OptionNumber makeOptionNumber(unsigned int number) {
   switch (number) {
   case 1: {
-    return OptionNumber::IF_MATCH;
+    return OptionNumber::If_Match;
   }
   case 3: {
-    return OptionNumber::URI_HOST;
+    return OptionNumber::URI_Host;
   }
   case 4: {
-    return OptionNumber::ETAG;
+    return OptionNumber::ETag;
   }
   case 5: {
-    return OptionNumber::IF_NONE_MATCH;
+    return OptionNumber::If_None_Match;
   }
   case 6: {
-    return OptionNumber::OBSERVE;
+    return OptionNumber::Observe;
   }
   case 7: {
-    return OptionNumber::URI_PORT;
+    return OptionNumber::URI_Port;
   }
   case 8: {
-    return OptionNumber::LOCATION_PATH;
+    return OptionNumber::Location_Path;
   }
   case 9: {
-    return OptionNumber::OSCORE;
+    return OptionNumber::OScore;
   }
   case 11: {
-    return OptionNumber::URI_PATH;
+    return OptionNumber::URI_Path;
   }
   case 12: {
-    return OptionNumber::CONTENT_FORMAT;
+    return OptionNumber::Content_Format;
   }
   case 14: {
-    return OptionNumber::MAX_AGE;
+    return OptionNumber::Max_Age;
   }
   case 15: {
-    return OptionNumber::URI_QUERY;
+    return OptionNumber::URI_Query;
   }
   case 17: {
-    return OptionNumber::ACCEPT;
+    return OptionNumber::Accept;
   }
   case 20: {
-    return OptionNumber::LOCATION_QUERY;
+    return OptionNumber::Location_Query;
   }
   case 23: {
-    return OptionNumber::BLOCK_2;
+    return OptionNumber::Block_2;
   }
   case 27: {
-    return OptionNumber::BLOCK_1;
+    return OptionNumber::Block_1;
   }
   case 28: {
-    return OptionNumber::SIZE_2;
+    return OptionNumber::Size_2;
   }
   case 35: {
-    return OptionNumber::PROXY_URI;
+    return OptionNumber::Proxy_URI;
   }
   case 39: {
-    return OptionNumber::PROXY_SCHEME;
+    return OptionNumber::Proxy_Scheme;
   }
   case 60: {
-    return OptionNumber::SIZE_1;
+    return OptionNumber::Size_1;
   }
   case 258: {
-    return OptionNumber::NO_RESPONSE;
+    return OptionNumber::No_Response;
   }
   default: {
     string error_msg = "Received an unhandled CoAP option: " + number;
@@ -279,70 +279,70 @@ vector<uint8_t> makeByteArray(
 OptionPtr makeOption(OptionNumber option_number, const OptionHeaderPtr& header,
     deque<uint8_t>& udp_datagram) {
   switch (option_number) {
-  case OptionNumber::IF_MATCH: {
+  case OptionNumber::If_Match: {
     auto option_value = makeOpaque(header, udp_datagram);
     return make_shared<IfMatch>(option_value);
   }
-  case OptionNumber::URI_HOST: {
+  case OptionNumber::URI_Host: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<UriHost>(option_value);
   }
-  case OptionNumber::ETAG: {
+  case OptionNumber::ETag: {
     auto option_value = makeOpaque(header, udp_datagram);
     return make_shared<ETag>(option_value);
   }
-  case OptionNumber::IF_NONE_MATCH: {
+  case OptionNumber::If_None_Match: {
     return make_shared<IfNoneMatch>();
   }
-  case OptionNumber::URI_PORT: {
+  case OptionNumber::URI_Port: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<UriPort>(option_value);
   }
-  case OptionNumber::LOCATION_PATH: {
+  case OptionNumber::Location_Path: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<LocationPath>(option_value);
   }
-  case OptionNumber::URI_PATH: {
+  case OptionNumber::URI_Path: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<UriPath>(option_value);
   }
-  case OptionNumber::CONTENT_FORMAT: {
+  case OptionNumber::Content_Format: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<ContentFormat>(option_value);
   }
-  case OptionNumber::MAX_AGE: {
+  case OptionNumber::Max_Age: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<MaxAge>(option_value);
   }
-  case OptionNumber::OBSERVE: {
+  case OptionNumber::Observe: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<Observe>(option_value);
   }
-  case OptionNumber::URI_QUERY: {
+  case OptionNumber::URI_Query: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<UriQuery>(option_value);
   }
-  case OptionNumber::ACCEPT: {
+  case OptionNumber::Accept: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<Accept>(option_value);
   }
-  case OptionNumber::LOCATION_QUERY: {
+  case OptionNumber::Location_Query: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<LocationQuery>(option_value);
   }
-  case OptionNumber::PROXY_URI: {
+  case OptionNumber::Proxy_URI: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<ProxyUri>(option_value);
   }
-  case OptionNumber::PROXY_SCHEME: {
+  case OptionNumber::Proxy_Scheme: {
     auto option_value = makeString(header, udp_datagram);
     return make_shared<ProxyScheme>(option_value);
   }
-  case OptionNumber::SIZE_1: {
+  case OptionNumber::Size_1: {
     auto option_value = makeByteArray(header, udp_datagram);
     return make_shared<Size1>(option_value);
   }
-  case OptionNumber::RESERVED:
+  case OptionNumber::Reserved:
   default: {
     throw runtime_error("Option number was not set");
   }
@@ -419,7 +419,7 @@ Options MessageDecoder::decodeOptions(vector<uint8_t>& udp_datagram) {
 PayloadPtr MessageDecoder::decodePayload(
     vector<uint8_t>& udp_datagram, const Options& options) {
   if (!udp_datagram.empty()) {
-    auto content_format_it = options.find(OptionNumber::CONTENT_FORMAT);
+    auto content_format_it = options.find(OptionNumber::Content_Format);
     logger_->trace(
         "Looking for Content-Format Option to identify payload format.");
     if (content_format_it != options.end()) {

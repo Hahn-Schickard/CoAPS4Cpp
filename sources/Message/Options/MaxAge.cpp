@@ -10,7 +10,7 @@ namespace CoAP {
 MaxAge::MaxAge() : MaxAge(60) {} // NOLINT(readability-magic-numbers)
 
 MaxAge::MaxAge(size_t value)
-    : Option(OptionNumber::MAX_AGE, false, false, true, actualSize(value), 4),
+    : Option(OptionNumber::Max_Age, false, false, true, actualSize(value), 4),
       value_(value) {
   if (value == 0) {
     option_size_ = 0;

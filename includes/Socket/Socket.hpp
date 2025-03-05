@@ -317,7 +317,7 @@ struct Socket {
    * message within alloted time
    * @throws MessageAlreadyDispatched when a given message has already been
    * requested
-   * @throws NotARequest if a given message is not of MessageType::CONFIRMABLE
+   * @throws NotARequest if a given message is not of MessageType::Confirmable
    * type
    *
    * @param message request
@@ -332,7 +332,7 @@ struct Socket {
    *
    * @throws RequestNotFound if a given message could not be found in the
    * request queue.
-   * @throws NotARequest if a given message is not of MessageType::CONFIRMABLE
+   * @throws NotARequest if a given message is not of MessageType::Confirmable
    * type
    *
    * @param message issued request
@@ -346,8 +346,8 @@ struct Socket {
    * @throws FailedToDespatchMessage when internal socket could not send a
    * message within alloted time
    * @throws NotAResponse if a given message is not of
-   * MessageType::NON_CONFIRMABLE,  MessageType::ACKNOWLEDGMENT or
-   * MessageType::RESET type
+   * MessageType::Non_Confirmable,  MessageType::Acknowledgment or
+   * MessageType::Reset type
    *
    * @param message
    */
@@ -359,7 +359,7 @@ struct Socket {
    * @throws FailedToDespatchMessage when internal socket could not send a
    * message within alloted time
    * @throws NotANotification if a given message is not of
-   * MessageType::NON_CONFIRMABLE
+   * MessageType::Non_Confirmable
    *
    * @param message
    */

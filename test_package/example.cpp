@@ -32,7 +32,7 @@ void handleReceived(MessagePtr message) {
     }
   }
   if (auto payload = message->getPayload()) {
-    auto content_format_found = options.find(OptionNumber::CONTENT_FORMAT);
+    auto content_format_found = options.find(OptionNumber::Content_Format);
     shared_ptr<ContentFormat> content_format;
     if (content_format_found != options.end()) {
       content_format =
@@ -82,8 +82,8 @@ int main() {
       auto message_builder =
           make_unique<MessageBuilder>(socket->getAddress(), socket->getPort());
       message_builder->addToken(Token::TokenSize::_4);
-      message_builder->addHeader(MessageType::NON_CONFIRMABLE, CodeType::POST);
-      message_builder->addOption(OptionNumber::URI_PATH, "world");
+      message_builder->addHeader(MessageType::Non_Confirmable, CodeType::Post);
+      message_builder->addOption(OptionNumber::URI_Path, "world");
       auto plain_text_index = ContentFormatEncodings::PlainText::index;
       auto content_format = make_shared<ContentFormat>(plain_text_index);
       message_builder->addOption(content_format);

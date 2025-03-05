@@ -14,8 +14,8 @@ namespace CoAP {
 
 /**
  * @brief Indicates a request to Register/Deregister an observer for a given
- * resource in MessageType::CONFIRMABLE CodeType::GET requests OR a value of a
- * registed observer with a given freshness ID in MessageType::NON_CONFIRMABLE
+ * resource in MessageType::Confirmable CodeType::Get requests OR a value of a
+ * registed observer with a given freshness ID in MessageType::Non_Confirmable
  * notifciation
  *
  */
@@ -32,11 +32,11 @@ public:
   /**
    * @brief Sets the observe value to a given integer.
    *
-   * If this option is ment for MessageType::CONFIRMABLE CodeType::GET request,
+   * If this option is ment for MessageType::Confirmable CodeType::Get request,
    the value SHOULD be
    * either 0 for Register or 1 for Deregister.
    *
-   * If this option is ment for MessageType::NON_CONFIRMABLE notification, the
+   * If this option is ment for MessageType::Non_Confirmable notification, the
    * value should be set to 24 least significant bits of a strictly increasing
    * sequence number that indicates the freshness of the notification.
    *
@@ -50,9 +50,9 @@ public:
 
   /**
    * @brief Converts an array of bytes to a uint32_t that will be used as
-   * observe notification serial number (in case of MessageType::NON_CONFIRMABLE
-   * messages) or register/deregister value (in case of MessageType::CONFIRMABLE
-   * CodeType::GET request)
+   * observe notification serial number (in case of MessageType::Non_Confirmable
+   * messages) or register/deregister value (in case of MessageType::Confirmable
+   * CodeType::Get request)
    *
    * @attention Given byte array is assumed to be already set in host byte order
    * @attention This constructor does not check if input is ment for Observe
@@ -77,8 +77,8 @@ using ObservePtr = std::shared_ptr<Observe>;
  * @brief Returns the freshest Observer from two given Observer options.
  *
  * @attention This function is ment to be used when Option value was set for
- * MessageType::NON_CONFIRMABLE, AKA Notification. Values set for
- * MessageType::CONFIRMABLE CodeType::GET messages MUST be 0 for register
+ * MessageType::Non_Confirmable, AKA Notification. Values set for
+ * MessageType::Confirmable CodeType::Get messages MUST be 0 for register
  * or 1 for deregister.
  *
  * @see RFC7641 section 3.4 at

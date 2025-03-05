@@ -8,7 +8,7 @@ namespace CoAP {
 Size1::Size1() : Size1(0) {}
 
 Size1::Size1(size_t value)
-    : Option(OptionNumber::SIZE_1, false, false, false, actualSize(value), 4),
+    : Option(OptionNumber::Size_1, false, false, false, actualSize(value), 4),
       value_(value) {
   if (value == 0) {
     option_size_ = 0;

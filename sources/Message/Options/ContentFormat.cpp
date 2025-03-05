@@ -27,7 +27,7 @@ ContentFormat::ContentFormat(const vector<uint8_t>& value)
     : ContentFormat(toUnsignedInteger(value)) {}
 
 ContentFormat::ContentFormat(size_t value)
-    : Option(OptionNumber::CONTENT_FORMAT, false, false, false,
+    : Option(OptionNumber::Content_Format, false, false, false,
           actualSize(value), 2),
       value_(getContentFormatType(value)) {
   if (value == 0) {

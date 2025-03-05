@@ -8,41 +8,41 @@ namespace CoAP_Example {
 
 MessageObjectType makeStdUpstreamRequest() {
   MessageObjectType request;
-  request.method_type = CodeType::PUT;
-  request.options += build(OptionNumber::URI_PATH, "Ping");
+  request.method_type = CodeType::Put;
+  request.options += build(OptionNumber::URI_Path, "Ping");
 
   return request;
 }
 
 MessageObjectType makeCancelableDownstreamRequest() {
   MessageObjectType request;
-  request.method_type = CodeType::FETCH;
-  request.options += build(OptionNumber::URI_PATH, "Animals");
-  request.options += build(OptionNumber::MAX_AGE, 1);
+  request.method_type = CodeType::Fetch;
+  request.options += build(OptionNumber::URI_Path, "Animals");
+  request.options += build(OptionNumber::Max_Age, 1);
 
   return request;
 }
 
 MessageObjectType makeStdDownstreamRequest() {
   MessageObjectType request;
-  request.method_type = CodeType::GET;
+  request.method_type = CodeType::Get;
 
   return request;
 }
 
 MessageObjectType makeStdUpstreamResponse() {
   MessageObjectType response;
-  response.method_type = CodeType::CONTENT;
-  response.options += build(OptionNumber::URI_PATH, "Dog");
-  response.options += build(OptionNumber::URI_PATH, "Cat");
+  response.method_type = CodeType::Content;
+  response.options += build(OptionNumber::URI_Path, "Dog");
+  response.options += build(OptionNumber::URI_Path, "Cat");
 
   return response;
 }
 
 MessageObjectType makeStdDownstreamResponse() {
   MessageObjectType response;
-  response.method_type = CodeType::CREATED;
-  response.options += build(OptionNumber::URI_PATH, "Pong");
+  response.method_type = CodeType::Created;
+  response.options += build(OptionNumber::URI_Path, "Pong");
 
   return response;
 }

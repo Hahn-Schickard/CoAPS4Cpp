@@ -55,12 +55,22 @@ class PackageConan(ConanFile):
         # @+ START USER REQUIREMENTS
         self.requires("asio/1.24.0")
         self.requires("nlohmann_json/3.11.1")
-        self.requires("hscul/[~0.3]@hahn-schickard/stable", headers=True,
-                      libs=True, transitive_headers=True, transitive_libs=True)
-        self.requires("hasll/[~0.4]@hahn-schickard/stable", headers=True,
-                      libs=True, transitive_headers=True, transitive_libs=True)
-        self.requires(
-            "threadsafe_containers/[~0.9]@hahn-schickard/stable", headers=True, transitive_headers=True)
+        self.requires("hscul/[~0.3]@hahn-schickard/stable",
+                      headers=True,
+                      libs=True,
+                      transitive_headers=True,
+                      transitive_libs=True
+        )
+        self.requires("hasll/[~0.4]@hahn-schickard/stable",
+                      headers=True,
+                      libs=True,
+                      transitive_headers=True,
+                      transitive_libs=True
+        )
+        self.requires("threadsafe_containers/[~0.9]@hahn-schickard/stable", 
+                      headers=True,
+                      transitive_headers=True
+        )
         # @- END USER REQUIREMENTS
 
     def build_requirements(self):

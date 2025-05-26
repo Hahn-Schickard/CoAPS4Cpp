@@ -12,17 +12,22 @@ Asynchronous C++17 standard based CoAP Socket implementation as defined [RFC7252
 * Integrated CoAP message model
 * Fully abstracted socket implementation
 
+## Fresh setup
+
+This project uses git submodules, please initialize them when creating a fresh repository clone. To initialize all of the submodule run the following command:
+
+```
+git submodule update --init --recursive
+```
+
 ## Documentation
-
-Latest stable documentation can be found [here](https://hahn-schickard.dev-hs.de/software-sollutions/application-engineering/internal/cpp-projects/coaps4cpp/).
-
 If you want to have the latest documentation with your changes locally, you can generate it with [Doxygen](https://github.com/doxygen/doxygen) from sources by running the following:
 
 ```bash
 doxygen Doxyfile
 ```
 
-This will generate html like documentation at `[PROJECT_ROOT]/docs/code_documentation/html`. To use it open the `[PROJECT_ROOT]/docs/code_documentation/html/index.html` file with your browser.
+This will generate html like documentation at `[PROJECT_ROOT]/docs/html`. To read the generated files, open the `[PROJECT_ROOT]/docs/html/index.html` with your browser.
 
 ## Dependencies
 ### Required
